@@ -247,7 +247,7 @@ overlay-derived, or still need separate provenance review.
 - [`thoriumos-disable-stats-reporting.patch`](../other/thoriumos-disable-stats-reporting.patch)
 - [`add-flag-for-auto-dark-mode.patch`](../other/add-flag-for-auto-dark-mode.patch)
 - [`disable-thorium-icons.patch`](../other/disable-thorium-icons.patch) — Uses Thorium icons by default; `--disable-thorium-icons` restores Chromium icons across native UI, WebUI and the Incognito new-tab page ([#1307](https://github.com/Alex313031/thorium/issues/1307)).
-- [`disable-thorium-icons-neterror.patch`](../other/disable-thorium-icons-neterror.patch) — Extends `--disable-thorium-icons` to restore Chromium's neutral network-error icon.
+- [`disable-thorium-icons-neterror.patch`](../other/disable-thorium-icons-neterror.patch) — Extends `--disable-thorium-icons` to restore Chromium's neutral network-error and crash icons.
 - [`always-enable-reload-menu.patch`](../other/always-enable-reload-menu.patch)
 
 ### 80 - Extensions, privacy, install branding, and late platform overlays.

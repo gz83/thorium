@@ -69,3 +69,62 @@ index af20cb530cd2b..b293a7fa7fc32 100644
    <structure type="chrome_scaled_image" name="IDR_ERROR_NETWORK_GENERIC" file="neterror/error_network_generic.png" />
 +  <structure type="chrome_scaled_image" name="IDR_ERROR_NETWORK_GENERIC_CHROMIUM" file="neterror/error_network_generic_chromium.png" />
  </grit-part>
+diff --git a/chrome/browser/ui/views/tabs/tab/tab_icon.cc b/chrome/browser/ui/views/tabs/tab/tab_icon.cc
+index 9a2ee6602fc0e..ca1f12780f329 100644
+--- a/chrome/browser/ui/views/tabs/tab/tab_icon.cc
++++ b/chrome/browser/ui/views/tabs/tab/tab_icon.cc
+@@ -7,4 +7,5 @@
+ #include "base/check.h"
++#include "base/command_line.h"
+ #include "base/i18n/rtl.h"
+ #include "base/memory/raw_ptr.h"
+ #include "base/metrics/histogram_functions.h"
+@@ -358,8 +359,13 @@ gfx::ImageSkia TabIcon::GetIconToPaint() {
+     if (crashed_icon_.isNull()) {
+       // Lazily create a themed sad tab icon.
+       ui::ResourceBundle& rb = ui::ResourceBundle::GetSharedInstance();
++      const int resource_id =
++          base::CommandLine::ForCurrentProcess()->HasSwitch(
++              "disable-thorium-icons")
++              ? IDR_CRASH_SAD_FAVICON_CHROMIUM
++              : IDR_CRASH_SAD_FAVICON;
+       crashed_icon_ = tabs::ThemeFaviconForTab(
+-          *rb.GetImageSkiaNamed(IDR_CRASH_SAD_FAVICON), *GetColorProvider());
++          *rb.GetImageSkiaNamed(resource_id), *GetColorProvider());
+     }
+     return crashed_icon_;
+   }
+diff --git a/chrome/browser/ui/webui/crashes/crashes_ui.cc b/chrome/browser/ui/webui/crashes/crashes_ui.cc
+index 027445086b738..62a469ce08d10 100644
+--- a/chrome/browser/ui/webui/crashes/crashes_ui.cc
++++ b/chrome/browser/ui/webui/crashes/crashes_ui.cc
+@@ -13,3 +13,4 @@
++#include "base/command_line.h"
+ #include "base/functional/bind.h"
+ #include "base/memory/ref_counted_memory.h"
+ #include "base/memory/scoped_refptr.h"
+@@ -256,6 +257,11 @@ CrashesUI::CrashesUI(content::WebUI* web_ui) : WebUIController(web_ui) {
+ // static
+ scoped_refptr<base::RefCountedMemory> CrashesUI::GetFaviconResourceBytes(
+     ui::ResourceScaleFactor scale_factor) {
++  const int resource_id =
++      base::CommandLine::ForCurrentProcess()->HasSwitch(
++          "disable-thorium-icons")
++          ? IDR_CRASH_SAD_FAVICON_CHROMIUM
++          : IDR_CRASH_SAD_FAVICON;
+   return ui::ResourceBundle::GetSharedInstance().LoadDataResourceBytesForScale(
+-      IDR_CRASH_SAD_FAVICON, scale_factor);
++      resource_id, scale_factor);
+ }
+diff --git a/components/resources/crash_scaled_resources.grdp b/components/resources/crash_scaled_resources.grdp
+index a3466daa4a873..c1656f0400e87 100644
+--- a/components/resources/crash_scaled_resources.grdp
++++ b/components/resources/crash_scaled_resources.grdp
+@@ -1,6 +1,7 @@
+ <?xml version="1.0" encoding="UTF-8"?>
+ <grit-part>
+   <structure type="chrome_scaled_image" name="IDR_CRASH_SAD_FAVICON" file="crash/favicon_sad_tab.png" />
++  <structure type="chrome_scaled_image" name="IDR_CRASH_SAD_FAVICON_CHROMIUM" file="crash/favicon_sad_tab_chromium.png" />
+   <if expr="is_ios">
+     <structure type="chrome_scaled_image" name="IDR_CRASH_SAD_TAB" file="crash/legacy/sadtab.png" />
+   </if>
