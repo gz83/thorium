@@ -30,17 +30,25 @@ diff --git a/components/neterror/resources/neterror.css b/components/neterror/re
 index bb97fa72a4631..32034aeeff9db 100644
 --- a/components/neterror/resources/neterror.css
 +++ b/components/neterror/resources/neterror.css
-@@ -34,6 +34,14 @@ a {
-       url(../../resources/default_200_percent/neterror/error_network_generic.png) 2x);
- }
--
-+
+@@ -41,3 +41,23 @@ a {
 +.neterror.disable-thorium-icons .icon-generic {
 +  content: image-set(
 +      url(../../resources/default_100_percent/neterror/error_network_generic_chromium.png)
 +          1x,
 +      url(../../resources/default_200_percent/neterror/error_network_generic_chromium.png)
 +          2x);
++}
++
++.neterror.disable-thorium-icons .icon-offline {
++  content: image-set(
++      url(images/default_100_percent/offline/100-error-offline_chromium.png) 1x,
++      url(images/default_200_percent/offline/200-error-offline_chromium.png) 2x);
++}
++
++.neterror.disable-thorium-icons .icon-disabled {
++  content: image-set(
++      url(images/default_100_percent/offline/100-disabled_chromium.png) 1x,
++      url(images/default_200_percent/offline/200-disabled_chromium.png) 2x);
 +}
 +
  .icon-info {
@@ -50,7 +58,8 @@ diff --git a/components/neterror/resources/neterror.html b/components/neterror/r
 index ead5b8a13dad5..b5137a07c50c4 100644
 --- a/components/neterror/resources/neterror.html
 +++ b/components/neterror/resources/neterror.html
-@@ -17,6 +17,7 @@
+@@ -17,11 +17,14 @@
+   <script src="%ROOT_GEN_DIR%/components/neterror/resources/minified/neterror.rollup.js"></script>
  </if>
  </head>
 -<body class="neterror" style="font-family: $i18n{fontfamily}; font-size: $i18n{fontsize}">
@@ -59,6 +68,12 @@ index ead5b8a13dad5..b5137a07c50c4 100644
    <div id="content"></div>
    <div id="offline-resources">
      <img id="offline-resources-1x" src="images/default_100_percent/offline/100-offline-sprite.png">
+     <img id="offline-resources-2x" src="images/default_200_percent/offline/200-offline-sprite.png">
++    <img id="offline-resources-1x-chromium" src="images/default_100_percent/offline/100-offline-sprite_chromium.png">
++    <img id="offline-resources-2x-chromium" src="images/default_200_percent/offline/200-offline-sprite_chromium.png">
+     <template id="audio-resources">
+       <audio id="offline-sound-press" src="sounds/button-press.mp3"></audio>
+       <audio id="offline-sound-hit" src="sounds/hit.mp3"></audio>
 diff --git a/components/resources/neterror_scaled_resources.grdp b/components/resources/neterror_scaled_resources.grdp
 index af20cb530cd2b..b293a7fa7fc32 100644
 --- a/components/resources/neterror_scaled_resources.grdp
@@ -103,7 +118,16 @@ index 027445086b738..62a469ce08d10 100644
  #include "base/functional/bind.h"
  #include "base/memory/ref_counted_memory.h"
  #include "base/memory/scoped_refptr.h"
-@@ -256,6 +257,11 @@ CrashesUI::CrashesUI(content::WebUI* web_ui) : WebUIController(web_ui) {
+@@ -68,3 +69,8 @@ void CreateAndAddCrashesUIHTMLSource(Profile* profile) {
+   webui::SetupWebUIDataSource(source, kCrashesResources,
+                               IDR_CRASHES_CRASHES_HTML);
++  if (base::CommandLine::ForCurrentProcess()->HasSwitch(
++          "disable-thorium-icons")) {
++    source->AddResourcePath("sadtab.svg",
++                            IDR_CRASHES_SADTAB_CHROMIUM_SVG);
++  }
+ }
+@@ -256,6 +262,11 @@ CrashesUI::CrashesUI(content::WebUI* web_ui) : WebUIController(web_ui) {
  // static
  scoped_refptr<base::RefCountedMemory> CrashesUI::GetFaviconResourceBytes(
      ui::ResourceScaleFactor scale_factor) {
@@ -116,6 +140,29 @@ index 027445086b738..62a469ce08d10 100644
 -      IDR_CRASH_SAD_FAVICON, scale_factor);
 +      resource_id, scale_factor);
  }
+diff --git a/components/crash/core/browser/resources/BUILD.gn b/components/crash/core/browser/resources/BUILD.gn
+index 7a93137f6b320..8d66a7f5be4c0 100644
+--- a/components/crash/core/browser/resources/BUILD.gn
++++ b/components/crash/core/browser/resources/BUILD.gn
+@@ -11,4 +11,5 @@ build_webui("build") {
+     "crashes.css",
+     "crashes.html",
+     "sadtab.svg",
++    "sadtab_chromium.svg",
+   ]
+diff --git a/components/neterror/resources/dino_game/offline.ts b/components/neterror/resources/dino_game/offline.ts
+index bc986290f477f..22127e2f62a6a 100644
+--- a/components/neterror/resources/dino_game/offline.ts
++++ b/components/neterror/resources/dino_game/offline.ts
+@@ -429,3 +429,7 @@ export class Runner implements ImageSpriteProvider, GameStateProvider,
++    let resourceSuffix = '';
++    if (document.body.classList.contains('disable-thorium-icons')) {
++      resourceSuffix = '-chromium';
++    }
+     const imageSpriteElement = document.querySelector<HTMLImageElement>(
+-        `#${RESOURCE_POSTFIX + scale}`);
++        `#${RESOURCE_POSTFIX + scale + resourceSuffix}`);
+     assert(imageSpriteElement);
 diff --git a/components/resources/crash_scaled_resources.grdp b/components/resources/crash_scaled_resources.grdp
 index a3466daa4a873..c1656f0400e87 100644
 --- a/components/resources/crash_scaled_resources.grdp
