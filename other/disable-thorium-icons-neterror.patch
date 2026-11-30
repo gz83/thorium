@@ -1,0 +1,71 @@
+diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
+index c47fccfa22c8d..bc260c57b18a6 100644
+--- a/chrome/browser/chrome_content_browser_client.cc
++++ b/chrome/browser/chrome_content_browser_client.cc
+@@ -3136,5 +3136,6 @@ void ChromeContentBrowserClient::AppendExtraCommandLineSwitches(
+   static const char* const kCommonSwitchNames[] = {
+       embedder_support::kUserAgent,
+       switches::kUserDataDir,  // Make logs go to the right file.
++      "disable-thorium-icons",
+   };
+   command_line->CopySwitchesFrom(browser_command_line, kCommonSwitchNames);
+diff --git a/chrome/renderer/net/net_error_helper.cc b/chrome/renderer/net/net_error_helper.cc
+index c09dcad12d866..30fb3ac0148da 100644
+--- a/chrome/renderer/net/net_error_helper.cc
++++ b/chrome/renderer/net/net_error_helper.cc
+@@ -238,6 +238,12 @@ LocalizedError::PageState NetErrorHelper::GenerateLocalizedErrorPage(
+         IsExtensionExtendedErrorCode(error.extended_reason()),
+         &error_page_params_);
+   }
++  page_state.strings.Set(
++      "disableThoriumIconsClass",
++      base::CommandLine::ForCurrentProcess()->HasSwitch(
++          "disable-thorium-icons")
++          ? " disable-thorium-icons"
++          : "");
+   std::string template_html =
+       ui::ResourceBundle::GetSharedInstance().LoadDataResourceString(
+           resource_id);
+diff --git a/components/neterror/resources/neterror.css b/components/neterror/resources/neterror.css
+index bb97fa72a4631..32034aeeff9db 100644
+--- a/components/neterror/resources/neterror.css
++++ b/components/neterror/resources/neterror.css
+@@ -34,6 +34,14 @@ a {
+       url(../../resources/default_200_percent/neterror/error_network_generic.png) 2x);
+ }
+-
++
++.neterror.disable-thorium-icons .icon-generic {
++  content: image-set(
++      url(../../resources/default_100_percent/neterror/error_network_generic_chromium.png)
++          1x,
++      url(../../resources/default_200_percent/neterror/error_network_generic_chromium.png)
++          2x);
++}
++
+ .icon-info {
+   content: image-set(
+       url(../../security_interstitials/core/browser/resources/images/1x/info.png) 1x,
+diff --git a/components/neterror/resources/neterror.html b/components/neterror/resources/neterror.html
+index ead5b8a13dad5..b5137a07c50c4 100644
+--- a/components/neterror/resources/neterror.html
++++ b/components/neterror/resources/neterror.html
+@@ -17,6 +17,7 @@
+ </if>
+ </head>
+-<body class="neterror" style="font-family: $i18n{fontfamily}; font-size: $i18n{fontsize}">
++<body class="neterror$i18nRaw{disableThoriumIconsClass}"
++    style="font-family: $i18n{fontfamily}; font-size: $i18n{fontsize}">
+   <div id="content"></div>
+   <div id="offline-resources">
+     <img id="offline-resources-1x" src="images/default_100_percent/offline/100-offline-sprite.png">
+diff --git a/components/resources/neterror_scaled_resources.grdp b/components/resources/neterror_scaled_resources.grdp
+index af20cb530cd2b..b293a7fa7fc32 100644
+--- a/components/resources/neterror_scaled_resources.grdp
++++ b/components/resources/neterror_scaled_resources.grdp
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <grit-part>
+   <structure type="chrome_scaled_image" name="IDR_ERROR_NETWORK_GENERIC" file="neterror/error_network_generic.png" />
++  <structure type="chrome_scaled_image" name="IDR_ERROR_NETWORK_GENERIC_CHROMIUM" file="neterror/error_network_generic_chromium.png" />
+ </grit-part>
