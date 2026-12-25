@@ -1,7 +1,0 @@
-#!/bin/bash
-
-exec /opt/chromium.org/thorium/thorium_shell \
-  --enable-experimental-web-platform-features \
-  --debug \
-  --enable-clear-hevc-for-testing \
-  "$@"

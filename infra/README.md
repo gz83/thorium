@@ -103,9 +103,9 @@ gn args out/thorium --list=ARGUMENT_NAME
 
 ## Supporting files
 
-- [`thor_ver`](thor_ver) is the default Windows/profile metadata template.
-  [`setup.py`](../setup.py) selects the appropriate variant and copies it into
-  the Chromium output directory.
+- Windows `thor_ver` and version-page text are generated from the active GN
+  configuration. See [product metadata](../docs/ABOUT_GN_ARGS.md#generated-product-metadata)
+  for their formats and build dependencies.
 - [`CHROMIUM_LICENSE`](CHROMIUM_LICENSE) records the Chromium BSD-style license
   used by Chromium-derived branding resources.
 - [`DEV_CMDLINE_FLAGS.txt`](DEV_CMDLINE_FLAGS.txt) contains development and

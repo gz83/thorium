@@ -1,4 +1,51 @@
-Thorium desktop Tools and Shell packaging
+# Thorium Tools and Shell
+
+## Thorium Shell
+
+Thorium Shell is Thorium's branded build of Chromium `content_shell`, a minimal
+Content/Blink harness for web-platform tests and renderer debugging. It does
+not provide the full browser UI, profile features or Android WebView integration.
+See Chromium's documentation for
+[web tests in Content Shell](https://chromium.googlesource.com/chromium/src/+/main/docs/testing/web_tests_in_content_shell.md)
+and the [web-test infrastructure](https://chromium.googlesource.com/chromium/src/+/main/docs/testing/web_tests.md).
+
+The [branding patch](../../other/thorium-content-shell-branding.patch) owns
+the GN target names, executable and app-bundle branding, platform icons, logging
+name and Android APK names. The Windows Shell icon comes from
+[`src/content/shell/app/thorium_shell.ico`](../../src/content/shell/app/thorium_shell.ico)
+through [`setup.py`](../../setup.py). Desktop ZIP launchers live in
+[`launchers/`](launchers/).
+
+After configuring the Chromium output directory, build only Shell from the
+Thorium repository root:
+
+```shell
+python3 build.py --target thorium_shell
+```
+
+On native Windows, use `py -3.11` instead of `python3`. The build command accepts
+`--chromium-src` and `--out-dir` for non-default paths. Launch an unpackaged build
+from its output directory: `thorium_shell` on Linux, `thorium_shell.exe` on
+Windows, or `Thorium Shell.app` on macOS. Release ZIPs require the additional
+`thorium_tools` build inputs described below.
+
+After extracting a Shell ZIP, run its platform launcher from the table below.
+For example, on Linux:
+
+```shell
+./THORIUM-SHELL [arguments]
+```
+
+The supplied launchers use the archive's `USER_DATA/` directory. Shell ZIPs run
+independently of the browser installation; the Linux browser desktop entry
+does not launch Shell. The archive includes its own [usage notes](README.shell.txt).
+
+Android retains a separate APK. The [Android build flow](../../arm/README.md)
+builds `content_shell_apk`; the `thorium_shell` GN group also depends on it.
+The branded output is `Thorium_Shell_<architecture>.apk`, where the suffix is
+`arm32`, `arm64`, `x86` or `x64`.
+
+## Desktop packaging
 
 `package_tools.py` creates independent ZIP archives from an existing desktop
 `thorium_tools` build. It requires Python 3.11 or newer and runs on Windows,
@@ -117,7 +164,8 @@ The browser retains its built-in developer tools, policy support, standard
 Clear Key implementation and existing Widevine support. Unpack the Tools and
 Shell ZIPs independently of the browser installation; browser updates do not
 update these archives. ChromeDriver should be paired with the matching browser
-release, and its compatibility with Content Shell is not guaranteed.
+release. Compatibility of Shell with ChromeDriver, Puppeteer or other browser
+automation front ends is not guaranteed.
 
 Linux ZIPs contain GN-declared build outputs, not the distribution's system
 libraries. They need the system dependencies of the selected Chromium build.

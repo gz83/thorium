@@ -16,8 +16,10 @@ python3 setup.py --sse2
 ```
 
 This selector also enables the series' `sse2` condition, including
-[`angle-lockfree.patch`](angle-lockfree.patch), and selects the matching
-version and packaging metadata. It does not install a GN args file.
+[`angle-lockfree.patch`](angle-lockfree.patch). It does not install a GN args
+file. Use the supplied configuration for the intended platform; the build
+generates version-page text and Windows `thor_ver` from the actual GN settings.
+See [product metadata](../../docs/ABOUT_GN_ARGS.md#generated-product-metadata).
 
 Chromium no longer officially supports 32-bit Linux. The Linux args therefore
 disable Chromium PGO and represent a Thorium compatibility configuration, not

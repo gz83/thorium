@@ -66,7 +66,7 @@ Choose a build that matches your CPU. A binary compiled for an unsupported SIMD 
 
 #### Platform Integration and Tools
 
-- Includes Thorium-branded Windows mini-installer UI, Linux DEB/RPM packaging and desktop integration, ChromeDriver, and `thorium_shell` packaging where supported.
+- Includes Thorium-branded Windows mini-installer UI, Linux DEB/RPM packaging and desktop integration, ChromeDriver, and [Thorium Shell](infra/tools/README.md#thorium-shell) packaging where supported.
 - Offers optional Windows GDI text rendering (`thorium://flags/#force-gdi`, off by default) for compatibility with tools such as MacType. Enabling it relaxes some browser and renderer security protections; see [details](./docs/PATCHES.md#90---windows-gdi-text-rendering-and-native-font-fallbacks-default-off).
 - Enables on-device DevTools and Task Manager on Android, including phones, with a More tools menu and touch submenus.
 - Includes <img src="https://github.com/Alex313031/thorium/blob/main/logos/STAGING/pak.png" alt="PAK utility" width="16"> [pak](./pak_src/README.md), a cross-platform utility for packing and unpacking Chromium [&#42;.pak](https://textslashplain.com/2022/05/03/chromium-internals-pak-files/) resources.

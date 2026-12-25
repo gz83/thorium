@@ -13,8 +13,7 @@ target_cpu = "x64"
 thorium_x86_profile = "sse4_1"
 ```
 
-Prepare the Chromium tree and ThoriumOS version metadata from the Thorium
-repository root:
+Prepare the Chromium tree from the Thorium repository root:
 
 ```shell
 python3 setup.py --cros
@@ -29,6 +28,10 @@ gn gen out/thorium
 python3 /path/to/thorium/build.py \
   --chromium-src /path/to/chromium/src --expect-os chromeos
 ```
+
+The build generates version-page metadata from the actual GN platform,
+architecture and effective CPU profile. See
+[product metadata](../../docs/ABOUT_GN_ARGS.md#generated-product-metadata).
 
 The checkout must include the dependencies required by Chromium's
 Linux-ChromeOS build. Destructive source synchronization and branch maintenance

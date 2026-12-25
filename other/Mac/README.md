@@ -9,8 +9,7 @@ Both configurations use the system Xcode toolchain and Chromium PGO. The
 Chromium checkout must therefore have the required PGO profiles available, as
 described in the [macOS build guide](../../docs/BUILDING_MAC.md).
 
-Prepare the Chromium tree and macOS product metadata from the Thorium
-repository root with:
+Prepare the Chromium tree from the Thorium repository root with:
 
 ```shell
 python3 setup.py --mac
@@ -25,6 +24,11 @@ gn gen out/thorium
 python3 /path/to/thorium/build.py \
   --chromium-src /path/to/chromium/src --expect-os mac
 ```
+
+Version-page metadata is generated from the actual GN architecture and CPU
+profile, so Intel and Apple Silicon builds receive distinct labels.
+For Universal apps, use the patched Chromium `chrome/installer/mac/universalizer.py`;
+it combines both labels while requiring the other resource contents to match.
 
 After a successful build, use `create_dmg.py` from the Thorium repository to
 create the DMG. When updating the macOS application icon, follow the

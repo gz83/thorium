@@ -1,7 +1,6 @@
 # Thorium AVX-512
 
-This directory contains Thorium AVX-512 release configurations and product
-metadata:
+This directory contains Thorium AVX-512 release configurations:
 
 - [`AVX512_args.gn`](AVX512_args.gn): Linux x64;
 - [`win_AVX512_args.gn`](win_AVX512_args.gn): Windows x64.
@@ -23,8 +22,7 @@ disable SLP vectorization during the final link. LLVM 23 can otherwise produce
 invalid masked-load IR for Blink AVX-512 code. Front-end vectorization, Windows
 AVX-512, and the other x86 profiles are unchanged.
 
-Prepare the Chromium tree and AVX-512 product metadata from the Thorium
-repository root with:
+Prepare the Chromium tree from the Thorium repository root with:
 
 ```shell
 python3 setup.py --avx512
@@ -33,6 +31,9 @@ python3 setup.py --avx512
 `setup.py` does not install either GN args file. Copy or review the matching
 file as Chromium's `out/thorium/args.gn`, then run `gn gen out/thorium` from
 Chromium `src`.
+
+The build generates version-page text and Windows `thor_ver` from the actual
+GN configuration. See [product metadata](../../docs/ABOUT_GN_ARGS.md#generated-product-metadata).
 
 AVX-512 product names alone are not a compatibility test. Use
 [`check_simd.py`](../../check_simd.py) and consult the

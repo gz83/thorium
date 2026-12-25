@@ -132,3 +132,89 @@ index 11602df2777ec..d0195fbe1e500 100755
      )
      parser.add_option(
          '-a', '--arch', help='architecture of build (optional)', default='ia32'
+diff --git a/chrome/installer/mac/universalizer.py b/chrome/installer/mac/universalizer.py
+index 0a2120eaafefa..ed4f7aa5870a2 100755
+--- a/chrome/installer/mac/universalizer.py
++++ b/chrome/installer/mac/universalizer.py
+@@ -10,6 +10,7 @@ import errno
+ import filecmp
+ import os
+ import plistlib
++import re
+ import shutil
+ import stat
+ import subprocess
+@@ -202,6 +203,44 @@ def _merge_info_plists(input_paths, output_path):
+     _write_plist(output_plist, output_path)
+ 
+ 
++def _merge_thorium_metadata_paks(input_paths, output_path):
++    """Merge only Thorium's architecture label; all other resources must match."""
++    sys.path.insert(0, os.path.abspath(os.path.join(
++        os.path.dirname(__file__), '..', '..', '..', 'tools', 'grit')))
++    from grit.format import data_pack
++
++    packs = [data_pack.ReadDataPack(path) for path in input_paths]
++    first = packs[0]
++    if any(pack.encoding != first.encoding or
++           pack.resources.keys() != first.resources.keys() for pack in packs[1:]):
++        raise ValueError('Universal resource packs have different encodings or IDs')
++    changed = [key for key, value in first.resources.items()
++               if any(pack.resources[key] != value for pack in packs[1:])]
++    if len(changed) != 1:
++        raise ValueError('Only Thorium build metadata may differ between resource packs')
++    key = changed[0]
++    pattern = (
++        rb'(Thorium [0-9]+\.[0-9]+\.[0-9]+\.[0-9]+)\nPlatform: mac\n'
++        rb'Architecture: (x64|arm64)\nVariant: ([A-Za-z0-9._-]+)\n'
++        rb'Thorium x86 profile: ([a-z0-9_]+)\n'
++    )
++    records = [re.fullmatch(pattern, pack.resources[key]) for pack in packs]
++    if any(record is None for record in records):
++        raise ValueError('Differing resource is not Thorium macOS build metadata')
++    if len({record[1] for record in records}) != 1:
++        raise ValueError('Universal Thorium builds have different versions')
++    architectures = [record[2] for record in records]
++    if len(records) != 2 or set(architectures) != {b'x64', b'arm64'}:
++        raise ValueError('Universal Thorium metadata requires one x64 and one arm64 build')
++    merged = records[0][1] + b'\nPlatform: mac\nArchitecture: Universal (arm64, x64)\n'
++    for record in sorted(records, key=lambda item: item[2]):
++        merged += (b'\nArchitecture: ' + record[2] + b'\nVariant: ' + record[3] +
++                   b'\nThorium x86 profile: ' + record[4] + b'\n')
++    resources = dict(first.resources)
++    resources[key] = merged
++    data_pack.WriteDataPack(resources, output_path, first.encoding)
++
++
+ def _universalize(input_paths, output_path, root):
+     """Merges multiple trees into a “universal” tree.
+ 
+@@ -228,7 +267,10 @@ def _universalize(input_paths, output_path, root):
+     if type == 'file':
+         identical = True
+         for index in range(1, len(input_paths)):
+-            if not filecmp.cmp(input_paths[0], input_paths[index]):
++            if not filecmp.cmp(
++                input_paths[0], input_paths[index],
++                shallow=os.path.basename(output_path) != 'resources.pak'
++            ):
+                 identical = False
+                 if os.path.basename(
+                     output_path
+@@ -236,6 +278,8 @@ def _universalize(input_paths, output_path, root):
+                     '-Info.plist'
+                 ):
+                     _merge_info_plists(input_paths, output_path)
++                elif os.path.basename(output_path) == 'resources.pak':
++                    _merge_thorium_metadata_paks(input_paths, output_path)
+                 else:
+                     command = ['lipo', '-create', '-output', output_path]
+ 
+@@ -332,6 +376,7 @@ def universalize(input_paths, output_path):
+     to all others when present, with these exceptions:
+      - Mach-O files that are not identical are merged using lipo.
+      - Info.plist files that are not identical are merged by _merge_info_plists.
++     - resources.pak may differ only in Thorium's architecture metadata entry.
+     """
+     rmtree_on_error = not os.path.exists(output_path)
+     try:

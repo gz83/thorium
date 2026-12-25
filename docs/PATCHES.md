@@ -113,7 +113,7 @@ overlay-derived, or still need separate provenance review.
 - [`thorium-app-metadata-branding.patch`](../other/thorium-app-metadata-branding.patch)
 - [`thorium-theme-resources.patch`](../other/thorium-theme-resources.patch) — Registers all eight Thorium WebUI images in M154’s theme resource map, retaining Android’s direct resource-ID access to the version-page mascot.
 - [`thorium-app-vector-icons.patch`](../other/thorium-app-vector-icons.patch)
-- [`preinstall-ublock-origin.patch`](../other/preinstall-ublock-origin.patch) — Bundles verified uBlock Origin 1.77.4 for offline installation in new profiles, retaining upstream's update URL. The bundled copy is exempt from the extensions page's "can't verify where this extension comes from" review, and only that copy: uBlock Origin's extension ID, installed by Thorium's preinstall provider. The malware, policy and unwanted-software checks still apply to it.
+- [`preinstall-ublock-origin.patch`](../other/preinstall-ublock-origin.patch) — Bundles verified uBlock Origin 1.78.2 for offline installation in new profiles, retaining upstream's update URL. The bundled copy is exempt from the extensions page's "can't verify where this extension comes from" review, and only that copy: uBlock Origin's extension ID, installed by Thorium's preinstall provider. The malware, policy and unwanted-software checks still apply to it.
 - [`bookmark-default-prefs.patch`](../other/bookmark-default-prefs.patch) — Shows the bookmarks bar always by default, through `bookmarks.bookmark_bar_visibility_state`, the setting M159 decides by. "Only show on the New Tab Page" shows the bar there also when it is empty, and the setting is never changed on the user's behalf: not to "never show" after a while, and not to "only on the New Tab Page" when the bar is used.
 - [`bookmark-dialog-default-folder.patch`](../other/bookmark-dialog-default-folder.patch)
 - [`increase-bookmark-open-prompt-threshold.patch`](../other/increase-bookmark-open-prompt-threshold.patch)
@@ -125,9 +125,9 @@ overlay-derived, or still need separate provenance review.
 
 - [`thorium-root-build-targets.patch`](../other/thorium-root-build-targets.patch)
 - [`thorium-chrome-build-targets.patch`](../other/thorium-chrome-build-targets.patch)
-- [`thorium-build-config-and-simd.patch`](../other/thorium-build-config-and-simd.patch)
+- [`thorium-build-config-and-simd.patch`](../other/thorium-build-config-and-simd.patch) — Owns the shared SIMD label mapping and `//build/thorium:metadata`, which generates version-page text and Windows `thor_ver` from the active GN configuration and Chromium version.
 - [`enable-xnnpack-arm-fp16-vector.patch`](../other/enable-xnnpack-arm-fp16-vector.patch)
-- [`thorium-build-platform-tools.patch`](../other/thorium-build-platform-tools.patch) — Adds Linux build dependencies and adapts Windows import reordering to `thorium.exe`; uses upstream Windows toolchain selection and Apple linker argument handling.
+- [`thorium-build-platform-tools.patch`](../other/thorium-build-platform-tools.patch) — Adds Linux build dependencies and adapts Windows import reordering to `thorium.exe`; uses upstream Windows toolchain selection and Apple linker argument handling. For macOS Universal apps, merges the generated Thorium metadata entry while requiring all other resource contents to match.
 - [`depot-tools-package-vs2022.patch`](../other/depot-tools-package-vs2022.patch) — Applied in `third_party/depot_tools`. Lets `win_toolchain/package_from_installed.py` package Visual Studio 2022 as well as 2026 (`package_from_installed.py 2022 -w 10.0.26100.0`), picking the requested install when both are present.
 
 ### 40 - Linux/platform integration, UI debug tools, and shared resource branding.
@@ -258,7 +258,7 @@ overlay-derived, or still need separate provenance review.
 - [`allow_manifest_v2_extensions.patch`](../other/allow_manifest_v2_extensions.patch)
 - [`increase-dnr-limits.patch`](../other/increase-dnr-limits.patch)
 - [`show-hosted-apps-in-extensions.patch`](../other/show-hosted-apps-in-extensions.patch)
-- [`thorium_webui.patch`](../other/thorium_webui.patch)
+- [`thorium_webui.patch`](../other/thorium_webui.patch) — Includes the generated build metadata in WebUI resources at `chrome://resources/text/thorium_version.txt`; source-tree profile templates are no longer used.
 - [`keyboard_shortcuts.patch`](../other/keyboard_shortcuts.patch) — All of this is behind the `ThoriumKeyboardShortcuts` feature (`thorium://flags/#thorium-keyboard-shortcuts`), on by default; turning it off restores Chromium's shortcuts on every platform. Ctrl/Cmd+Shift+D duplicates the tab (replacing "Bookmark all tabs", which stays in the menus), Ctrl/Cmd+Shift+P moves the tab to a new window, and Ctrl/Cmd+Shift+K opens a new tab to the right. On Windows and Linux, Ctrl+Shift+Q exits and the system print dialog moves from Ctrl+Shift+P to Ctrl+Alt+P, in the browser and in print preview. Android (desktop mode or a hardware keyboard) gets the same three tab shortcuts and Ctrl+Shift+Q through its own shortcut table; "move to a new window" there opens a new window or asks which one. ChromeOS adds Search+Left/Right to snap, Search+Down to minimize, Search+Up to maximize, and Alt+Search+minus to float, alongside the upstream bindings.
 - [`keep-expired-flags.patch`](../other/keep-expired-flags.patch)
 - [`disable-privacy-sandbox.patch`](../other/disable-privacy-sandbox.patch) — Disables iframe URNs and the M1 advertising API override, removes attestation preload/update support and defaults Android APK fallback loading to off. Preserves attestation enforcement and upstream Fenced Frames, RWS, CHIPS, FedCM and Storage Access compatibility. Feature overrides remain available; existing user data is retained.

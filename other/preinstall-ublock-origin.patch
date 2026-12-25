@@ -40,7 +40,7 @@ index 5e61e9e45ccf6..a1992265f705f 100644
    // effective till the next browser session.
    if (extension.location() == mojom::ManifestLocation::kCommandLine) {
 diff --git a/chrome/browser/extensions/preinstalled_extensions.cc b/chrome/browser/extensions/preinstalled_extensions.cc
-index f0c36044ef5f5..655b284e960c7 100644
+index f0c36044ef5f5..9ae11a07e7335 100644
 --- a/chrome/browser/extensions/preinstalled_extensions.cc
 +++ b/chrome/browser/extensions/preinstalled_extensions.cc
 @@ -11,14 +11,18 @@
@@ -76,7 +76,7 @@ index f0c36044ef5f5..655b284e960c7 100644
  
 +// The upstream GitHub CRX has its own signing key, distinct from the CWS ID.
 +constexpr char kUBlockOriginExtensionId[] = "fkgkibajhfbepljeaefdnfnegdcjomkh";
-+constexpr char kUBlockOriginVersion[] = "1.77.4";
++constexpr char kUBlockOriginVersion[] = "1.78.2";
 +
 +// Keep the source in the profile: the external installer reads it
 +// asynchronously. The signed CRX is verified by the normal external-file
@@ -85,7 +85,7 @@ index f0c36044ef5f5..655b284e960c7 100644
 +                                    std::string crx_data) {
 +  const base::FilePath directory =
 +      profile_path.AppendASCII("Preinstalled Extensions");
-+  const base::FilePath path = directory.AppendASCII("uBlock0_1.77.4.crx");
++  const base::FilePath path = directory.AppendASCII("uBlock0_1.78.2.crx");
 +  if (crx_data.empty() || !base::CreateDirectory(directory) ||
 +      !base::WriteFile(path, crx_data)) {
 +    return base::FilePath();
@@ -294,7 +294,7 @@ index 399a7f4b8dbb1..e450d616004e5 100644
  
  }  // namespace preinstalled_extensions
 diff --git a/chrome/browser/resources/BUILD.gn b/chrome/browser/resources/BUILD.gn
-index b4d5832b2a8d2..f4d3803d378ee 100644
+index b4d5832b2a8d2..b58502ace4839 100644
 --- a/chrome/browser/resources/BUILD.gn
 +++ b/chrome/browser/resources/BUILD.gn
 @@ -262,6 +262,14 @@ if (enable_webui_generate_code_cache) {
@@ -304,7 +304,7 @@ index b4d5832b2a8d2..f4d3803d378ee 100644
 +  if (!is_chromeos) {
 +    action("download_ublock_origin") {
 +      script = "ublock_origin/download.py"
-+      outputs = [ "$target_gen_dir/ublock_origin/uBlock0_1.77.4.crx" ]
++      outputs = [ "$target_gen_dir/ublock_origin/uBlock0_1.78.2.crx" ]
 +      args = [ rebase_path(outputs[0], root_build_dir) ]
 +    }
 +  }
@@ -318,13 +318,13 @@ index b4d5832b2a8d2..f4d3803d378ee 100644
      deps = [ "//chrome/browser/resources/glic/extension:build_ts" ]
 +    if (!is_chromeos) {
 +      deps += [ ":download_ublock_origin" ]
-+      inputs += [ "$target_gen_dir/ublock_origin/uBlock0_1.77.4.crx" ]
++      inputs += [ "$target_gen_dir/ublock_origin/uBlock0_1.78.2.crx" ]
 +    }
  
      if (is_chromeos) {
        inputs += [
 diff --git a/chrome/browser/resources/component_extension_resources.grd b/chrome/browser/resources/component_extension_resources.grd
-index 37f5f7edf273e..86269acad8dc7 100644
+index 37f5f7edf273e..78268d1d95445 100644
 --- a/chrome/browser/resources/component_extension_resources.grd
 +++ b/chrome/browser/resources/component_extension_resources.grd
 @@ -69,6 +69,9 @@
@@ -332,14 +332,14 @@ index 37f5f7edf273e..86269acad8dc7 100644
          <include name="IDR_ARC_SUPPORT_UI_JS" file="chromeos/arc_support/ui.js" type="chrome_html" />
        </if>
 +      <if expr="not is_chromeos">
-+        <include name="IDR_THORIUM_UBLOCK_ORIGIN_CRX" file="${root_gen_dir}/chrome/browser/resources/ublock_origin/uBlock0_1.77.4.crx" use_base_dir="false" resource_path="ublock_origin/uBlock0_1.77.4.crx" type="BINDATA" />
++        <include name="IDR_THORIUM_UBLOCK_ORIGIN_CRX" file="${root_gen_dir}/chrome/browser/resources/ublock_origin/uBlock0_1.78.2.crx" use_base_dir="false" resource_path="ublock_origin/uBlock0_1.78.2.crx" type="BINDATA" />
 +      </if>
      </includes>
  
      <!-- Game Controls lottie json files -->
 diff --git a/chrome/browser/resources/ublock_origin/download.py b/chrome/browser/resources/ublock_origin/download.py
 new file mode 100644
-index 0000000000000..7eceb7a1ba77f
+index 0000000000000..85feb671956d9
 --- /dev/null
 +++ b/chrome/browser/resources/ublock_origin/download.py
 @@ -0,0 +1,47 @@
@@ -358,10 +358,10 @@ index 0000000000000..7eceb7a1ba77f
 +import urllib.request
 +
 +URL = (
-+    "https://github.com/gorhill/uBlock/releases/download/1.77.4/"
-+    "uBlock0_1.77.4.chromium.crx"
++    "https://github.com/gorhill/uBlock/releases/download/1.78.2/"
++    "uBlock0_1.78.2.chromium.crx"
 +)
-+SHA256 = "a61935b3d43bb6cae673aadb1f3ed25a26b6dcfa2b875d7b2fc97d8dafe2c807"
++SHA256 = "c72ff916ad89b734a95c9b958306a2433c70456dacc0665036939904e7815590"
 +
 +
 +def fetch(output):

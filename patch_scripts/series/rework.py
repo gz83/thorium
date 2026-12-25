@@ -42,7 +42,7 @@ LOCALE_CONSUMER_INPUTS = {
     "base/BUILD.gn": "78f57e987eb759b86761f60b801b8b60554153371f9a62422057d04c9696d0db",
     "base/i18n/win/preferred_languages.cc": "c36ae420d91385b5d89de382235fa6411cec480043906e050a1bd236f62ba7e0",
     "base/win/legacy_locale.h": "-",
-    "chrome/installer/mini_installer/BUILD.gn": "28565aef0e6a332e57bd63ce0acb1856373714f4a6a25ed2fea26f81eca2729e",
+    "chrome/installer/mini_installer/BUILD.gn": "ac80cb39c1a323a43afed332b08630e3344ab208087a69f79fd84ad34286a1c6",
     "chrome/installer/mini_installer/mini_installer.cc": "b2abe6cec24138e98dc33222ea623e5e808df359f705f8a51ac5d8e05a40d7a1",
     "chrome/installer/mini_installer/mini_installer_localization.cc": "29e7bdbb6d6a1aa2473134d1aa9888f93b6cd10976fbf6afd6e329948a0dd4bd",
     "content/browser/sandbox_support_win_impl.cc": "78c2d8e88f318eeb5f173e1e6383d83795d73dac7620d3a3b11b775945b79aa0",
@@ -195,7 +195,7 @@ XP_POPUP_PRESENTATION_INPUTS = {
 }
 
 INSTALLER_NAMING_INPUTS = {
-    "chrome/installer/mini_installer/BUILD.gn": "3f92c8fafb272397108b8190eb8ccb1ae75b3e9998c25f590dac7e14446ee1ad",
+    "chrome/installer/mini_installer/BUILD.gn": "a1e468376611ee158c337651d08ee2101ca9e59beb09fda21828d6c277526fe7",
 }
 
 REPAIRS = (
@@ -444,8 +444,7 @@ def apply(source_tree, thorium_root, ordinary, conditions, write):
     library = rust_library_inputs(source_tree, states)
     with (directory / "previous-outputs.tsv").open(encoding="utf-8", newline="") as stream:
         previous_outputs = {(row["path"], row["sha256"]) for row in csv.DictReader(stream, delimiter="\t")}
-    # setup.py subsequently synchronizes GRDs and copies the profile's version
-    # label and, on Linux hosts, its wrapper. Accept those outputs on a rerun.
+    # setup.py subsequently synchronizes GRDs. Accept those outputs on a rerun.
     with (directory / "setup-outputs.tsv").open(encoding="utf-8", newline="") as stream:
         prepared = {row["path"]: row["sha256"] for row in csv.DictReader(stream, delimiter="\t")
                     if row["profile"] == "all" or row["profile"] in conditions}

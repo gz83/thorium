@@ -38,6 +38,41 @@ Do not commit private credentials to the repository.
 
 Copy one matching file into the GN editor. Do not merge multiple architecture
 profiles, and keep the selected `setup.py` profile consistent with `args.gn`.
+Setup selects source overlays and conditional patches; it does not install
+GN arguments or choose the build's CPU profile.
+
+## Generated product metadata
+
+The `//build/thorium:metadata` action generates product labels from the active
+toolchain's platform, architecture and effective `thorium_x86_profile`.
+It reads the browser version from `chrome/VERSION`. Changing these inputs and
+rebuilding updates the labels without rerunning setup or editing text templates.
+
+- `gen/build/thorium/thorium_version.txt` records the browser version, platform,
+  architecture, variant label and effective x86 profile. WebUI stages it under
+  `gen/ui/webui/resources/text/` and packages it at the existing
+  `chrome://resources/text/thorium_version.txt` URL, linked from the version page.
+  This covers default, Android, macOS, ARM64 and manual SIMD configurations.
+  For macOS Universal apps, the patched `chrome/installer/mac/universalizer.py`
+  combines the two architectures' metadata into one entry. It requires matching
+  browser versions and identical resource IDs, encodings and all other resource
+  contents; it does not merge unrelated resource differences.
+- Windows also generates `thor_ver` in the build output. The mini installer
+  explicitly depends on this action and lists the marker as an archive input.
+  ARM64 retains the single line `ARM64`; x86/x64 retain `Win` followed by the
+  variant on the next line. Existing labels, including `SSE4` for `sse4_1`, are
+  preserved. `avx2` uses `AVX2-min`, while `avx2_fma` uses `AVX2`; builds without
+  a Thorium x86 ISA override use `BASELINE` rather than claiming an optimized
+  variant. External update tools must support a label before offering that
+  build's updates.
+
+The labels reuse the compiler profile mapping used for installer names. They
+respect toolchain exclusions and report an explicit ChromeOS CPU architecture
+when it supersedes the Thorium x86 profile. They do not measure hardware or
+infer additional CPU capabilities from manually appended compiler flags.
+`setup.py` no longer copies version-label templates. Its ownership manifest
+cleans old copied labels on the next setup run; the following build regenerates
+the Windows marker. Source-tree labels are no longer WebUI inputs.
 
 ## Target and build mode
 
@@ -98,8 +133,9 @@ python3 check_simd.py --profile avx2_fma
 python3 check_simd.py --args-file /path/to/chromium/src/out/thorium/args.gn
 ```
 
-The `setup.py --avx2` product profile currently selects `avx2_fma`; its name is
-therefore broader than the exact CPU requirement. Always use `check_simd.py`.
+The supplied [`other/AVX2`](../other/AVX2) GN configurations select `avx2_fma`;
+the AVX2 product name is therefore broader than the exact CPU requirement.
+Always use `check_simd.py` with the effective GN configuration.
 
 ## Optimization profiles
 

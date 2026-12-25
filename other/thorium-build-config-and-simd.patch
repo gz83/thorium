@@ -343,7 +343,7 @@ index ae62bab587e7d..bbeb916437ad8 100644
        cpu_abi_cflags += [ "--target=arm-linux-gnueabihf" ]
 diff --git a/build/config/compiler_opt.gni b/build/config/compiler_opt.gni
 new file mode 100644
-index 0000000000000..28eaf59b5550f
+index 0000000000000..469bd6f337762
 --- /dev/null
 +++ b/build/config/compiler_opt.gni
 @@ -0,0 +1,210 @@
@@ -526,34 +526,34 @@ index 0000000000000..28eaf59b5550f
 +  }
 +}
 +
++thorium_x86_profile_label = ""
 +if (_thorium_x86_apply_profile) {
-+  _thorium_profile_label = ""
 +  if (thorium_x86_profile == "sse2") {
-+    _thorium_profile_label = "SSE2"
++    thorium_x86_profile_label = "SSE2"
 +  } else if (thorium_x86_profile == "sse3") {
-+    _thorium_profile_label = "SSE3"
++    thorium_x86_profile_label = "SSE3"
 +  } else if (thorium_x86_profile == "sse4_1") {
-+    _thorium_profile_label = "SSE4"
++    thorium_x86_profile_label = "SSE4"
 +  } else if (thorium_x86_profile == "sse4_2") {
-+    _thorium_profile_label = "SSE4.2"
++    thorium_x86_profile_label = "SSE4.2"
 +  } else if (thorium_x86_profile == "avx") {
-+    _thorium_profile_label = "AVX"
++    thorium_x86_profile_label = "AVX"
 +  } else if (thorium_x86_profile == "avx_fma") {
-+    _thorium_profile_label = "AVX-FMA"
++    thorium_x86_profile_label = "AVX-FMA"
 +  } else if (thorium_x86_profile == "avx2") {
-+    _thorium_profile_label = "AVX2-min"
++    thorium_x86_profile_label = "AVX2-min"
 +  } else if (thorium_x86_profile == "avx2_fma") {
-+    _thorium_profile_label = "AVX2"
++    thorium_x86_profile_label = "AVX2"
 +  } else if (thorium_x86_profile == "avx512_skx") {
-+    _thorium_profile_label = "AVX512"
++    thorium_x86_profile_label = "AVX512"
 +  }
 +
-+  if (_thorium_profile_label != "") {
-+    thorium_linux_package_suffix = "_${_thorium_profile_label}"
++  if (thorium_x86_profile_label != "") {
++    thorium_linux_package_suffix = "_${thorium_x86_profile_label}"
 +    if (current_cpu == "x86") {
-+      thorium_windows_installer_label = "WIN32_${_thorium_profile_label}"
++      thorium_windows_installer_label = "WIN32_${thorium_x86_profile_label}"
 +    } else {
-+      thorium_windows_installer_label = _thorium_profile_label
++      thorium_windows_installer_label = thorium_x86_profile_label
 +    }
 +  }
 +}
@@ -599,6 +599,124 @@ index 1edf10346da44..bd9c4f80e6443 100644
    }
  
    # arflags apply only to static_libraries. The normal linker configs are only
+diff --git a/build/thorium/BUILD.gn b/build/thorium/BUILD.gn
+new file mode 100644
+index 0000000000000..4f247e1170b9b
+--- /dev/null
++++ b/build/thorium/BUILD.gn
+@@ -0,0 +1,43 @@
++# Copyright 2026 The Thorium Authors
++# Use of this source code is governed by a BSD-style license that can be
++# found in the LICENSE file.
++
++import("//build/config/compiler_opt.gni")
++
++# Use the effective compiler profile, including its ChromeOS/toolchain guards.
++_variant = current_cpu
++_x86_profile = "none"
++if (thorium_x86_profile_label != "") {
++  _variant = thorium_x86_profile_label
++  _x86_profile = thorium_x86_profile
++} else if (current_cpu == "arm64") {
++  _variant = "ARM64"
++} else if (current_cpu == "arm") {
++  _variant = "ARM32"
++}
++
++action("metadata") {
++  script = "generate_metadata.py"
++  inputs = [ "//chrome/VERSION" ]
++  outputs = [ "$target_gen_dir/thorium_version.txt" ]
++  args = [
++    "--version-file",
++    rebase_path(inputs[0], root_build_dir),
++    "--os=$current_os",
++    "--cpu=$current_cpu",
++    "--variant=$_variant",
++    "--x86-profile=$_x86_profile",
++    "--text-output",
++    rebase_path(outputs[0], root_build_dir),
++  ]
++  if (defined(cros_target_cpu_arch) && cros_target_cpu_arch != "") {
++    args += [ "--chromeos-cpu-arch=$cros_target_cpu_arch" ]
++  }
++  if (is_win) {
++    outputs += [ "$root_out_dir/thor_ver" ]
++    args += [
++      "--marker-output",
++      rebase_path(outputs[1], root_build_dir),
++    ]
++  }
++}
+diff --git a/build/thorium/generate_metadata.py b/build/thorium/generate_metadata.py
+new file mode 100644
+index 0000000000000..fdcd2ea32428d
+--- /dev/null
++++ b/build/thorium/generate_metadata.py
+@@ -0,0 +1,63 @@
++#!/usr/bin/env python3
++# Copyright 2026 The Thorium Authors
++# Use of this source code is governed by a BSD-style license that can be
++# found in the LICENSE file.
++
++"""Generate Thorium product labels from the active GN toolchain's metadata."""
++
++import argparse
++from pathlib import Path
++
++
++def write_if_changed(path, text):
++    data = text.encode("utf-8")
++    if path.is_file() and path.read_bytes() == data:
++        return
++    path.parent.mkdir(parents=True, exist_ok=True)
++    path.write_bytes(data)
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--version-file", type=Path, required=True)
++    parser.add_argument("--os", required=True)
++    parser.add_argument("--cpu", required=True)
++    parser.add_argument("--variant", required=True)
++    parser.add_argument("--x86-profile", required=True)
++    parser.add_argument("--chromeos-cpu-arch", default="")
++    parser.add_argument("--text-output", type=Path, required=True)
++    parser.add_argument("--marker-output", type=Path)
++    args = parser.parse_args()
++    if args.marker_output and args.os != "win":
++        parser.error("thor_ver is only used by Windows installers")
++
++    values = dict(line.split("=", 1) for line in
++                  args.version_file.read_text(encoding="utf-8").splitlines()
++                  if "=" in line)
++    parts = [values[name].strip() for name in ("MAJOR", "MINOR", "BUILD", "PATCH")]
++    if not all(part.isascii() and part.isdecimal() for part in parts):
++        parser.error("invalid Chromium VERSION file")
++    version = ".".join(parts)
++    lines = [
++        f"Thorium {version}",
++        f"Platform: {args.os}",
++        f"Architecture: {args.cpu}",
++        f"Variant: {args.variant}",
++        f"Thorium x86 profile: {args.x86_profile}",
++    ]
++    if args.chromeos_cpu_arch:
++        lines.append(f"ChromeOS CPU architecture: {args.chromeos_cpu_arch}")
++    write_if_changed(args.text_output, "\n".join(lines) + "\n")
++
++    if args.marker_output:
++        # Preserve the Thorium-WinUpdater formats, including SSE4 (SSE4.1).
++        if args.cpu == "arm64":
++            marker = "ARM64\n"
++        else:
++            label = args.variant if args.x86_profile != "none" else "BASELINE"
++            marker = f"Win\n{label}\n"
++        write_if_changed(args.marker_output, marker)
++
++
++if __name__ == "__main__":
++    main()
 diff --git a/build/toolchain/gcc_toolchain.gni b/build/toolchain/gcc_toolchain.gni
 index 2a4cba1e44818..9ecb7463e6791 100644
 --- a/build/toolchain/gcc_toolchain.gni
