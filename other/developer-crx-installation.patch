@@ -1,5 +1,5 @@
 diff --git a/chrome/app/extensions_strings.grdp b/chrome/app/extensions_strings.grdp
-index 2a57a8d67322f..440a13ac9dfab 100644
+index 7205e7645aa28..80c05b1b115ac 100644
 --- a/chrome/app/extensions_strings.grdp
 +++ b/chrome/app/extensions_strings.grdp
 @@ -581,6 +581,9 @@
@@ -50,10 +50,10 @@ index fb0af44caf126..8131123a50537 100644
      return;
  
 diff --git a/chrome/browser/download/chrome_download_manager_delegate.cc b/chrome/browser/download/chrome_download_manager_delegate.cc
-index 25c031f32622c..cba704d3cf93b 100644
+index 6e56b62db8d63..5bcdfe4ec5621 100644
 --- a/chrome/browser/download/chrome_download_manager_delegate.cc
 +++ b/chrome/browser/download/chrome_download_manager_delegate.cc
-@@ -1205,17 +1205,25 @@ bool ChromeDownloadManagerDelegate::ShouldOpenDownload(
+@@ -1218,17 +1218,25 @@ bool ChromeDownloadManagerDelegate::ShouldOpenDownload(
      DownloadItem* item,
      content::DownloadOpenDelayedCallback callback) {
  #if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
@@ -81,7 +81,7 @@ index 25c031f32622c..cba704d3cf93b 100644
      auto token = base::UnguessableToken::Create();
      running_crx_installs_[token] = installer;
  
-@@ -1485,6 +1493,14 @@ void ChromeDownloadManagerDelegate::OpenDownload(DownloadItem* download) {
+@@ -1498,6 +1506,14 @@ void ChromeDownloadManagerDelegate::OpenDownload(DownloadItem* download) {
    MaybeSendDangerousDownloadOpenedReport(download,
                                           false /* show_download_in_folder */);
  
@@ -97,7 +97,7 @@ index 25c031f32622c..cba704d3cf93b 100644
    DownloadUtils::OpenDownload(download, DownloadOpenSource::kUnknown);
  #else
 diff --git a/chrome/browser/download/download_crx_util.cc b/chrome/browser/download/download_crx_util.cc
-index d6c2c8d29f201..db27bccd7829b 100644
+index d9129eba0d3d0..837385457d7b8 100644
 --- a/chrome/browser/download/download_crx_util.cc
 +++ b/chrome/browser/download/download_crx_util.cc
 @@ -9,13 +9,17 @@
@@ -128,7 +128,7 @@ index d6c2c8d29f201..db27bccd7829b 100644
  #include "extensions/common/user_script.h"
  
  #if !BUILDFLAG(IS_ANDROID)
-@@ -95,6 +101,32 @@ bool OffStoreInstallAllowedByPrefs(Profile* profile, const DownloadItem& item) {
+@@ -98,6 +104,32 @@ bool OffStoreInstallAllowedByPrefs(Profile* profile, const DownloadItem& item) {
               ->IsOffstoreInstallAllowed(item.GetURL(), item.GetReferrerUrl());
  }
  
@@ -506,10 +506,10 @@ index 111354c843a28..6205d9092ad8b 100644
  
    /**
 diff --git a/chrome/browser/resources/extensions/extensions.ts b/chrome/browser/resources/extensions/extensions.ts
-index cd75100e3b063..73eb1b39335de 100644
+index 88ef8f4c2fa4a..5d68ba03ddef8 100644
 --- a/chrome/browser/resources/extensions/extensions.ts
 +++ b/chrome/browser/resources/extensions/extensions.ts
-@@ -46,7 +46,7 @@ export {ExtensionsReviewPanelElement} from './review_panel.js';
+@@ -45,7 +45,7 @@ export {ExtensionsReviewPanelElement} from './review_panel.js';
  export {ExtensionsRuntimeHostPermissionsElement} from './runtime_host_permissions.js';
  export {ExtensionsRuntimeHostsDialogElement, getMatchingUserSpecifiedSites, getPatternFromSite} from './runtime_hosts_dialog.js';
  export type {ServiceInterface} from './service.js';
@@ -687,10 +687,10 @@ index 2efcac5a4833a..8a011e2c54af8 100644
        {"toolbarLoadUnpackedDone", IDS_EXTENSIONS_TOOLBAR_LOAD_UNPACKED_DONE},
        {"toolbarPack", IDS_EXTENSIONS_TOOLBAR_PACK},
 diff --git a/chrome/common/extensions/api/developer_private.webidl b/chrome/common/extensions/api/developer_private.webidl
-index d9b76df4959c1..3eb80dc4b1f9b 100644
+index aa1f3fc2502bd..d8974f1c7746f 100644
 --- a/chrome/common/extensions/api/developer_private.webidl
 +++ b/chrome/common/extensions/api/developer_private.webidl
-@@ -670,9 +670,9 @@ interface DeveloperPrivate {
+@@ -674,9 +674,9 @@ interface DeveloperPrivate {
    // |PromiseValue|: error
    static Promise<LoadError?> loadUnpacked(optional LoadUnpackedOptions options);
  
@@ -720,10 +720,10 @@ index 0639cbab1bd30..6314fd96ecbb0 100644
    if (!base::CopyFile(crx_info.path, temp_crx_path)) {
      // Failed to copy extension file to temporary directory.
 diff --git a/tools/typescript/definitions/developer_private.d.ts b/tools/typescript/definitions/developer_private.d.ts
-index 7e7fbc9ea96a5..c5be19d493def 100644
+index 507b0030d2dd4..279e6334e5d15 100644
 --- a/tools/typescript/definitions/developer_private.d.ts
 +++ b/tools/typescript/definitions/developer_private.d.ts
-@@ -454,7 +454,7 @@ declare global {
+@@ -457,7 +457,7 @@ declare global {
            Promise<ExtensionInfo[]>;
        export function getExtensionSize(id: string): Promise<string>;
        export function getProfileConfiguration(): Promise<ProfileInfo>;

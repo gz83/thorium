@@ -32,7 +32,6 @@ overlay-derived, or still need separate provenance review.
 | [`widevine-cdm-prebuilt-signatures.patch`](../other/widevine-cdm-prebuilt-signatures.patch) | Packages prebuilt Windows/macOS CDM signature payloads independently of genuine Widevine host verification |
 | [`linux-widevine-cdm-locations.patch`](../other/linux-widevine-cdm-locations.patch) | Raspberry Pi / Linux Widevine location compatibility |
 | [`raspi-netflix-chromeos-ua.patch`](../other/raspi-netflix-chromeos-ua.patch) | Raspberry Pi Netflix ChromeOS UA compatibility |
-| [`llvm-optimized-toolchain-build.patch`](../other/llvm-optimized-toolchain-build.patch) | [RobRich999/Chromium_Clang](https://github.com/RobRich999/Chromium_Clang) LLVM optimized build-script work, adapted to use compatibility-safe tuning instead of an AVX2 ISA requirement |
 | [`disable-vulkan-gpu-log-warnings.patch`](../other/disable-vulkan-gpu-log-warnings.patch) | [RobRich999/Chromium_Clang](https://github.com/RobRich999/Chromium_Clang) Linux patch reference |
 | [`v8-remove-local-sse2-override.patch`](../other/v8-remove-local-sse2-override.patch) | Removes V8's local Win32 `/arch:SSE2` override so target objects inherit Thorium's canonical x86 profile |
 | [`v8-linux-snapshot-toolchain.patch`](../other/v8-linux-snapshot-toolchain.patch) | Generates Windows and macOS ARM64 snapshots with the Linux x64 ARM64 simulator toolchain, aligns snapshot/runtime V8 control-flow integrity, and keeps native Linux AVX-512 snapshot generators on Thorium's baseline host toolchain |
@@ -89,7 +88,6 @@ overlay-derived, or still need separate provenance review.
 - [`v8-linux-snapshot-toolchain.patch`](../other/v8-linux-snapshot-toolchain.patch) (apply root: `v8`)
 - [`angle-fallbacks-angle.patch`](../other/angle-fallbacks-angle.patch) (apply root: `third_party/angle`) — Restores ANGLE's Direct3D 9 renderer, HLSL 3.0 shader output and build wiring for Chromium `159.0.8154.36`. Reports the reason each D3D renderer failed to initialise. Preserves staging pixels when recreating D3D9Ex textures without render-target storage, avoiding a null render-target readback in regular and legacy Windows builds. On Linux, allows the OpenGL ES fallback on Intel and NVIDIA GLX drivers when desktop OpenGL is unavailable.
 - [`angle-lockfree.patch`](../other/SSE2/angle-lockfree.patch) (apply root: `third_party/angle/src`; condition: `sse2`) - Fails the build if `std::atomic<uint64_t>` is not lock-free, which on 32-bit x86 needs an i586 or newer baseline for `cmpxchg8b`.
-- [`perfetto-generated-header-build-order.patch`](../other/perfetto-generated-header-build-order.patch) (apply root: `third_party/perfetto`) — Backports [Perfetto's generated-header build-order fix](https://github.com/google/perfetto/commit/acafa5dedfd6fb10a6bd04fd9426e42db51c1a3f) to Chromium `159.0.8154.36` so dependent targets wait for generated proto headers.
 
 ### 10 - Media, codecs, and third_party-facing browser glue.
 
@@ -130,7 +128,6 @@ overlay-derived, or still need separate provenance review.
 - [`thorium-build-config-and-simd.patch`](../other/thorium-build-config-and-simd.patch)
 - [`enable-xnnpack-arm-fp16-vector.patch`](../other/enable-xnnpack-arm-fp16-vector.patch)
 - [`thorium-build-platform-tools.patch`](../other/thorium-build-platform-tools.patch) — Adds Linux build dependencies and adapts Windows import reordering to `thorium.exe`; uses upstream Windows toolchain selection and Apple linker argument handling.
-- [`llvm-optimized-toolchain-build.patch`](../other/llvm-optimized-toolchain-build.patch)
 - [`depot-tools-package-vs2022.patch`](../other/depot-tools-package-vs2022.patch) — Applied in `third_party/depot_tools`. Lets `win_toolchain/package_from_installed.py` package Visual Studio 2022 as well as 2026 (`package_from_installed.py 2022 -w 10.0.26100.0`), picking the requested install when both are present.
 
 ### 40 - Linux/platform integration, UI debug tools, and shared resource branding.
@@ -140,7 +137,7 @@ overlay-derived, or still need separate provenance review.
 - [`linux-memory-details-branding.patch`](../other/linux-memory-details-branding.patch)
 - [`linux-shell-integration-branding.patch`](../other/linux-shell-integration-branding.patch)
 - [`thorium-linux-installer-packaging.patch`](../other/thorium-linux-installer-packaging.patch)
-  Preserves Thorium's stable DEB/RPM packaging; Flatpak is unsupported and explicitly disabled.
+  Preserves Thorium's stable DEB/RPM packaging, GN-selected libraries, resources and V8 snapshots, and M160 AppStream metainfo paths with explicit desktop launch metadata. Includes gendered locale resources, respects ICU/HiDPI/pseudolocale settings, strips shared libc++ with the target LLVM tools, scans its dependencies, excludes bundled libraries from RPM requirements and adjusts additional RPM dependencies for 32-bit targets. All Linux profiles share this patch's launcher template; GN supplies the SIMD or ARM64 label without setup overrides. Native packages share Portable's temporary-session supervisor, copied by setup, and require Python 3.8 or newer. Flatpak and Snap are unsupported and disabled by default.
 - [`thorium-ui-debug-shell.patch`](../other/thorium-ui-debug-shell.patch)
 - [`thorium-webui-image-resources.patch`](../other/thorium-webui-image-resources.patch)
   Legacy WebUI icon overlays use `_old.svg`; corresponding unsuffixed icons retain Chromium's rounded designs.
@@ -162,12 +159,11 @@ overlay-derived, or still need separate provenance review.
 - [`thorium-views-vector-icons.patch`](../other/thorium-views-vector-icons.patch) — Registers Thorium-specific Views icons; runtime fallback is owned by `disable-thorium-icons.patch`.
 - [`thorium-app-menu-icons.patch`](../other/thorium-app-menu-icons.patch)
 - [`prevent-url-elisions-by-default.patch`](../other/prevent-url-elisions-by-default.patch)
-- [`disable-ai-entrypoints-by-default.patch`](../other/disable-ai-entrypoints-by-default.patch) — Unpins Gemini, hides the AI Mode omnibox button, and turns these features off by default: `Glic`, `SkillsEnabled`, `Compose`, `OptimizationGuideModelExecution`, `NtpComposebox`, `CustomizeChromeWallpaperSearch`, `GoogleSearchAiModeWorkspace`, `LensOverlay`, and the DevTools AI features (`DevToolsConsoleInsights`, `DevToolsFreestyler`, `DevToolsAiCodeCompletion`, `DevToolsAiCodeGeneration`, `DevToolsAiGeneratedTimelineLabels`, `DevToolsGlobalAiButton`). Each can be turned back on with `--enable-features`.
+- [`disable-ai-entrypoints-by-default.patch`](../other/disable-ai-entrypoints-by-default.patch) — Unpins Gemini, hides the AI Mode omnibox button, and turns these features off by default: `Glic`, `SkillsEnabled`, `ComposeEligible`, `OptimizationGuideModelExecution`, `NtpComposebox`, `CustomizeChromeWallpaperSearch`, `GoogleSearchAiModeWorkspace`, `LensOverlay`, and the DevTools AI features (`DevToolsConsoleInsights`, `DevToolsFreestyler`, `DevToolsAiCodeCompletion`, `DevToolsAiCodeGeneration`, `DevToolsAiGeneratedTimelineLabels`, `DevToolsGlobalAiButton`). M160 removed the old `Compose` feature; `ComposeEligible` gates Compose availability. Each feature's default can be overridden with `--enable-features`; normal eligibility requirements still apply.
 - [`enable-chrome-labs-by-default.patch`](../other/enable-chrome-labs-by-default.patch)
 - [`enable-whats-new-by-default.patch`](../other/enable-whats-new-by-default.patch)
 - [`fix-policy-templates.patch`](../other/fix-policy-templates.patch)
   Linux Thorium reads system policies from `/etc/thorium/policies/`. Before upgrading from M158, deploy Thorium's mandatory policies in `managed/` and recommended policies in `recommended/` under that directory. If you use enterprise enrollment, deploy Thorium's enrollment settings in `enrollment/`. Device trust also uses that directory for its signing key.
-- [`fix-webui-config-lookup-url.patch`](../other/fix-webui-config-lookup-url.patch) — Looks a WebUI's config up by the URL of its own document instead of the tab's virtual URL. For the New Tab Page the virtual URL is `chrome://newtab`, whose config belongs to the incognito page, so every show or hide of a New Tab Page tab logged "Requested load of chrome://newtab/ for incorrect profile type".
 - [`ftp-support-thorium.patch`](../other/ftp-support-thorium.patch)
 - [`GPC.patch`](../other/GPC.patch)
   Keeps Thorium's default-enabled `enable_gpc` preference and settings UI, using M154's shared GPC predicate for headers and Navigator APIs, including workers. The API remains exposed when disabled and reports the effective signal state.
@@ -186,18 +182,18 @@ overlay-derived, or still need separate provenance review.
 - [`new-tab-to-left-context-menu.patch`](../other/new-tab-to-left-context-menu.patch)
 - [`status-bubble-instant-expand.patch`](../other/status-bubble-instant-expand.patch)
 - [`enable-sharing-hub-page-action.patch`](../other/enable-sharing-hub-page-action.patch) - Makes the Sharing Hub address-bar action visible by default in eligible normal windows using Chromium's current Page Action framework, while preserving policy, profile, window-mode, platform-icon, metrics, and bubble-anchor behavior.
-- [`thorium-2024-ui-core.patch`](../other/thorium-2024-ui-core.patch) - Defines the optional Thorium 2024 feature and its native UI dimensions, colors, shapes, and flag-gated Settings WebUI styling. Sharing Hub enablement, menu interactions, and standalone command-line styles remain in dedicated patches.
+- [`thorium-2024-ui-core.patch`](../other/thorium-2024-ui-core.patch) - Defines the optional Thorium 2024 feature and its native UI dimensions, colors, shapes, and flag-gated Settings WebUI styling. While enabled, it suppresses `TabStripDeclutter`, `ToolbarGlowUp`, `MenuSimplification`, and `WebuiRefresh2026`, including M160's independently enabled defaults; Settings and History refreshes follow the same WebUI gate. Sharing Hub enablement, menu interactions, and standalone command-line styles remain in dedicated patches.
 - [`thorium-2024-menu-interactions.patch`](../other/thorium-2024-menu-interactions.patch) - Preserves the Th24-gated macOS menu navigation/accelerator behavior and Windows mnemonic visibility outside the core styling patch.
 - [`custom-tab-width.patch`](../other/custom-tab-width.patch)
 - [`expand-chrome-color-choices.patch`](../other/expand-chrome-color-choices.patch)
 - [`classic-omnibox.patch`](../other/classic-omnibox.patch)
-- [`rectangular-tabs.patch`](../other/rectangular-tabs.patch)
+- [`rectangular-tabs.patch`](../other/rectangular-tabs.patch) — Uses M160's shared highlight and ink-drop update path, preserving button insets and initialization guards.
 - [`prominent-active-tab-titles.patch`](../other/prominent-active-tab-titles.patch)
 - [`toolbar-avatar-button-visibility.patch`](../other/toolbar-avatar-button-visibility.patch)
 - [`restore-tab-button.patch`](../other/restore-tab-button.patch)
 - [`thorium-chrome-labs-experiments.patch`](../other/thorium-chrome-labs-experiments.patch)
 - [`add-flag-for-system-linux-theme.patch`](../other/add-flag-for-system-linux-theme.patch)
-- [`restore_download_shelf.patch`](../other/restore_download_shelf.patch) — Restores the desktop download shelf; ChromeOS retains system download notifications and does not instantiate the shelf.
+- [`restore_download_shelf.patch`](../other/restore_download_shelf.patch) — Restores the desktop download shelf, including the scanning messages it still needs after M160's resource cleanup; ChromeOS retains system download notifications and does not instantiate the shelf.
 - [`downloads-page-enhancements.patch`](../other/downloads-page-enhancements.patch) — Shows full download URLs by default, controlled by `#downloads-show-full-url` on desktop. Retains Thorium's button layout and visible more-actions menu. Addresses [#1309](https://github.com/Alex313031/thorium/issues/1309).
 
 ### 60 - Installer, shell integration, and context-menu behavior.
@@ -221,7 +217,9 @@ overlay-derived, or still need separate provenance review.
   scrolling, keyboard navigation, drag-and-drop and live updates. Wayland uses
   the owning window's display size and compositor positioning, with reflow and
   scrolling if the compositor reduces the popup size. Native macOS menus and
-  specialized menus keep their existing layout.
+  specialized menus keep their existing layout. M160's vertical hit-test cache
+  remains available for single-column menus; multiple columns use full-coordinate
+  hit testing for pointer events and tooltips.
 - [`add-flag-for-open-omnibox-url-in-new-tab.patch`](../other/add-flag-for-open-omnibox-url-in-new-tab.patch)
 - [`disable-qr-code-generator.patch`](../other/disable-qr-code-generator.patch) — Adds a user-facing flag that disables QR-code sharing entry points while preserving Chromium's enterprise policy as an independent upper bound.
 - [`hide-cast-context-menu.patch`](../other/hide-cast-context-menu.patch) — Adds a user-facing flag that hides Cast from rendered-page context menus without disabling Media Router or other Cast entry points.
@@ -270,8 +268,8 @@ overlay-derived, or still need separate provenance review.
 - [`windows-chrome-proxy-branding.patch`](../other/windows-chrome-proxy-branding.patch)
 - [`windows-profile-shortcut-icon-version.patch`](../other/windows-profile-shortcut-icon-version.patch)
 - [`disable-aero.patch`](../other/disable-aero.patch)
-- [`android-disable-signin-without-account-manager.patch`](../other/android-disable-signin-without-account-manager.patch)
-- [`android-extensions-support.patch`](../other/android-extensions-support.patch) — Adapts experimental Android extensions to M158, retaining the extension toggle and mobile UI defaults. Depends on `enable-extension-in-incognito.patch` for shared toolbar bridges.
+- [`android-disable-signin-without-account-manager.patch`](../other/android-disable-signin-without-account-manager.patch) — Checks account-manager availability in both M160 fullscreen sign-in implementations, including their initial UI state.
+- [`android-extensions-support.patch`](../other/android-extensions-support.patch) — Adapts experimental Android extensions to M160, retaining the extension toggle and mobile UI defaults. Tracks the relocated tab archive settings, updated context-menu API and shared Mojo dependency list. Depends on `enable-extension-in-incognito.patch` for shared toolbar bridges.
 - [`enable-extension-in-incognito.patch`](../other/enable-extension-in-incognito.patch) — Adds Cromite-derived Android incognito extension support while preserving regular-tab management and navigation.
   Includes Cromite's [fold/unfold guards](https://github.com/uazo/cromite/commit/010ed3a42e57f049f9b1a3525edb5d44c5e48353), [lifecycle fixes](https://github.com/uazo/cromite/commit/69c411bff972cd6cd6a807c144dbfbc84698e3d5) and [toolbar recreation](https://github.com/uazo/cromite/commit/297bf3438d35a6bd3a024a29b3a82913da718fab), plus [Thorium shutdown guards](https://github.com/gz83/thorium/pull/1) and an [Android menu fallback](https://github.com/ungoogled-software/ungoogled-chromium-android/blob/9dd576cd7536589f58ee96965599bc8e9af10809/patches/Extensions/misc/extensions-menu-null-guard.patch). Preserves background hosts shared by incognito windows; excludes Cromite's always-incognito routing and policy overrides.
 - [`add-quick-extension-toggle-menu.patch`](../other/add-quick-extension-toggle-menu.patch) - Adds a default-off, `chrome://flags`-controlled quick enable/disable section to the extensions menu. Keeps the menu open when disabling the last extension so it can be re-enabled.

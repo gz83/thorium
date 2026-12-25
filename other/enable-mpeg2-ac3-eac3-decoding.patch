@@ -26,7 +26,7 @@ index 23942f3693c05..ec4455d018a6e 100644
        return false;
    }
 diff --git a/media/ffmpeg/ffmpeg_common.cc b/media/ffmpeg/ffmpeg_common.cc
-index 21b7cd434219d..3dcc8ea604e3b 100644
+index 19ff66fe5d5fd..1d4f4c095ceea 100644
 --- a/media/ffmpeg/ffmpeg_common.cc
 +++ b/media/ffmpeg/ffmpeg_common.cc
 @@ -179,6 +179,12 @@ AVCodecID AudioCodecToCodecID(AudioCodec audio_codec,
@@ -42,7 +42,7 @@ index 21b7cd434219d..3dcc8ea604e3b 100644
      case AudioCodec::kALAC:
        return AV_CODEC_ID_ALAC;
      case AudioCodec::kMP3:
-@@ -391,14 +397,20 @@ bool AVCodecContextToAudioDecoderConfig(const AVCodecContext* codec_context,
+@@ -412,14 +418,20 @@ bool AVCodecContextToAudioDecoderConfig(const AVCodecContext* codec_context,
    }
  
    switch (codec) {
@@ -68,7 +68,7 @@ index 21b7cd434219d..3dcc8ea604e3b 100644
        break;
  #else
        NOTREACHED();
-@@ -454,10 +466,14 @@ bool AVCodecContextToAudioDecoderConfig(const AVCodecContext* codec_context,
+@@ -475,10 +487,14 @@ bool AVCodecContextToAudioDecoderConfig(const AVCodecContext* codec_context,
                       seek_preroll, codec_delay);
  
  #if BUILDFLAG(ENABLE_PLATFORM_AC3_EAC3_AUDIO)
@@ -86,7 +86,7 @@ index 21b7cd434219d..3dcc8ea604e3b 100644
  #endif
  #if BUILDFLAG(ENABLE_PLATFORM_MPEG_H_AUDIO)
    if (codec == AudioCodec::kMpegHAudio)
-@@ -1111,7 +1127,7 @@ int32_t HashCodecName(const char* codec_name) {
+@@ -1165,7 +1181,7 @@ int32_t HashCodecName(const char* codec_name) {
  
  const char* GetAllowedAudioDecoders() {
  #if BUILDFLAG(USE_PROPRIETARY_CODECS)

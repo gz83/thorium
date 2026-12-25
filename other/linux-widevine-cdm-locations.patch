@@ -1,8 +1,8 @@
 diff --git a/chrome/common/chrome_paths.cc b/chrome/common/chrome_paths.cc
-index 8e401621f6e7e..675183331f552 100644
+index 8afa69788e465..be933b25b9c67 100644
 --- a/chrome/common/chrome_paths.cc
 +++ b/chrome/common/chrome_paths.cc
-@@ -310,6 +310,11 @@ bool PathProvider(int key, base::FilePath* result) {
+@@ -323,6 +323,11 @@ bool PathProvider(int key, base::FilePath* result) {
  
  #if BUILDFLAG(ENABLE_WIDEVINE)
      case chrome::DIR_BUNDLED_WIDEVINE_CDM:

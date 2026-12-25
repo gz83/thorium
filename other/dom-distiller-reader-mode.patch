@@ -31,7 +31,7 @@ index 38f315dc8b6d1..2f907966d6649 100644
    position: relative;
    width: 100%;
 diff --git a/components/web_distiller/core/web_distiller_features.cc b/components/web_distiller/core/web_distiller_features.cc
-index f3825bac99eab..0b0eb6721b67e 100644
+index ed35a7cef9578..5ea5626591889 100644
 --- a/components/web_distiller/core/web_distiller_features.cc
 +++ b/components/web_distiller/core/web_distiller_features.cc
 @@ -1,4 +1,4 @@
@@ -40,7 +40,7 @@ index f3825bac99eab..0b0eb6721b67e 100644
  // Use of this source code is governed by a BSD-style license that can be
  // found in the LICENSE file.
  
-@@ -21,13 +21,19 @@
+@@ -15,13 +15,19 @@
  namespace web_distiller {
  
  bool IsWebDistillerEnabled() {

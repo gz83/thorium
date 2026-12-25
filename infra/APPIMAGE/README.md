@@ -34,6 +34,9 @@ Use a browser-only DEB from the split packaging flow. Older DEBs that bundle
 Shell, ChromeDriver, PAK or the external test ClearKey CDM are rejected.
 Shell and tools are available as [separate ZIPs](../tools/README.md); the
 AppImage no longer installs a Shell launcher or desktop action.
+The builder checks that the browser and sandbox are regular executable files.
+It rejects absolute, broken or escaping symbolic links and special files in
+the payload before preparing the AppImage.
 
 The automatically selected package must be the only matching DEB in the
 directory. When more than one package exists, pass the intended path

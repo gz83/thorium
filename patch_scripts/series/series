@@ -20,7 +20,6 @@ v8: other/v8-remove-local-sse2-override.patch
 v8: other/v8-linux-snapshot-toolchain.patch
 third_party/angle: other/angle-fallbacks-angle.patch
 [sse2] third_party/angle: other/SSE2/angle-lockfree.patch
-third_party/perfetto: other/perfetto-generated-header-build-order.patch
 
 # 10 - Media, codecs, and third_party-facing browser glue.
 other/enable-hevc-ffmpeg-decoding.patch
@@ -59,7 +58,6 @@ other/thorium-chrome-build-targets.patch
 other/thorium-build-config-and-simd.patch
 other/enable-xnnpack-arm-fp16-vector.patch
 other/thorium-build-platform-tools.patch
-other/llvm-optimized-toolchain-build.patch
 third_party/depot_tools: other/depot-tools-package-vs2022.patch
 
 # 40 - Linux/platform integration, UI debug tools, and shared resource branding.
@@ -91,7 +89,6 @@ other/disable-ai-entrypoints-by-default.patch
 other/enable-chrome-labs-by-default.patch
 other/enable-whats-new-by-default.patch
 other/fix-policy-templates.patch
-other/fix-webui-config-lookup-url.patch
 other/ftp-support-thorium.patch
 other/GPC.patch
 other/add-flag-for-close-confirmation.patch

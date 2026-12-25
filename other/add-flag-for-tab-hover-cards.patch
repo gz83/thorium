@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/tabs/common/tab_group_header_view.cc b/chrome/browser/ui/views/tabs/common/tab_group_header_view.cc
-index 8d0bac3183299..b3c8bbf91a8b7 100644
+index a8c35cd852eb6..2396cab3d4936 100644
 --- a/chrome/browser/ui/views/tabs/common/tab_group_header_view.cc
 +++ b/chrome/browser/ui/views/tabs/common/tab_group_header_view.cc
 @@ -4,7 +4,12 @@
@@ -15,7 +15,7 @@ index 8d0bac3183299..b3c8bbf91a8b7 100644
  #include "base/task/single_thread_task_runner.h"
  #include "build/build_config.h"
  #include "build/buildflag.h"
-@@ -643,6 +648,15 @@ void TabGroupHeaderView::OnDataChanged(
+@@ -645,6 +650,15 @@ void TabGroupHeaderView::OnDataChanged(
    UpdateIsCollapsed();
    UpdateAccessibleName();
    SetHoverCardDataFrom(tab_group_data);
@@ -32,10 +32,10 @@ index 8d0bac3183299..b3c8bbf91a8b7 100644
  
  void TabGroupHeaderView::OnTabCountChanged() {
 diff --git a/chrome/browser/ui/views/tabs/common/tab_view.cc b/chrome/browser/ui/views/tabs/common/tab_view.cc
-index be1f6790e2bfc..cd4bc61757398 100644
+index 13418ed771b51..0eae1516ca8f9 100644
 --- a/chrome/browser/ui/views/tabs/common/tab_view.cc
 +++ b/chrome/browser/ui/views/tabs/common/tab_view.cc
-@@ -54,6 +54,7 @@
+@@ -56,6 +56,7 @@
  #include "chrome/browser/ui/views/tabs/tab/alert_indicator_button.h"
  #include "chrome/browser/ui/views/tabs/tab/glow_hover_controller.h"
  #include "chrome/browser/ui/views/tabs/tab/tab_accessibility.h"
@@ -43,7 +43,7 @@ index be1f6790e2bfc..cd4bc61757398 100644
  #include "chrome/browser/ui/views/tabs/tab/tab_close_button.h"
  #include "chrome/browser/ui/views/tabs/tab/tab_icon.h"
  #include "chrome/browser/ui/views/tabs/tab/tab_title.h"
-@@ -956,6 +957,16 @@ void TabView::PaintChildren(const views::PaintInfo& info) {
+@@ -936,6 +937,16 @@ void TabView::PaintChildren(const views::PaintInfo& info) {
    View::PaintChildren(info);
  }
  
@@ -61,7 +61,7 @@ index be1f6790e2bfc..cd4bc61757398 100644
    // Split pinned tabs have a merged background that is rendered in
    // `SplitTabView`.
 diff --git a/chrome/browser/ui/views/tabs/common/tab_view.h b/chrome/browser/ui/views/tabs/common/tab_view.h
-index ed9c2f434f47e..282d9ad868dce 100644
+index f70943eaa7ca5..959b711686eca 100644
 --- a/chrome/browser/ui/views/tabs/common/tab_view.h
 +++ b/chrome/browser/ui/views/tabs/common/tab_view.h
 @@ -7,6 +7,7 @@
@@ -72,7 +72,7 @@ index ed9c2f434f47e..282d9ad868dce 100644
  #include <vector>
  
  #include "base/callback_list.h"
-@@ -27,6 +28,7 @@
+@@ -28,6 +29,7 @@
  #include "third_party/skia/include/core/SkScalar.h"
  #include "ui/base/metadata/metadata_header_macros.h"
  #include "ui/gfx/canvas.h"
@@ -80,7 +80,7 @@ index ed9c2f434f47e..282d9ad868dce 100644
  #include "ui/views/context_menu_controller.h"
  #include "ui/views/layout/layout_manager_base.h"
  #include "ui/views/masked_targeter_delegate.h"
-@@ -146,6 +148,7 @@ class TabView : public views::View,
+@@ -149,6 +151,7 @@ class TabView : public views::View,
    void OnMouseExited(const ui::MouseEvent& event) override;
    bool OnMouseDragged(const ui::MouseEvent& event) override;
    void OnGestureEvent(ui::GestureEvent* event) override;
@@ -104,10 +104,10 @@ index b62b65e8e7b9f..d8c55a3a3e0e5 100644
      anchor_target = nullptr;
      update_type = HoverCardUpdateType::kAnimating;
 diff --git a/chrome/browser/ui/views/tabs/tab.cc b/chrome/browser/ui/views/tabs/tab.cc
-index c4e580f50b6b1..3a2d8131405e9 100644
+index b6bf99835d580..c29e2426659fb 100644
 --- a/chrome/browser/ui/views/tabs/tab.cc
 +++ b/chrome/browser/ui/views/tabs/tab.cc
-@@ -1330,6 +1330,16 @@ float Tab::GetZValue() const {
+@@ -1327,6 +1327,16 @@ float Tab::GetZValue() const {
    return sort_value;
  }
  

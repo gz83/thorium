@@ -1,5 +1,5 @@
 diff --git a/content/common/gpu_pre_sandbox_hook_linux.cc b/content/common/gpu_pre_sandbox_hook_linux.cc
-index 2e53794fa3374..db6ea87b69953 100644
+index 149b8dc9a9557..0f9e627fa05f3 100644
 --- a/content/common/gpu_pre_sandbox_hook_linux.cc
 +++ b/content/common/gpu_pre_sandbox_hook_linux.cc
 @@ -1,4 +1,4 @@

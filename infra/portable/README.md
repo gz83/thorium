@@ -16,7 +16,7 @@ python3 infra/portable/portable.py \
 The input must be a `thorium-browser` Debian package containing the expected
 `opt/chromium.org/thorium` payload, executable `thorium` and sandbox helper.
 The packager rejects old DEBs that still bundle optional tools, broken links,
-links that escape the payload, and unsupported special files.
+absolute links, links that escape the payload, and unsupported special files.
 
 The generated archive contains a portable Bash launcher whose executable
 bits and package-relative symbolic links are stored in the ZIP. Linux packaging
@@ -30,6 +30,11 @@ unzip thorium-browser_VERSION_VARIANT.zip
 `THORIUM-PORTABLE` supports `--temp-profile` and `--safe-mode`, and reads
 additional browser flags from `.config/thorium-flags.conf`. It also removes
 pending crash files older than 30 days when the normal portable profile starts.
+`--temp-profile` requires Python 3.8 or newer at runtime. Its bundled supervisor
+keeps the temporary profile across browser restarts and removes it after the
+browser and its child processes have exited. Normal startup requires no Python.
+The same supervisor is copied by `setup.py` into the native Linux installer
+and shipped in DEB/RPM packages, which declare the Python runtime dependency.
 The generated archive includes these details in `README.txt`. Shell is now
 distributed in its own ZIP with its own launcher and profile.
 
@@ -57,7 +62,7 @@ Shell and developer tools for both platforms are distributed in
 
 The platform can normally be inferred from `.deb` or `.exe`, so `--platform`
 is optional. Use `--output PATH` to choose the archive name and `--force` to
-replace an existing archive. If a renamed x64 package no longer contains its
+replace an existing archive. If a renamed x86/x64 package no longer contains its
 SIMD profile in the filename, pass `--profile NAME` to retain that profile in
 the output archive name. Use `--expected-version VERSION` in release automation
 to reject an unexpected package version.
@@ -69,10 +74,12 @@ thorium-browser_VERSION_VARIANT.zip  # Linux
 Thorium_[LEGACY_][WIN32_]PROFILE_VERSION.zip  # Windows
 ```
 
-Linux x64 variants use their SIMD profile, while Linux ARM64 and 32-bit x86
-archives use `arm64` and `i386`. The packager preserves profile labels such as
-`SSE4.2`, `AVX-FMA` and `AVX2-min`. If it cannot infer a required profile, supply
-`--profile` with the release label.
+Linux x64 variants use their SIMD profile, or `amd64` when the input filename
+has no profile label (including builds with `thorium_x86_profile="none"`).
+Linux ARM64 archives use `arm64`. 32-bit x86 archives use `i386` for baseline
+and SSE2 builds, or `i386_PROFILE` for other SIMD variants, such as `i386_SSE3`.
+The packager preserves profile labels such as `SSE4.2`, `AVX-FMA` and `AVX2-min`. For a
+renamed package, supply `--profile` to retain its SIMD label in the ZIP name.
 
 Windows archives get `WIN32_` for an x86 payload, based on the PE machine
 field of `thorium.exe`. Keep the `thorium_LEGACY_` installer prefix when

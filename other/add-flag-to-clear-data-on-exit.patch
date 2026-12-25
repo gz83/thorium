@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/browser_features.cc b/chrome/browser/browser_features.cc
-index 9eb92261f2189..c870282b74e67 100644
+index e10ec800c5cef..fe3f6e68773a5 100644
 --- a/chrome/browser/browser_features.cc
 +++ b/chrome/browser/browser_features.cc
 @@ -63,6 +63,9 @@ BASE_FEATURE(kCertVerificationNetworkTime, base::FEATURE_DISABLED_BY_DEFAULT);
@@ -13,7 +13,7 @@ index 9eb92261f2189..c870282b74e67 100644
  // Enables usage of os_crypt_async::SecretPortalKeyProvider.  Once
  // `kSecretPortalKeyProviderUseForEncryption` is enabled, this flag cannot be
 diff --git a/chrome/browser/browser_features.h b/chrome/browser/browser_features.h
-index 6689a6034bc84..2e5b5fa27f415 100644
+index ff134107bee94..e52b55ea49d66 100644
 --- a/chrome/browser/browser_features.h
 +++ b/chrome/browser/browser_features.h
 @@ -39,6 +39,7 @@ BASE_DECLARE_FEATURE(kBookmarkTriggerForPrefetch);

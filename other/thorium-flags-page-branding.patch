@@ -33,7 +33,7 @@ index 1e42b9bb58eff..bfb59bcced0d5 100644
    transform: translateY(300px);
    transition: all 225ms var(--ease-in-out);
 diff --git a/components/webui/flags/resources/app.html.ts b/components/webui/flags/resources/app.html.ts
-index 9e16b140a9b1a..fb9d2d7aa1ef3 100644
+index ad4be30c7921c..0973a7dcd1590 100644
 --- a/components/webui/flags/resources/app.html.ts
 +++ b/components/webui/flags/resources/app.html.ts
 @@ -1,4 +1,4 @@
@@ -42,7 +42,7 @@ index 9e16b140a9b1a..fb9d2d7aa1ef3 100644
  // Use of this source code is governed by a BSD-style license that can be
  // found in the LICENSE file.
  
-@@ -75,10 +75,13 @@ export function getHtml(this: AppElement) {
+@@ -70,10 +70,13 @@ export function getHtml(this: AppElement) {
  <div id="body-container">
    <div id="flagsTemplate">
      <div class="flex-container">

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/devtools/features.cc b/chrome/browser/devtools/features.cc
-index b6d846ddff9c2..1b688d623e37b 100644
+index 87ab70a112098..7ed366cf2349c 100644
 --- a/chrome/browser/devtools/features.cc
 +++ b/chrome/browser/devtools/features.cc
 @@ -12,7 +12,7 @@ namespace features {
@@ -57,10 +57,10 @@ index b6d846ddff9c2..1b688d623e37b 100644
  // Whether the promotion animation is enabled.
  const base::FeatureParam<bool> kDevToolsGlobalAiButtonPromotionEnabled{
 diff --git a/chrome/browser/glic/glic_pref_names.cc b/chrome/browser/glic/glic_pref_names.cc
-index fc660c854fed3..7c8928b8b83b7 100644
+index 3a2b01eebdf6e..e939a363b6be7 100644
 --- a/chrome/browser/glic/glic_pref_names.cc
 +++ b/chrome/browser/glic/glic_pref_names.cc
-@@ -68,7 +68,7 @@ GlicActuationOnWebPolicyState GetGlicActuationOnWebPolicyState() {
+@@ -69,7 +69,7 @@ GlicActuationOnWebPolicyState GetGlicActuationOnWebPolicyState() {
  }
  
  void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
@@ -70,10 +70,10 @@ index fc660c854fed3..7c8928b8b83b7 100644
    registry->RegisterBooleanPref(kGlicGeolocationEnabled, false);
    registry->RegisterBooleanPref(kGlicTabContextEnabled, false);
 diff --git a/chrome/browser/ui/omnibox/omnibox_next_features.cc b/chrome/browser/ui/omnibox/omnibox_next_features.cc
-index 615cfe3bd7486..a3604340aa8b2 100644
+index 282f1cd9ec547..3facadb131766 100644
 --- a/chrome/browser/ui/omnibox/omnibox_next_features.cc
 +++ b/chrome/browser/ui/omnibox/omnibox_next_features.cc
-@@ -25,6 +25,7 @@
+@@ -26,6 +26,7 @@
  #include "components/lens/lens_features.h"
  #include "components/omnibox/browser/aim_eligibility_service.h"
  #include "components/omnibox/browser/omnibox_field_trial.h"
@@ -81,7 +81,7 @@ index 615cfe3bd7486..a3604340aa8b2 100644
  #include "components/omnibox/common/omnibox_features.h"
  #include "components/prefs/pref_service.h"
  #include "components/search/search.h"
-@@ -320,6 +321,14 @@ omnibox::NTPComposeboxConfig GetNTPComposeboxConfig() {
+@@ -362,6 +363,14 @@ omnibox::NTPComposeboxConfig GetNTPComposeboxConfig() {
  }
  
  bool ShouldShowAimContextMenuOption(Profile* profile) {
@@ -97,10 +97,10 @@ index 615cfe3bd7486..a3604340aa8b2 100644
        AimEligibilityServiceFactory::GetForProfile(profile);
    const auto* ai_mode_button_service =
 diff --git a/chrome/browser/ui/webui/new_tab_page/composebox/variations/composebox_fieldtrial.cc b/chrome/browser/ui/webui/new_tab_page/composebox/variations/composebox_fieldtrial.cc
-index 1f3b05e1e563c..605477d6e5801 100644
+index 13de3b60ca5df..01af748ee2af9 100644
 --- a/chrome/browser/ui/webui/new_tab_page/composebox/variations/composebox_fieldtrial.cc
 +++ b/chrome/browser/ui/webui/new_tab_page/composebox/variations/composebox_fieldtrial.cc
-@@ -165,7 +165,7 @@ CreateQueryControllerConfigParams() {
+@@ -188,7 +188,7 @@ CreateQueryControllerConfigParams() {
    return config_params;
  }
  
@@ -110,10 +110,10 @@ index 1f3b05e1e563c..605477d6e5801 100644
  const base::FeatureParam<std::string> kConfigParam(&kNtpComposebox,
                                                     "NtpComposeboxConfigParam",
 diff --git a/chrome/common/chrome_features.cc b/chrome/common/chrome_features.cc
-index a0efb54186742..7ec93c49ea51a 100644
+index 6908f60663a97..5647573fedcc5 100644
 --- a/chrome/common/chrome_features.cc
 +++ b/chrome/common/chrome_features.cc
-@@ -538,14 +538,7 @@ BASE_FEATURE(kGlicMessageFirstFre, base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -532,14 +532,7 @@ BASE_FEATURE(kGlicMessageFirstFre, base::FEATURE_DISABLED_BY_DEFAULT);
  // IMPORTANT: this feature should never be expired! It is used as the main
  // kill-switch for Glic and can be used in the future to handle unsupported
  // Chrome versions.
@@ -127,9 +127,9 @@ index a0efb54186742..7ec93c49ea51a 100644
 -);
 +BASE_FEATURE(kGlic, base::FEATURE_DISABLED_BY_DEFAULT);
  
- BASE_FEATURE(kGlicBackgroundActuation, base::FEATURE_DISABLED_BY_DEFAULT);
- 
-@@ -1064,7 +1057,7 @@ BASE_FEATURE(kGoogleChromeScheme, base::FEATURE_ENABLED_BY_DEFAULT);
+ BASE_FEATURE(kGlicBackgroundActuation,
+ #if BUILDFLAG(IS_ANDROID)
+@@ -1072,7 +1065,7 @@ BASE_FEATURE(kGoogleChromeScheme, base::FEATURE_ENABLED_BY_DEFAULT);
  
  // Controls whether the Google Search AI Mode Workspace link (Connected Apps) is
  // shown in AI Settings. Acts as a killswitch.
@@ -139,20 +139,20 @@ index a0efb54186742..7ec93c49ea51a 100644
  // Force Privacy Guide to be available even if it would be unavailable
  // otherwise. This is meant for development and test purposes only.
 diff --git a/components/compose/core/browser/compose_features.cc b/components/compose/core/browser/compose_features.cc
-index bc0d7b5a05d1f..0f375664d6039 100644
+index a3a4aec0f6f20..4c4571ec1156d 100644
 --- a/components/compose/core/browser/compose_features.cc
 +++ b/components/compose/core/browser/compose_features.cc
-@@ -10,7 +10,7 @@ namespace compose::features {
+@@ -16,7 +16,7 @@ BASE_FEATURE(kComposeAXSnapshot, base::FEATURE_DISABLED_BY_DEFAULT);
  
- // Note: Compose is enabled by default because it is country--restricted at
- // runtime.
--BASE_FEATURE(kEnableCompose, "Compose", base::FEATURE_ENABLED_BY_DEFAULT);
-+BASE_FEATURE(kEnableCompose, "Compose", base::FEATURE_DISABLED_BY_DEFAULT);
+ BASE_FEATURE(kComposeAutoSubmit, base::FEATURE_DISABLED_BY_DEFAULT);
  
- BASE_FEATURE(kComposeInputParams, base::FEATURE_DISABLED_BY_DEFAULT);
+-BASE_FEATURE(kComposeEligible, base::FEATURE_ENABLED_BY_DEFAULT);
++BASE_FEATURE(kComposeEligible, base::FEATURE_DISABLED_BY_DEFAULT);
  
+ BASE_FEATURE(kEnableComposeSavedStateNudge,
+              "ComposeNudge",
 diff --git a/components/lens/lens_features.cc b/components/lens/lens_features.cc
-index 16f3e102ffb97..a5a3dac5a68e9 100644
+index 14016a1d8a01a..f76efd0ef77a7 100644
 --- a/components/lens/lens_features.cc
 +++ b/components/lens/lens_features.cc
 @@ -24,7 +24,7 @@ BASE_FEATURE(kLensOverlay,
@@ -165,7 +165,7 @@ index 16f3e102ffb97..a5a3dac5a68e9 100644
  );
  
 diff --git a/components/omnibox/browser/omnibox_prefs.cc b/components/omnibox/browser/omnibox_prefs.cc
-index 4f601dc39f513..cbc2f0607bbde 100644
+index d5ef6477cd67f..6c64c79eaf5fb 100644
 --- a/components/omnibox/browser/omnibox_prefs.cc
 +++ b/components/omnibox/browser/omnibox_prefs.cc
 @@ -27,7 +27,7 @@ void RegisterProfilePrefs(PrefRegistrySimple* registry) {
@@ -178,23 +178,23 @@ index 4f601dc39f513..cbc2f0607bbde 100644
    registry->RegisterBooleanPref(
        kShowSearchTools, true, user_prefs::PrefRegistrySyncable::SYNCABLE_PREF);
 diff --git a/components/optimization_guide/core/optimization_guide_features.cc b/components/optimization_guide/core/optimization_guide_features.cc
-index d9cc43fb19b27..33ffd9924b250 100644
+index 91f5bfbf7a68f..86fe10cfeaf39 100644
 --- a/components/optimization_guide/core/optimization_guide_features.cc
 +++ b/components/optimization_guide/core/optimization_guide_features.cc
-@@ -88,7 +88,7 @@ BASE_FEATURE(kOptimizationGuidePredictionModelKillswitch,
+@@ -86,7 +86,7 @@ BASE_FEATURE(kOptimizationGuidePredictionModelKillswitch,
  
  // Whether to enable model execution.
  BASE_FEATURE(kOptimizationGuideModelExecution,
 -             base::FEATURE_ENABLED_BY_DEFAULT);
 +             base::FEATURE_DISABLED_BY_DEFAULT);
  
- // Whether the on device service is launched after a delay on startup to log
- // metrics.
+ // Force show the AI page and all AI feature sub-pages in settings, even if they
+ // would be unavailable otherwise. This is meant for development and test
 diff --git a/components/search/ntp_features.cc b/components/search/ntp_features.cc
-index 80efc290d47d9..dba8c420249e2 100644
+index b128e35454de1..d1b316a63e683 100644
 --- a/components/search/ntp_features.cc
 +++ b/components/search/ntp_features.cc
-@@ -24,11 +24,7 @@ BASE_FEATURE(kCustomizeChromeSidePanelExtensionsCard,
+@@ -29,11 +29,7 @@ BASE_FEATURE(kCustomizeChromeSidePanelExtensionsCard,
  // If enabled, shows wallpaper search within the Customize Chrome Side Panel.
  // This is a kill switch. Keep indefinitely.
  BASE_FEATURE(kCustomizeChromeWallpaperSearch,
@@ -207,7 +207,7 @@ index 80efc290d47d9..dba8c420249e2 100644
  // If enabled, shows entry point on Customize Chrome Side Panel's Appearance
  // page for Wallpaper Search.";
 diff --git a/components/skills/features.cc b/components/skills/features.cc
-index 8d73e79d2cef2..7c359b096b5d8 100644
+index e13578582f534..e7e3fbd28eb92 100644
 --- a/components/skills/features.cc
 +++ b/components/skills/features.cc
 @@ -7,13 +7,7 @@

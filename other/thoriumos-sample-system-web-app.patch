@@ -1,5 +1,5 @@
 diff --git a/ash/webui/sample_system_web_app_ui/BUILD.gn b/ash/webui/sample_system_web_app_ui/BUILD.gn
-index 722340269f0cd..46808e4758944 100644
+index 4833c9035913a..c5cf2f2353b52 100644
 --- a/ash/webui/sample_system_web_app_ui/BUILD.gn
 +++ b/ash/webui/sample_system_web_app_ui/BUILD.gn
 @@ -1,12 +1,10 @@
@@ -101,10 +101,10 @@ index 145ef702d8d25..241c3227f1ab3 100644
  namespace content {
  class WebUI;
 diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
-index 56dcb129bcb92..726b20c651f2c 100644
+index 7d9933c714563..d61ebdb994f36 100644
 --- a/chrome/browser/BUILD.gn
 +++ b/chrome/browser/BUILD.gn
-@@ -887,12 +887,10 @@ if (is_chromeos) {
+@@ -889,12 +889,10 @@ if (is_chromeos) {
        "//content/public/browser",
      ]
  
@@ -122,10 +122,10 @@ index 56dcb129bcb92..726b20c651f2c 100644
  
    source_set("platform_util_ash") {
 diff --git a/chrome/browser/ash/system_web_apps/apps/BUILD.gn b/chrome/browser/ash/system_web_apps/apps/BUILD.gn
-index f18a5d77fa95b..dfeabb1777030 100644
+index dd87cd2f34c35..d73bfd1792226 100644
 --- a/chrome/browser/ash/system_web_apps/apps/BUILD.gn
 +++ b/chrome/browser/ash/system_web_apps/apps/BUILD.gn
-@@ -190,17 +190,15 @@ static_library("apps") {
+@@ -187,17 +187,15 @@ static_library("apps") {
      "//url",
    ]
  
@@ -190,7 +190,7 @@ index 32abbf49c2e1f..97b08b2d0fe95 100644
    SystemWebAppDelegateMap delegate_map;
    for (auto& info : info_vec) {
 diff --git a/chrome/browser/chrome_browser_interface_binders_webui_parts_chromeos.cc b/chrome/browser/chrome_browser_interface_binders_webui_parts_chromeos.cc
-index e46a49698bc2f..db55c029be329 100644
+index b4b9941e7077d..75f059c6c1773 100644
 --- a/chrome/browser/chrome_browser_interface_binders_webui_parts_chromeos.cc
 +++ b/chrome/browser/chrome_browser_interface_binders_webui_parts_chromeos.cc
 @@ -163,10 +163,10 @@
@@ -229,10 +229,10 @@ index e46a49698bc2f..db55c029be329 100644
  
  }  // namespace chrome::internal
 diff --git a/chrome/browser/ui/webui/ash/config/BUILD.gn b/chrome/browser/ui/webui/ash/config/BUILD.gn
-index 0c5e2bd92a5e5..dfbb14827d3aa 100644
+index 3b6c81075d9a0..79d4ede454755 100644
 --- a/chrome/browser/ui/webui/ash/config/BUILD.gn
 +++ b/chrome/browser/ui/webui/ash/config/BUILD.gn
-@@ -116,9 +116,7 @@ static_library("config") {
+@@ -117,9 +117,7 @@ static_library("config") {
      "//ui/webui",
    ]
  
@@ -244,10 +244,10 @@ index 0c5e2bd92a5e5..dfbb14827d3aa 100644
  
  source_set("unit_tests") {
 diff --git a/chrome/browser/ui/webui/ash/config/ash_web_ui_config_manager.cc b/chrome/browser/ui/webui/ash/config/ash_web_ui_config_manager.cc
-index bee21b08f4139..163e8bad36cb2 100644
+index c25540c9b0add..359cd6f25226c 100644
 --- a/chrome/browser/ui/webui/ash/config/ash_web_ui_config_manager.cc
 +++ b/chrome/browser/ui/webui/ash/config/ash_web_ui_config_manager.cc
-@@ -145,10 +145,8 @@
+@@ -144,10 +144,8 @@
  #include "url/gurl.h"
  #include "url/url_constants.h"
  
@@ -258,7 +258,7 @@ index bee21b08f4139..163e8bad36cb2 100644
  
  namespace content {
  class WebUI;
-@@ -612,9 +610,9 @@ void AshWebUIConfigManager::RegisterWebUIConfigs() {
+@@ -651,9 +649,9 @@ void AshWebUIConfigManager::RegisterWebUIConfigs() {
    AddWebUIConfig(
        std::make_unique<FloatingWorkspaceUIConfig>(&local_state_.get()),
        /*is_stateful=*/true);
@@ -269,7 +269,7 @@ index bee21b08f4139..163e8bad36cb2 100644
    AddWebUIConfig(std::make_unique<StatusAreaInternalsUIConfig>(),
                   /*is_stateful=*/false);
  #endif  // !defined(OFFICIAL_BUILD)
-@@ -675,11 +673,9 @@ void AshWebUIConfigManager::RegisterUntrustedWebUIConfigs() {
+@@ -718,11 +716,9 @@ void AshWebUIConfigManager::RegisterUntrustedWebUIConfigs() {
                            /*is_stateful=*/false);
    AddUntrustedWebUIConfig(std::make_unique<ScannerFeedbackUntrustedUIConfig>(),
                            /*is_stateful=*/false);
@@ -280,4 +280,4 @@ index bee21b08f4139..163e8bad36cb2 100644
 -#endif  // !defined(OFFICIAL_BUILD)
  }
  
- void AshWebUIConfigManager::AddWebUIConfig(
+ void AshWebUIConfigManager::OnVariationsServiceDestroyed() {

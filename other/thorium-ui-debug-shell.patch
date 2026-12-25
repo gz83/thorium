@@ -1,5 +1,5 @@
 diff --git a/ui/views/examples/BUILD.gn b/ui/views/examples/BUILD.gn
-index 795fd4f1eb519..15824b7f74908 100644
+index 1cbf4195d4443..b426c8f04b962 100644
 --- a/ui/views/examples/BUILD.gn
 +++ b/ui/views/examples/BUILD.gn
 @@ -1,4 +1,4 @@
@@ -8,7 +8,7 @@ index 795fd4f1eb519..15824b7f74908 100644
  # Use of this source code is governed by a BSD-style license that can be
  # found in the LICENSE file.
  
-@@ -436,7 +436,7 @@ component("views_examples_with_content_lib") {
+@@ -438,7 +438,7 @@ component("views_examples_with_content_lib") {
    public_deps = [ ":views_examples_lib" ]
  }
  

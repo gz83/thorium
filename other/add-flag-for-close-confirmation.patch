@@ -1,8 +1,8 @@
 diff --git a/chrome/app/generated_resources.grd b/chrome/app/generated_resources.grd
-index c1d4e6d6005b8..6c349934e4043 100644
+index 6a9971c5d8541..37668e29e07cb 100644
 --- a/chrome/app/generated_resources.grd
 +++ b/chrome/app/generated_resources.grd
-@@ -14217,6 +14217,10 @@ Please help our engineers fix this problem. Tell us what happened right before y
+@@ -14126,6 +14126,10 @@ Please help our engineers fix this problem. Tell us what happened right before y
          </message>
        </if>
  
@@ -168,7 +168,7 @@ index e359e9cc62b7e..a60ef69fe87ce 100644
    switch (result) {
      case WarnBeforeClosingResult::kOkToClose:
 diff --git a/chrome/browser/ui/unload_controller.h b/chrome/browser/ui/unload_controller.h
-index e8dac602beb8c..b661e0767b72f 100644
+index 1f1824fe1bf9f..123b614f3f15f 100644
 --- a/chrome/browser/ui/unload_controller.h
 +++ b/chrome/browser/ui/unload_controller.h
 @@ -16,6 +16,7 @@
@@ -189,7 +189,7 @@ index e8dac602beb8c..b661e0767b72f 100644
    base::WeakPtr<UnloadController> GetWeakPtr();
  
   private:
-@@ -294,6 +298,8 @@ class UnloadController : public WebContentsCollection::Observer,
+@@ -293,6 +297,8 @@ class UnloadController : public WebContentsCollection::Observer,
    // downloads running.
    void InProgressDownloadResponse(bool cancel_downloads);
  
@@ -198,7 +198,7 @@ index e8dac602beb8c..b661e0767b72f 100644
   private:
    void RenderProcessGone(content::WebContents* web_contents,
                           base::TerminationStatus status) override;
-@@ -448,6 +454,9 @@ class UnloadController : public WebContentsCollection::Observer,
+@@ -447,6 +453,9 @@ class UnloadController : public WebContentsCollection::Observer,
    CancelDownloadConfirmationState cancel_download_confirmation_state_ =
        CancelDownloadConfirmationState::kNotPrompted;
  

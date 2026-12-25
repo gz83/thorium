@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
-index 978be4fe8f49b..be3d72e92c9f9 100644
+index 554bf147f9e46..955c410c8e879 100644
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
-@@ -959,11 +959,22 @@ bool HandleNewTabPageLocationOverride(
+@@ -976,11 +976,22 @@ bool HandleNewTabPageLocationOverride(
  
    // Don't change the URL when incognito mode.
    if (profile->IsOffTheRecord()) {
@@ -27,10 +27,10 @@ index 978be4fe8f49b..be3d72e92c9f9 100644
      return false;
    }
 diff --git a/components/webui/flags/flags_state.cc b/components/webui/flags/flags_state.cc
-index a42ceee97691d..7cdbff36d7abf 100644
+index 2f621e7437886..781d316d2cacb 100644
 --- a/components/webui/flags/flags_state.cc
 +++ b/components/webui/flags/flags_state.cc
-@@ -245,6 +245,9 @@ std::string GetCombinedOriginListValue(const FlagsStorage& flags_storage,
+@@ -241,6 +241,9 @@ std::string GetCombinedOriginListValue(const FlagsStorage& flags_storage,
        command_line.GetSwitchValueASCII(command_line_switch);
    const std::string new_value =
        flags_storage.GetOriginListFlag(internal_entry_name);
@@ -40,7 +40,7 @@ index a42ceee97691d..7cdbff36d7abf 100644
    return CombineAndSanitizeOriginLists(existing_value, new_value);
  }
  
-@@ -493,7 +496,9 @@ void FlagsState::SetOriginListFlag(const std::string& internal_name,
+@@ -489,7 +492,9 @@ void FlagsState::SetOriginListFlag(const std::string& internal_name,
                                     const std::string& value,
                                     FlagsStorage* flags_storage) {
    const std::string new_value =

@@ -1,8 +1,8 @@
 diff --git a/ffmpeg_generated.gni b/ffmpeg_generated.gni
-index 1108d51099..121258b5ac 100644
+index 4f0b0b6d3c..cb54179636 100644
 --- a/ffmpeg_generated.gni
 +++ b/ffmpeg_generated.gni
-@@ -386,19 +386,21 @@ if ((current_cpu == "x64" && ffmpeg_branding == "Chrome") ||
+@@ -385,19 +385,21 @@ if ((current_cpu == "x64" && ffmpeg_branding == "Chrome") ||
      "libavcodec/x86/ac3dsp_init.c",
    ]
  

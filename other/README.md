@@ -1,8 +1,7 @@
 # Thorium patches and platform profiles
 
 The `other/` directory contains Thorium's Chromium patch files, x86 release
-profiles, platform GN configurations, product metadata, and Linux package
-wrappers.
+profiles, platform GN configurations, and product metadata.
 
 ## Patch series
 
@@ -29,9 +28,12 @@ The complete set of compiler profiles also includes `avx_fma` and the lower
 `avx2` baseline for manual configurations.
 
 `thorium_x86_profile` is the single source of truth for the process-wide C/C++
-and Rust ISA requirement. Product labels, `thor_ver`, version-page text, and
-Linux package wrappers are selected separately by the product mapping in
+and Rust ISA requirement. Product metadata, `thor_ver`, and version-page text
+are selected separately by the product mapping in
 [`setup.py`](../setup.py).
+All Linux profiles share the launcher maintained by
+[`thorium-linux-installer-packaging.patch`](thorium-linux-installer-packaging.patch).
+GN supplies its SIMD or ARM64 label from the actual build configuration.
 
 Profiles use explicit feature flags rather than `-march` aliases that could
 silently add AES, PCLMUL, BMI, LZCNT, POPCNT, or unrelated CPU capabilities.
@@ -42,9 +44,7 @@ CPU family name.
 ## Platform configurations and metadata
 
 - [`Mac`](Mac/) contains Intel x64 and Apple Silicon ARM64 macOS args;
-- [`CrOS`](CrOS/) contains the x64 Linux-ChromeOS/ThoriumOS args;
-- [`thor_ver_linux`](thor_ver_linux/) contains profile-specific Linux wrapper
-  metadata used by `setup.py`.
+- [`CrOS`](CrOS/) contains the x64 Linux-ChromeOS/ThoriumOS args.
 
 Android, Raspberry Pi, and Windows on ARM64 configurations are maintained under
 [`arm`](../arm/). General GN policy and configuration locations are documented

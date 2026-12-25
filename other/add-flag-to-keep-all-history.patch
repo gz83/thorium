@@ -1,5 +1,5 @@
 diff --git a/components/history/core/browser/history_backend.cc b/components/history/core/browser/history_backend.cc
-index 95349790f9018..83cfaee806592 100644
+index f8c6722bb7c75..f59bd49095ed8 100644
 --- a/components/history/core/browser/history_backend.cc
 +++ b/components/history/core/browser/history_backend.cc
 @@ -1,4 +1,4 @@
@@ -8,15 +8,15 @@ index 95349790f9018..83cfaee806592 100644
  // Use of this source code is governed by a BSD-style license that can be
  // found in the LICENSE file.
  
-@@ -17,6 +17,7 @@
- #include <utility>
+@@ -18,6 +18,7 @@
  #include <vector>
  
+ #include "base/check.h"
 +#include "base/command_line.h"
  #include "base/compiler_specific.h"
  #include "base/containers/flat_map.h"
  #include "base/containers/flat_set.h"
-@@ -1370,8 +1371,12 @@ void HistoryBackend::InitImpl(
+@@ -1371,8 +1372,12 @@ void HistoryBackend::InitImpl(
    // Open the long-running transaction.
    BeginSingletonTransaction();
  
@@ -31,7 +31,7 @@ index 95349790f9018..83cfaee806592 100644
  }
  
  void HistoryBackend::CloseAllDatabases() {
-@@ -1589,7 +1594,13 @@ void HistoryBackend::AddPagesWithDetails(const URLRows& urls,
+@@ -1590,7 +1595,13 @@ void HistoryBackend::AddPagesWithDetails(const URLRows& urls,
  }
  
  bool HistoryBackend::IsExpiredVisitTime(const base::Time& time) const {
@@ -47,7 +47,7 @@ index 95349790f9018..83cfaee806592 100644
  
  // static
 diff --git a/components/history/core/browser/history_backend.h b/components/history/core/browser/history_backend.h
-index 02ab7db79e6a2..01e1fb9e8660f 100644
+index 0d444bf41ac20..84dfad18c44da 100644
 --- a/components/history/core/browser/history_backend.h
 +++ b/components/history/core/browser/history_backend.h
 @@ -1,4 +1,4 @@

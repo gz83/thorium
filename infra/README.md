@@ -21,19 +21,49 @@ instructions are maintained in the
   for the online packaging workflow.
 - [`woa`](woa/README.md) validates a Windows ARM64 mini installer on a native
   GitHub-hosted ARM64 runner, independently of the build host.
-- [`build_llvm.py`](build_llvm.py) builds the optimized LLVM/Clang, LLD, and
-  Polly toolchain required by Thorium's LLVM optimization patch.
+- [`build_llvm.py`](build_llvm.py) builds LLVM/Clang, LLD, and Polly on x86-64
+  Linux using the supplied RobRich999 script with Thorium checkout selection.
 
 The Python tools require Python 3.11 or newer. Their `--help` output is the
 authoritative command-line reference.
 
+## Optimized LLVM build
+
+After syncing Chromium, preview the build settings:
+
+```shell
+python3 infra/build_llvm.py --chromium-src /path/to/chromium/src --dry-run
+```
+
+Omit `--dry-run` to build. The script accepts `--compiler clang` (default)
+or `--compiler gcc`, `--ccache`, `--skip-checkout`, and `--archive-out DIR`.
+Relative archive directories are resolved from the caller's working directory.
+`--chromium-src` selects the checkout; its default is `CR_DIR`, `CR_SRC_DIR`, or
+`~/chromium/src`. Use `--help` to see all options.
+
+This script is based on RobRich999's supplied `LLVM_Optimized_AVX2/build.py`,
+with path selection and dry-run support added for use from the Thorium repository.
+It uses the system compiler in `/usr/bin`, CMake, Ninja, `numactl`, and the
+gclient-managed amd64 Debian sysroot. Enabling
+`--ccache` also requires ccache. It synchronizes Chromium's baseline toolchain,
+checks out the LLVM revision selected by `tools/clang/scripts/update.py`, and
+builds its own zlib, zstd, and libxml2 dependencies. `--skip-checkout` preserves
+only the LLVM source checkout; baseline toolchain synchronization still runs.
+
+This builder enables only LLVM's X86 backend and uses `-march=native`, so the
+resulting tools target the build host's CPU capabilities. Clang builds enable
+ThinLTO. The former bootstrap, PGO, BOLT, and force-head command-line options
+are no longer supported. The script backs up and restores Chromium's Windows
+compiler-rt libraries, CFI ignorelist, and revision metadata around installation.
+
+Chromium's original `tools/clang/scripts/build.py` remains available to its
+Rust builders and other tools that import its Python helper API. The custom
+builder runs directly from `infra/build_llvm.py`.
+
 ## Packaging resources
 
-- [`Arch_Linux`](Arch_Linux/) contains the Arch Linux `PKGBUILD` and associated
-  package metadata.
-- [`APPIMAGE`](APPIMAGE/README.md) and
-  [`portable`](portable/README.md) provide separate post-build packaging
-  workflows.
+[`APPIMAGE`](APPIMAGE/README.md) and [`portable`](portable/README.md) provide
+separate post-build packaging workflows.
 
 These resources are not all invoked by the repository's main `build.py`
 workflow. Review the documentation and current state of the selected packaging

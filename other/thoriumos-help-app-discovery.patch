@@ -1,5 +1,5 @@
 diff --git a/ash/webui/help_app_ui/help_app_untrusted_ui.cc b/ash/webui/help_app_ui/help_app_untrusted_ui.cc
-index 64c1603638f05..f0f6f16b4f69b 100644
+index 6eae8af0acf66..b37da25cc4d70 100644
 --- a/ash/webui/help_app_ui/help_app_untrusted_ui.cc
 +++ b/ash/webui/help_app_ui/help_app_untrusted_ui.cc
 @@ -34,6 +34,8 @@ void CreateAndAddHelpAppUntrustedDataSource(

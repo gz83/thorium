@@ -37,11 +37,11 @@ script:
   - Icon=thorium-browser
   - Type=Application
   - Categories=Network;WebBrowser;
-  - MimeType=application/pdf;application/rdf+xml;application/rss+xml;application/xhtml+xml;application/xhtml_xml;application/xml;image/gif;image/jpeg;image/png;image/webp;text/html;text/xml;x-scheme-handler/http;x-scheme-handler/https;x-scheme-handler/ftp;
+  - MimeType=application/pdf;application/rdf+xml;application/rss+xml;application/xhtml+xml;application/xml;image/gif;image/jpeg;image/png;image/webp;text/html;text/xml;x-scheme-handler/http;x-scheme-handler/https;x-scheme-handler/ftp;
   - Actions=new-window;new-private-window;safe-mode;dark-mode;
   - [Desktop Action new-window]
   - Name=New Window
-  - Exec=thorium
+  - Exec=thorium --new-window %U
   - [Desktop Action safe-mode]
   - Name=Open in Safe Mode
   - Exec=thorium --no-experiments %U
@@ -56,7 +56,7 @@ script:
   - cat > ./AppRun <<\EOF
   - #!/bin/sh
   - HERE="$(dirname "$(readlink -f "$0")")"
-  - export LD_LIBRARY_PATH="${HERE}"/usr/lib${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}
+  - export LD_LIBRARY_PATH="${HERE}/usr/bin/lib:${HERE}/usr/bin:${HERE}/usr/lib${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
   - exec "${HERE}"/usr/bin/thorium --no-default-browser-check "$@"
   - EOF
   - chmod a+x ./AppRun

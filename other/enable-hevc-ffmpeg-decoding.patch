@@ -51,7 +51,7 @@ index c68f663fb60d0..23942f3693c05 100644
    }
  #endif  // BUILDFLAG(ENABLE_FFMPEG_VIDEO_DECODERS) &&
 diff --git a/media/ffmpeg/ffmpeg_common.cc b/media/ffmpeg/ffmpeg_common.cc
-index e4c443001dba3..21b7cd434219d 100644
+index e178a079ab740..19ff66fe5d5fd 100644
 --- a/media/ffmpeg/ffmpeg_common.cc
 +++ b/media/ffmpeg/ffmpeg_common.cc
 @@ -1,4 +1,4 @@
@@ -70,7 +70,7 @@ index e4c443001dba3..21b7cd434219d 100644
    return "";
  #endif
 diff --git a/media/filters/ffmpeg_video_decoder.cc b/media/filters/ffmpeg_video_decoder.cc
-index 07a4be8b49482..da0b48e151371 100644
+index 85d1c292a301e..10e746f0a718e 100644
 --- a/media/filters/ffmpeg_video_decoder.cc
 +++ b/media/filters/ffmpeg_video_decoder.cc
 @@ -1,4 +1,4 @@
@@ -79,7 +79,7 @@ index 07a4be8b49482..da0b48e151371 100644
  // Use of this source code is governed by a BSD-style license that can be
  // found in the LICENSE file.
  #include "media/filters/ffmpeg_video_decoder.h"
-@@ -71,9 +71,13 @@ static int GetFFmpegVideoDecoderThreadCount(const VideoDecoderConfig& config) {
+@@ -83,9 +83,13 @@ static int GetFFmpegVideoDecoderThreadCount(const VideoDecoderConfig& config) {
    // Only add more threads for those codecs that we know will benefit.
    switch (config.codec()) {
      case VideoCodec::kUnknown:
@@ -94,7 +94,7 @@ index 07a4be8b49482..da0b48e151371 100644
      case VideoCodec::kVP9:
      case VideoCodec::kAV1:
      case VideoCodec::kAV2:
-@@ -81,10 +85,6 @@ static int GetFFmpegVideoDecoderThreadCount(const VideoDecoderConfig& config) {
+@@ -93,10 +97,6 @@ static int GetFFmpegVideoDecoderThreadCount(const VideoDecoderConfig& config) {
      case VideoCodec::kTheora:
      case VideoCodec::kMPEG4:
      case VideoCodec::kVP8:
@@ -105,7 +105,7 @@ index 07a4be8b49482..da0b48e151371 100644
        // Normalize to three threads for 1080p content, then scale linearly
        // with number of pixels.
        // Examples:
-@@ -118,8 +118,9 @@ static void ReleaseVideoBufferImpl(void* opaque, uint8_t* data) {
+@@ -130,8 +130,9 @@ static void ReleaseVideoBufferImpl(void* opaque, uint8_t* data) {
  
  // static
  bool FFmpegVideoDecoder::IsCodecSupported(VideoCodec codec) {

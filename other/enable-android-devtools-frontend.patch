@@ -1,8 +1,8 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuPopulator.java b/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuPopulator.java
-index e71d4a3e8f234..54b32e7257f96 100644
+index 6cb7d74d71e79..81fa32df9b471 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuPopulator.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuPopulator.java
-@@ -86,7 +86,6 @@ import org.chromium.chrome.browser.share.qrcode.QrCodeCoordinator;
+@@ -87,7 +87,6 @@ import org.chromium.chrome.browser.share.qrcode.QrCodeCoordinator;
  import org.chromium.chrome.browser.share.send_tab_to_self.SendTabToSelfAndroidBridge;
  import org.chromium.chrome.browser.tab.Tab;
  import org.chromium.chrome.browser.tab.TabContextMenuItemDelegate;
@@ -10,7 +10,7 @@ index e71d4a3e8f234..54b32e7257f96 100644
  import org.chromium.chrome.browser.translate.TranslateBridge;
  import org.chromium.chrome.browser.translate.TranslateUtils;
  import org.chromium.chrome.browser.ui.lens.LensOverlayCoordinator;
-@@ -119,7 +118,6 @@ import org.chromium.ui.listmenu.ListMenuSubmenuItemProperties;
+@@ -120,7 +119,6 @@ import org.chromium.ui.listmenu.ListMenuSubmenuItemProperties;
  import org.chromium.ui.modelutil.MVCListAdapter.ListItem;
  import org.chromium.ui.modelutil.MVCListAdapter.ModelList;
  import org.chromium.ui.modelutil.PropertyModel;
@@ -18,7 +18,7 @@ index e71d4a3e8f234..54b32e7257f96 100644
  import org.chromium.ui.widget.Toast;
  import org.chromium.url.GURL;
  
-@@ -486,16 +484,7 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
+@@ -487,16 +485,7 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
  
      @VisibleForTesting
      boolean shouldShowEmptySpaceContextMenu() {
@@ -52,7 +52,7 @@ index 91b71ae48ec56..f560765b83bcb 100644
          if ((readAloudController != null && readAloudController.isReadable(currentTab))
                  || shouldShowReaderModeItem(currentTab)
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedAppMenuPropertiesDelegate.java b/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedAppMenuPropertiesDelegate.java
-index e79146f66d6a2..ba42124c97723 100644
+index 33591cfcaf1ae..e34561286e9c6 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedAppMenuPropertiesDelegate.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedAppMenuPropertiesDelegate.java
 @@ -508,6 +508,11 @@ public class TabbedAppMenuPropertiesDelegate extends AppMenuPropertiesDelegateIm
@@ -68,10 +68,10 @@ index e79146f66d6a2..ba42124c97723 100644
          if (shouldShowOpenWithItem(currentTab)) {
              modelList.add(buildOpenWithItem(currentTab, shouldShowIconBeforeItem));
 diff --git a/chrome/browser/devtools/android/java/src/org/chromium/chrome/browser/devtools/DevToolsWindowAndroid.java b/chrome/browser/devtools/android/java/src/org/chromium/chrome/browser/devtools/DevToolsWindowAndroid.java
-index e1c0cdadf5ba5..4022fc52f77f1 100644
+index b7d6a938fc503..e7e94757283fb 100644
 --- a/chrome/browser/devtools/android/java/src/org/chromium/chrome/browser/devtools/DevToolsWindowAndroid.java
 +++ b/chrome/browser/devtools/android/java/src/org/chromium/chrome/browser/devtools/DevToolsWindowAndroid.java
-@@ -16,7 +16,6 @@ import org.chromium.chrome.browser.ui.browser_window.ChromeAndroidTask.NativeBro
+@@ -16,7 +16,6 @@ import org.chromium.chrome.browser.ui.browser_window.NativeBrowserWindowInterfac
  import org.chromium.content_public.browser.ContentFeatureList;
  import org.chromium.content_public.browser.ContentFeatureMap;
  import org.chromium.content_public.browser.WebContents;
@@ -115,11 +115,11 @@ index 40c7c3a8c0f5f..b938d81f6934a 100644
  
      /** Launches the task manager. */
 diff --git a/content/public/common/content_features.cc b/content/public/common/content_features.cc
-index 9946f996c45e4..1b622c5533d60 100644
+index d21b626589e36..58dd318e00872 100644
 --- a/content/public/common/content_features.cc
 +++ b/content/public/common/content_features.cc
-@@ -37,7 +37,13 @@ BASE_FEATURE(kAperitifHelpers, base::FEATURE_ENABLED_BY_DEFAULT);
- #endif
+@@ -32,7 +32,13 @@ BASE_FEATURE(kDebugTopChromeWebUI, base::FEATURE_DISABLED_BY_DEFAULT);
+ BASE_FEATURE(kAndroidCaptureKeyEvents, base::FEATURE_ENABLED_BY_DEFAULT);
  
  // DevTools frontend for Android.
 -BASE_FEATURE(kAndroidDevToolsFrontend, base::FEATURE_DISABLED_BY_DEFAULT);
@@ -134,7 +134,7 @@ index 9946f996c45e4..1b622c5533d60 100644
  // Enables media to continue playing in the background.
  BASE_FEATURE(kAndroidEnableBackgroundMediaLargeFormFactors,
 diff --git a/ui/android/java/src/org/chromium/ui/hierarchicalmenu/HierarchicalMenuController.java b/ui/android/java/src/org/chromium/ui/hierarchicalmenu/HierarchicalMenuController.java
-index a45d2815318e6..acab632d702c0 100644
+index d241f7f4686fc..1a357e5625e06 100644
 --- a/ui/android/java/src/org/chromium/ui/hierarchicalmenu/HierarchicalMenuController.java
 +++ b/ui/android/java/src/org/chromium/ui/hierarchicalmenu/HierarchicalMenuController.java
 @@ -36,7 +36,6 @@ import org.chromium.base.supplier.SettableNonNullObservableSupplier;
@@ -145,7 +145,7 @@ index a45d2815318e6..acab632d702c0 100644
  import org.chromium.ui.base.UiAndroidFeatureList;
  import org.chromium.ui.display.DisplayAndroidManager;
  import org.chromium.ui.hierarchicalmenu.FlyoutController.FlyoutHandler;
-@@ -309,10 +308,6 @@ public class HierarchicalMenuController<T> {
+@@ -310,10 +309,6 @@ public class HierarchicalMenuController<T> {
              return true;
          }
  

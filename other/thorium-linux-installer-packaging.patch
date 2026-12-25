@@ -1,8 +1,8 @@
 diff --git a/chrome/installer/linux/BUILD.gn b/chrome/installer/linux/BUILD.gn
-index 71b0e79cb00db..cd396b08e586c 100644
+index 2af5f1ea40900..4fe458c374673 100644
 --- a/chrome/installer/linux/BUILD.gn
 +++ b/chrome/installer/linux/BUILD.gn
-@@ -1,9 +1,10 @@
+@@ -1,10 +1,12 @@
 -# Copyright 2015 The Chromium Authors
 +# Copyright 2026 The Chromium Authors and Alex313031
  # Use of this source code is governed by a BSD-style license that can be
@@ -11,10 +11,23 @@ index 71b0e79cb00db..cd396b08e586c 100644
  import("//build/config/c++/c++.gni")
  import("//build/config/chrome_build.gni")
 +import("//build/config/compiler_opt.gni")
+ import("//build/config/gclient_args.gni")
++import("//build/config/locales.gni")
  import("//build/config/sanitizers/sanitizers.gni")
  import("//build/config/sysroot.gni")
  import("//build/linux/strip_binary.gni")
-@@ -26,7 +27,7 @@ if (bundle_widevine_cdm) {
+@@ -16,7 +18,10 @@ import("//chrome/version.gni")
+ import("//components/optimization_guide/features.gni")
+ import("//services/on_device_model/on_device_model.gni")
+ import("//third_party/angle/gni/angle.gni")
++import("//third_party/icu/config.gni")
+ import("//third_party/widevine/cdm/widevine.gni")
++import("//tools/v8_context_snapshot/v8_context_snapshot.gni")
++import("//ui/base/ui_features.gni")
+ import("//ui/gl/features.gni")
+ import("//ui/qt/qt.gni")
+ 
+@@ -27,21 +32,22 @@ if (bundle_widevine_cdm) {
  declare_args() {
    # Enables checks that ensure the packages are installable on all supported
    # distributions.
@@ -23,7 +36,17 @@ index 71b0e79cb00db..cd396b08e586c 100644
  
    # Enables building Flatpak package bundles (.flatpak).
    enable_flatpak = false
-@@ -37,6 +38,10 @@ declare_args() {
+ 
+-  # Enable building snap packages. Defaults to true when the snap runtime
+-  # libraries are checked out ("checkout_snap_runtime" in .gclient
+-  # custom_vars), which are available for x64 and arm64. arm64 also needs
+-  # "arm64" in the target_cpu list of .gclient.
+-  enable_snap_package =
+-      checkout_snap_runtime && (target_cpu == "x64" || target_cpu == "arm64")
++  # Thorium only distributes DEB and RPM packages, even when the Chromium
++  # checkout contains the optional Snap runtime.
++  enable_snap_package = false
+ }
  
  assert(is_linux)
  
@@ -34,7 +57,7 @@ index 71b0e79cb00db..cd396b08e586c 100644
  if (current_cpu == "x86") {
    deb_arch = "i386"
    rpm_arch = "i386"
-@@ -73,8 +78,14 @@ if (current_cpu == "x86") {
+@@ -78,8 +84,18 @@ if (current_cpu == "x86") {
    assert(false, "Linux installer not configured for this architecture.")
  }
  
@@ -42,6 +65,10 @@ index 71b0e79cb00db..cd396b08e586c 100644
 +# capabilities independently from the compiler configuration.
 +_simd_suffix = thorium_linux_package_suffix
 +_simd_variant = string_replace(_simd_suffix, "_", "")
++if (current_cpu == "arm64") {
++  # The shared launcher displays the architecture without adding a SIMD suffix.
++  _simd_variant = "arm64"
++}
 +_package_vulkan = angle_shared_libvulkan && !is_chromeos
 +
  packaging_files_executables = [
@@ -50,15 +77,85 @@ index 71b0e79cb00db..cd396b08e586c 100644
    "$root_out_dir/chrome_crashpad_handler",
    "$root_out_dir/chrome_management_service",
    "$root_out_dir/chrome_sandbox",
-@@ -114,6 +125,7 @@ packaging_files_binaries = packaging_files_executables + packaging_files_shlibs
- # (e.g. all locales, resources, etc.)
+@@ -92,6 +108,10 @@ packaging_files_shlibs += [
+   "$root_out_dir/libGLESv2.so",
+ ]
+ 
++if (libcxx_is_shared) {
++  packaging_files_shlibs += [ "$root_out_dir/lib/libc++.so" ]
++}
++
+ if (bundle_widevine_cdm) {
+   packaging_files_shlibs +=
+       [ "$root_out_dir/$widevine_cdm_path/libwidevinecdm.so" ]
+@@ -119,18 +139,53 @@ if (build_with_internal_optimization_guide) {
+ 
+ packaging_files_binaries = packaging_files_executables + packaging_files_shlibs
+ 
+-# TODO(mmoss) Any convenient way to get all the relevant build files?
+-# (e.g. all locales, resources, etc.)
++# Keep the resource list aligned with chrome_paks() and the ICU configuration.
++# Explicit inputs also make missing resources fail and prevent stale output
++# files, such as pseudolocales from a developer build, entering a release.
++packaging_resources = [
++  "MEIPreload/manifest.json",
++  "MEIPreload/preloaded_data.pb",
++  "chrome_100_percent.pak",
++  "resources.pak",
++]
++if (enable_hidpi) {
++  packaging_resources += [ "chrome_200_percent.pak" ]
++}
++if (icu_use_data_file) {
++  packaging_resources += [ "icudtl.dat" ]
++}
++foreach(_locale, platform_pak_locales) {
++  foreach(_gender_suffix, gender_suffixes) {
++    packaging_resources += [ "locales/${_locale}${_gender_suffix}.pak" ]
++  }
++}
++
  packaging_files = packaging_files_binaries + [
                      "common/installer.py",
+-                    "$root_out_dir/locales/en-US.pak",
+-                    "$root_out_dir/MEIPreload/manifest.json",
+-                    "$root_out_dir/MEIPreload/preloaded_data.pb",
 +                    "$root_out_dir/thorium.svg",
-                     "$root_out_dir/locales/en-US.pak",
-                     "$root_out_dir/MEIPreload/manifest.json",
-                     "$root_out_dir/MEIPreload/preloaded_data.pb",
-@@ -211,7 +223,7 @@ action("merge_rpm_dependencies") {
+                   ]
++foreach(_resource, packaging_resources) {
++  packaging_files += [ "$root_out_dir/$_resource" ]
++}
++if (libcxx_is_shared) {
++  packaging_files += [ "$root_out_dir/lib/libc++.so.stripped" ]
++}
+ if (enable_swiftshader) {
+   packaging_files += [ "$root_out_dir/vk_swiftshader_icd.json" ]
+ }
+ 
++# Select the snapshot from this build's configuration. An old snapshot can
++# remain in the output directory after changing GN arguments.
++_v8_snapshot = "none"
++if (v8_use_external_startup_data) {
++  if (use_v8_context_snapshot) {
++    _v8_snapshot = v8_context_snapshot_filename
++  } else {
++    _v8_snapshot = "snapshot_blob.bin"
++  }
++  packaging_files += [ "$root_out_dir/$_v8_snapshot" ]
++}
++
+ # Even though this is a shared library, add it to `packaging_files` instead of
+ # `packaging_files_shlibs` to skip the dependency check.  This is intentional
+ # to prevent a hard dependency on QT for the package.
+@@ -212,6 +267,7 @@ action("merge_rpm_dependencies") {
+   ]
+   outputs = [ "$root_out_dir/rpm_common.deps" ]
+   args = [
++    "--target-arch=$rpm_arch",
+     "rpm_common.deps",
+     rebase_path(additional_deps, root_build_dir),
+   ]
+@@ -220,10 +276,19 @@ action("merge_rpm_dependencies") {
  }
  
  strip_binary("strip_chrome_binary") {
@@ -67,7 +164,19 @@ index 71b0e79cb00db..cd396b08e586c 100644
    deps = [ "//chrome" ]
  }
  
-@@ -230,12 +242,9 @@ strip_binary("strip_chrome_sandbox") {
++if (libcxx_is_shared) {
++  strip_binary("strip_libcxx_shlib") {
++    binary_input = "$root_out_dir/lib/libc++.so"
++
++    # Chrome's common dependencies build the matching target libc++.
++    deps = [ "//chrome" ]
++  }
++}
++
+ strip_binary("strip_chrome_crashpad_handler") {
+   binary_input = "$root_out_dir/chrome_crashpad_handler"
+   deps = [ "//components/crash/core/app:chrome_crashpad_handler" ]
+@@ -239,12 +304,9 @@ strip_binary("strip_chrome_sandbox") {
    deps = [ "//sandbox/linux:chrome_sandbox" ]
  }
  
@@ -81,7 +190,7 @@ index 71b0e79cb00db..cd396b08e586c 100644
      deps = [ "//ui/gl:dummy_libEGL" ]
    } else {
      deps = [ "//third_party/angle:libEGL" ]
-@@ -244,7 +253,7 @@ strip_binary("strip_libEGL_shlib") {
+@@ -253,7 +315,7 @@ strip_binary("strip_libEGL_shlib") {
  
  strip_binary("strip_libGLESv2_shlib") {
    binary_input = "$root_out_dir/libGLESv2.so"
@@ -90,7 +199,7 @@ index 71b0e79cb00db..cd396b08e586c 100644
      deps = [ "//ui/gl:dummy_libGLESv2" ]
    } else {
      deps = [ "//third_party/angle:libGLESv2" ]
-@@ -291,61 +300,10 @@ if (use_qt6) {
+@@ -308,61 +370,10 @@ if (use_qt6) {
    }
  }
  
@@ -154,30 +263,33 @@ index 71b0e79cb00db..cd396b08e586c 100644
  }
  
  branding_dir = "//chrome/app/theme/$branding_path_component"
-@@ -355,21 +313,15 @@ branding_dir_100 =
+@@ -372,23 +383,16 @@ branding_dir_100 =
  copy("common_packaging_files") {
    visibility = [ ":*" ]
    sources = [
 -    "//chrome/app/resources/manpage.1.in",
      "common/apparmor.template",
-     "common/appdata.xml.template",
 -    "common/apt.include",
      "common/default-app-block.template",
      "common/default-app.template",
      "common/desktop.template",
 -    "common/key.include",
+     "common/metainfo.xml.template",
      "common/postinst.include",
      "common/prerm.include",
 -    "common/repo.cron",
 -    "common/repo_variables.include",
 -    "common/rpm.include",
 -    "common/rpmrepo.cron",
+-    "common/rpmrepo.service",
+-    "common/rpmrepo.timer",
      "common/symlinks.include",
 +    "common/thorium/manpage.1.in",
++    "common/thorium/temp_profile.py",
      "common/variables.include",
      "common/wrapper",
    ]
-@@ -377,7 +329,7 @@ copy("common_packaging_files") {
+@@ -396,7 +400,7 @@ copy("common_packaging_files") {
    if (is_chrome_branded) {
      sources += [ "common/google-chrome.info" ]
    } else {
@@ -186,7 +298,7 @@ index 71b0e79cb00db..cd396b08e586c 100644
    }
  
    outputs = [ "$root_out_dir/installer/common/{{source_file_part}}" ]
-@@ -388,16 +340,18 @@ copy("deb_packaging_files") {
+@@ -407,16 +411,18 @@ copy("deb_packaging_files") {
    sources = [
      "debian/changelog.template",
      "debian/control.template",
@@ -208,7 +320,7 @@ index 71b0e79cb00db..cd396b08e586c 100644
  copy("theme_files") {
    visibility = [ ":*" ]
    sources = [
-@@ -441,7 +395,7 @@ copy("theme_files") {
+@@ -460,7 +466,7 @@ copy("theme_files") {
  if (!is_chromeos) {
    copy("rpm_packaging_files") {
      visibility = [ ":*" ]
@@ -217,7 +329,7 @@ index 71b0e79cb00db..cd396b08e586c 100644
      outputs = [ "$root_out_dir/installer/rpm/{{source_file_part}}" ]
    }
  
-@@ -485,6 +439,7 @@ group("installer_deps") {
+@@ -504,6 +510,7 @@ group("installer_deps") {
      ":strip_chrome_management_service",
      ":strip_chrome_sandbox",
      ":theme_files",
@@ -225,7 +337,24 @@ index 71b0e79cb00db..cd396b08e586c 100644
      "//chrome",
    ]
    public_deps += [
-@@ -501,7 +456,7 @@ group("installer_deps") {
+@@ -516,11 +523,24 @@ group("installer_deps") {
+   if (bundle_widevine_cdm) {
+     public_deps += [ "//third_party/widevine/cdm" ]
+   }
++  if (icu_use_data_file) {
++    public_deps += [ "//third_party/icu:icudata" ]
++  }
++  if (libcxx_is_shared) {
++    public_deps += [ ":strip_libcxx_shlib" ]
++  }
++  if (v8_use_external_startup_data) {
++    if (use_v8_context_snapshot) {
++      public_deps += [ "//tools/v8_context_snapshot" ]
++    } else {
++      public_deps += [ "//v8:run_mksnapshot_default" ]
++    }
++  }
+   public_deps += [
      ":strip_libEGL_shlib",
      ":strip_libGLESv2_shlib",
    ]
@@ -234,7 +363,19 @@ index 71b0e79cb00db..cd396b08e586c 100644
      public_deps += [
        "//ui/gl:dummy_libEGL",
        "//ui/gl:dummy_libGLESv2",
-@@ -568,7 +523,7 @@ template("linux_package") {
+@@ -583,9 +603,8 @@ group("installer_deps") {
+ }
+ 
+ # Creates .deb and .rpm (RPM for non-ChromeOS only) installer packages.
+-# Non-official builds omit $chrome_version_full from the output filename so
+-# incremental builds overwrite packages in place instead of leaking old
+-# version-stamped archives across //chrome/VERSION bumps.
++# Thorium filenames include the version and architecture/SIMD suffix for both
++# official and non-official builds, matching the Python packagers.
+ #
+ # channel:
+ #   Name of the channel.
+@@ -596,7 +615,7 @@ template("linux_package") {
    if (is_chrome_branded) {
      package = "google-chrome"
    } else {
@@ -243,10 +384,13 @@ index 71b0e79cb00db..cd396b08e586c 100644
    }
  
    deb_target_name = "${target_name}_deb"
-@@ -577,8 +532,21 @@ template("linux_package") {
+@@ -605,22 +624,36 @@ template("linux_package") {
      visibility = [ ":*" ]
      script = "debian/build.py"
  
+-    inputs = packaging_files
+-    if (is_official_build) {
+-      outputs = [ "$root_out_dir/${package}-${channel}_${chrome_version_full}-1_${deb_arch}.deb" ]
 +    # For x64, the SIMD suffix alone identifies the build variant (drop arch).
 +    # i386 builds are named by arch only, without an SSE2 suffix.
 +    # For all other architectures, keep the arch identifier.
@@ -254,19 +398,19 @@ index 71b0e79cb00db..cd396b08e586c 100644
 +      _deb_name_suffix = _simd_suffix
 +    } else if (current_cpu == "x86" && _simd_suffix == "_SSE2") {
 +      _deb_name_suffix = "_${deb_arch}"
-+    } else {
+     } else {
+-      outputs = [ "$root_out_dir/${package}-${channel}_${deb_arch}.deb" ]
 +      _deb_name_suffix = "_${deb_arch}${_simd_suffix}"
-+    }
-+
-     inputs = packaging_files
--    outputs = [ "$root_out_dir/${package}-${channel}_${chrome_version_full}-1_${deb_arch}.deb" ]
+     }
+ 
++    inputs = packaging_files
 +    outputs = [
 +      "$root_out_dir/${package}_${chrome_version_full}${_deb_name_suffix}.deb",
 +    ]
- 
++
      args = [
        "-a",
-@@ -586,9 +554,14 @@ template("linux_package") {
+       deb_arch,
        "-b",
        build_timestamp,
        "-c",
@@ -274,15 +418,15 @@ index 71b0e79cb00db..cd396b08e586c 100644
 +      channel,
        "-d",
        branding_path_component,
-+      "-n",
-+      _deb_name_suffix,
++      "--name-suffix=$_deb_name_suffix",
 +
 +      # Use the equals form so an empty non-x86 variant remains one argument.
 +      "--simd-variant=$_simd_variant",
++      "--v8-snapshot=$_v8_snapshot",
        "-o",
        rebase_path(root_out_dir, root_build_dir),
        "-s",
-@@ -597,6 +570,14 @@ template("linux_package") {
+@@ -629,8 +662,19 @@ template("linux_package") {
        target_os,
        "--xz-nthreads",
        "$linux_debian_pkg_xz_nthreads",
@@ -296,11 +440,19 @@ index 71b0e79cb00db..cd396b08e586c 100644
 +      "--use-qt6=$use_qt6",
        "--use-static-angle=$use_static_angle",
      ]
++    foreach(_resource, packaging_resources) {
++      args += [ "--resource=$_resource" ]
++    }
      if (is_official_build) {
-@@ -615,8 +596,19 @@ template("linux_package") {
+       args += [ "-f" ]
+     }
+@@ -647,13 +691,20 @@ template("linux_package") {
        visibility = [ ":*" ]
        script = "rpm/build.py"
  
+-      inputs = packaging_files
+-      if (is_official_build) {
+-        outputs = [ "$root_out_dir/${package}-${channel}-${chrome_version_full}-1.${rpm_arch}.rpm" ]
 +      # Keep release names profile-based, but spell RPM's aarch64 as arm64.
 +      if (current_cpu == "x64") {
 +        _rpm_name_suffix = _simd_suffix
@@ -308,25 +460,26 @@ index 71b0e79cb00db..cd396b08e586c 100644
 +        _rpm_name_suffix = "_${rpm_arch}"
 +      } else if (current_cpu == "arm64") {
 +        _rpm_name_suffix = "_arm64${_simd_suffix}"
-+      } else {
+       } else {
+-        outputs = [ "$root_out_dir/${package}-${channel}.${rpm_arch}.rpm" ]
 +        _rpm_name_suffix = "_${rpm_arch}${_simd_suffix}"
-+      }
-+
-       inputs = packaging_files
--      outputs = [ "$root_out_dir/${package}-${channel}-${chrome_version_full}-1.${rpm_arch}.rpm" ]
-+      outputs = [ "$root_out_dir/${package}_${chrome_version_full}${_rpm_name_suffix}.rpm" ]
+       }
  
++      inputs = packaging_files
++      outputs = [ "$root_out_dir/${package}_${chrome_version_full}${_rpm_name_suffix}.rpm" ]
++
        args = [
          "-a",
-@@ -627,10 +619,23 @@ template("linux_package") {
+         rpm_arch,
+@@ -663,12 +714,28 @@ template("linux_package") {
          invoker.channel,
          "-d",
          branding_path_component,
-+        "-n",
-+        _rpm_name_suffix,
++        "--name-suffix=$_rpm_name_suffix",
 +
 +        # Use the equals form so an empty non-x86 variant remains one argument.
 +        "--simd-variant=$_simd_variant",
++        "--v8-snapshot=$_v8_snapshot",
          "-o",
          rebase_path(root_out_dir, root_build_dir),
          "-t",
@@ -341,8 +494,13 @@ index 71b0e79cb00db..cd396b08e586c 100644
 +        "--use-qt6=$use_qt6",
          "--use-static-angle=$use_static_angle",
        ]
++      foreach(_resource, packaging_resources) {
++        args += [ "--resource=$_resource" ]
++      }
        if (is_official_build) {
-@@ -743,39 +748,3 @@ template("linux_package") {
+         args += [ "-f" ]
+       }
+@@ -798,39 +865,3 @@ template("linux_package") {
  linux_package("stable") {
    channel = "stable"
  }
@@ -382,29 +540,8 @@ index 71b0e79cb00db..cd396b08e586c 100644
 -    }
 -  }
 -}
-diff --git a/chrome/installer/linux/common/appdata.xml.template b/chrome/installer/linux/common/appdata.xml.template
-index ce6e867eae06b..88d458a46f3e6 100644
---- a/chrome/installer/linux/common/appdata.xml.template
-+++ b/chrome/installer/linux/common/appdata.xml.template
-@@ -9,7 +9,15 @@
-   <summary>@@SHORTDESC</summary>
-   <description>
-     <p>
--    @@FULLDESC
-+    Thorium is an open-source browser project that aims to build a safer, faster,
-+    and more stable way to experience the web.
-+    </p>
-+    <p>
-+    We invite you to join our effort to build a powerful platform for developing a
-+    new generation of web applications.
-+    </p>
-+    <p>
-+    Thorium supports Vorbis, Theora, WebM, AAC, H.264, H.265, MP3, and HTML5 audio and video standards.
-     </p>
-   </description>
-   <url type="homepage">@@PRODUCTURL</url>
 diff --git a/chrome/installer/linux/common/desktop.template b/chrome/installer/linux/common/desktop.template
-index 48902a2279194..5e4dfbbac3c35 100644
+index ea38c7e34e2e3..f89d80886dafc 100644
 --- a/chrome/installer/linux/common/desktop.template
 +++ b/chrome/installer/linux/common/desktop.template
 @@ -106,14 +106,16 @@ Comment[zh_CN]=访问互联网
@@ -419,7 +556,7 @@ index 48902a2279194..5e4dfbbac3c35 100644
  Icon=@@desktop_icon
  Type=Application
  Categories=Network;WebBrowser;
- MimeType=application/pdf;application/rdf+xml;application/rss+xml;application/xhtml+xml;application/xhtml_xml;application/xml;image/gif;image/jpeg;image/png;image/webp;text/html;text/xml;x-scheme-handler/http;x-scheme-handler/https;@@uri_scheme
+ MimeType=application/pdf;application/rdf+xml;application/rss+xml;application/xhtml+xml;application/xml;image/gif;image/jpeg;image/png;image/webp;text/html;text/xml;x-scheme-handler/http;x-scheme-handler/https;@@uri_scheme
 -Actions=new-window;new-private-window;
 +Actions=new-window;new-private-window;temp-profile;safe-mode;dark-mode;
  @@extra_desktop_entries
@@ -487,7 +624,7 @@ index 48902a2279194..5e4dfbbac3c35 100644
 +Name=Open in Dark Mode
 +Exec=@@desktop_exec --force-dark-mode %U
 diff --git a/chrome/installer/linux/common/installer.py b/chrome/installer/linux/common/installer.py
-index 24e379aba76a0..1d99fa22d2835 100644
+index 3afdfee2a5f4b..3a804816490c3 100644
 --- a/chrome/installer/linux/common/installer.py
 +++ b/chrome/installer/linux/common/installer.py
 @@ -33,6 +33,19 @@ class StandardPermissions:
@@ -510,7 +647,21 @@ index 24e379aba76a0..1d99fa22d2835 100644
  class ArtifactType:
      BINARY = "binary"
      DIRECTORY = "directory"
-@@ -96,6 +109,18 @@ def parse_common_args(
+@@ -76,6 +89,13 @@ class StagingContext:
+                 shutil.rmtree(d)
+ 
+ 
++def resource_path(value: str) -> str:
++    path = pathlib.PurePosixPath(value)
++    if path.is_absolute() or not path.parts or ".." in path.parts or "\\" in value:
++        raise argparse.ArgumentTypeError("resource must be relative to the build output")
++    return path.as_posix()
++
++
+ def parse_common_args(
+     parser: argparse.ArgumentParser = None,
+ ) -> argparse.Namespace:
+@@ -98,6 +118,28 @@ def parse_common_args(
          "-o", "--output-dir", required=True, help="output directory"
      )
      parser.add_argument("-t", "--target-os", required=True, help="target os")
@@ -519,6 +670,16 @@ index 24e379aba76a0..1d99fa22d2835 100644
 +    )
 +    parser.add_argument(
 +        "--simd-variant", default="", help="SIMD variant shown by the Thorium launcher"
++    )
++    parser.add_argument(
++        "--v8-snapshot",
++        choices=["auto", "none", "v8_context_snapshot.bin", "snapshot_blob.bin"],
++        default="auto",
++        help="snapshot selected by GN; auto preserves standalone packaging behavior",
++    )
++    parser.add_argument(
++        "--resource", action="append", type=resource_path,
++        help="resource selected by GN, excluding the V8 snapshot; may be repeated",
 +    )
 +    for feature in THORIUM_PACKAGE_FEATURES:
 +        parser.add_argument(
@@ -529,7 +690,7 @@ index 24e379aba76a0..1d99fa22d2835 100644
      parser.add_argument(
          "--use-static-angle",
          choices=["true", "false"],
-@@ -214,10 +239,7 @@ def gen_changelog(
+@@ -216,10 +258,7 @@ def gen_changelog(
          ]
      )
  
@@ -541,7 +702,7 @@ index 24e379aba76a0..1d99fa22d2835 100644
      gzlog_dir.mkdir(parents=True, exist_ok=True)
      gzlog = gzlog_dir / "changelog.gz"
  
-@@ -282,6 +304,20 @@ def process_template(
+@@ -302,6 +341,20 @@ def process_template(
  ) -> None:
      content = _process_template_includes(input_file, [])
  
@@ -562,11 +723,13 @@ index 24e379aba76a0..1d99fa22d2835 100644
      template = InstallerTemplate(content)
      try:
          content = template.substitute(context)
-@@ -379,6 +415,12 @@ class InstallerConfig:
+@@ -399,6 +452,14 @@ class InstallerConfig:
      extra_desktop_entries: str = ""
      startup_wm_class: str = ""
      include_setuid_sandbox: bool = True
 +    simd_variant: str = ""
++    v8_snapshot: str = "auto"
++    resources: tuple[str, ...] | None = None
 +    package_features: frozenset[str] = frozenset()
 +
 +    @property
@@ -575,7 +738,7 @@ index 24e379aba76a0..1d99fa22d2835 100644
  
      @classmethod
      def from_args(
-@@ -390,6 +432,16 @@ class InstallerConfig:
+@@ -410,6 +471,16 @@ class InstallerConfig:
          data = cls._load_branding_and_version(
              output_dir, args.branding, args.channel
          )
@@ -592,7 +755,16 @@ index 24e379aba76a0..1d99fa22d2835 100644
          data.update(
              {
                  "package_format": package_format,
-@@ -524,7 +576,12 @@ class InstallerConfig:
+@@ -422,6 +493,8 @@ class InstallerConfig:
+                 "output_dir": output_dir,
+                 "shlib_perms": StandardPermissions.EXECUTABLE,
+                 "use_static_angle": args.use_static_angle == "true",
++                "v8_snapshot": args.v8_snapshot,
++                "resources": tuple(args.resource) if args.resource is not None else None,
+                 # Placeholder for build specific paths, set by caller if needed
+                 "script_dir": pathlib.Path("."),
+                 "staging_dir": pathlib.Path("."),
+@@ -549,7 +622,12 @@ class InstallerConfig:
          data["usr_bin_symlink_name"] = (
              f"{data['info_vars']['PACKAGE']}-{channel}"
          )
@@ -606,7 +778,7 @@ index 24e379aba76a0..1d99fa22d2835 100644
              data["info_vars"]["INSTALLDIR"] += f"-{channel}"
              data["info_vars"]["PACKAGE"] += f"-{channel}"
              data["info_vars"]["MENUNAME"] += f" ({channel})"
-@@ -587,68 +644,38 @@ class InstallerConfig:
+@@ -612,75 +690,41 @@ class InstallerConfig:
                  ArtifactType.BINARY,
                  StandardPermissions.EXECUTABLE,
              ),
@@ -616,6 +788,13 @@ index 24e379aba76a0..1d99fa22d2835 100644
 -                ArtifactType.BINARY,
 -                self.shlib_perms,
 -                strip=True,
+-                is_optional=True,
+-            ),
+-            Artifact(
+-                "libchromecompaneros.so.stripped",
+-                "libchromecompaneros.so",
+-                ArtifactType.BINARY,
+-                self.shlib_perms,
 -                is_optional=True,
 -            ),
 -            Artifact(
@@ -673,11 +852,14 @@ index 24e379aba76a0..1d99fa22d2835 100644
 +        features = self.package_features
 +        if not self.is_thorium or "package_libcxx" in features:
 +            artifacts.append(Artifact(
-+                "lib/libc++.so", "lib/libc++.so", ArtifactType.BINARY,
-+                self.shlib_perms, strip=True, is_optional=not self.is_thorium,
++                "lib/libc++.so.stripped" if self.is_thorium else "lib/libc++.so",
++                "lib/libc++.so", ArtifactType.BINARY,
++                self.shlib_perms, strip=not self.is_thorium,
++                is_optional=not self.is_thorium,
 +            ))
 +        optimization_guide = "build_with_internal_optimization_guide" in features
 +        for library, enabled in (
++            ("libchromecompaneros.so", False),
 +            ("libLiteRtWebGpuAccelerator.so", optimization_guide and "enable_ml_internal" in features),
 +            ("liboptimization_guide_internal.so", optimization_guide),
 +            ("libqt5_shim.so", "use_qt5" in features),
@@ -703,7 +885,7 @@ index 24e379aba76a0..1d99fa22d2835 100644
                      "chrome-sandbox",
                      ArtifactType.BINARY,
                      StandardPermissions.SANDBOX,
-@@ -656,7 +683,11 @@ class InstallerConfig:
+@@ -688,7 +732,11 @@ class InstallerConfig:
              )
  
          # Widevine CDM
@@ -716,7 +898,7 @@ index 24e379aba76a0..1d99fa22d2835 100644
              artifacts.append(
                  Artifact(
                      "WidevineCdm",
-@@ -674,20 +705,23 @@ class InstallerConfig:
+@@ -706,131 +754,74 @@ class InstallerConfig:
                          "libEGL.so",
                          ArtifactType.BINARY,
                          self.shlib_perms,
@@ -736,36 +918,163 @@ index 24e379aba76a0..1d99fa22d2835 100644
  
          return artifacts
  
+-    def get_resource_artifacts(self) -> list[Artifact]:
+-        artifacts = [
 +    def get_thorium_artifacts(self) -> list[Artifact]:
-+        return [Artifact("thorium.svg", "thorium.svg", ArtifactType.RESOURCE)]
-+
-     def get_resource_artifacts(self) -> list[Artifact]:
-         artifacts = [
++        return [
++            Artifact("thorium.svg", "thorium.svg", ArtifactType.RESOURCE),
              Artifact(
-@@ -759,14 +793,15 @@ class InstallerConfig:
-             )
+-                "resources.pak",
+-                "resources.pak",
+-                ArtifactType.RESOURCE,
+-                StandardPermissions.REGULAR,
+-            ),
+-            Artifact(
+-                "icudtl.dat",
+-                "icudtl.dat",
+-                ArtifactType.RESOURCE,
+-                StandardPermissions.REGULAR,
++                "installer/common/temp_profile.py", "thorium_temp_profile.py",
++                ArtifactType.RESOURCE, StandardPermissions.REGULAR,
+             ),
+         ]
  
-         # Default apps (Recursive)
+-        if (self.output_dir / "chrome_100_percent.pak").exists():
+-            artifacts.append(
+-                Artifact(
+-                    "chrome_100_percent.pak",
+-                    "chrome_100_percent.pak",
+-                    ArtifactType.RESOURCE,
+-                    StandardPermissions.REGULAR,
+-                )
+-            )
+-            artifacts.append(
+-                Artifact(
+-                    "chrome_200_percent.pak",
+-                    "chrome_200_percent.pak",
+-                    ArtifactType.RESOURCE,
+-                    StandardPermissions.REGULAR,
+-                )
+-            )
+-        else:
+-            artifacts.append(
+-                Artifact(
+-                    "theme_resources_100_percent.pak",
+-                    "theme_resources_100_percent.pak",
+-                    ArtifactType.RESOURCE,
+-                    StandardPermissions.REGULAR,
+-                )
+-            )
+-            artifacts.append(
+-                Artifact(
+-                    "ui_resources_100_percent.pak",
+-                    "ui_resources_100_percent.pak",
+-                    ArtifactType.RESOURCE,
+-                    StandardPermissions.REGULAR,
+-                )
+-            )
+-
+-        if (self.output_dir / "v8_context_snapshot.bin").exists():
+-            artifacts.append(
+-                Artifact(
+-                    "v8_context_snapshot.bin",
+-                    "v8_context_snapshot.bin",
+-                    ArtifactType.RESOURCE,
+-                    StandardPermissions.REGULAR,
+-                )
+-            )
++    def get_resource_artifacts(self) -> list[Artifact]:
++        if self.resources is not None:
++            # GN supplies exactly the resources produced by this configuration.
++            resource_paths = list(self.resources)
+         else:
+-            artifacts.append(
+-                Artifact(
+-                    "snapshot_blob.bin",
+-                    "snapshot_blob.bin",
+-                    ArtifactType.RESOURCE,
+-                    StandardPermissions.REGULAR,
+-                )
+-            )
++            # Preserve discovery for standalone callers without a GN resource list.
++            resource_paths = ["resources.pak", "icudtl.dat"]
++            if (self.output_dir / "chrome_100_percent.pak").exists():
++                resource_paths += [
++                    "chrome_100_percent.pak", "chrome_200_percent.pak"
++                ]
++            else:
++                resource_paths += [
++                    "theme_resources_100_percent.pak", "ui_resources_100_percent.pak"
++                ]
++            resource_paths += [
++                pak.relative_to(self.output_dir).as_posix()
++                for pak in sorted((self.output_dir / "locales").glob("*.pak"))
++            ]
++            if (self.output_dir / "MEIPreload/manifest.json").exists():
++                resource_paths += [
++                    "MEIPreload/manifest.json", "MEIPreload/preloaded_data.pb"
++                ]
+ 
+-        # Default apps (Recursive)
 -        artifacts.append(
 -            Artifact(
 -                "default_apps",
 -                "default_apps",
 -                ArtifactType.DIRECTORY,
 -                is_optional=True,
-+        if not self.is_thorium:
-+            artifacts.append(
-+                Artifact(
-+                    "default_apps",
-+                    "default_apps",
-+                    ArtifactType.DIRECTORY,
-+                    is_optional=True,
-+                )
++        snapshot = self.v8_snapshot
++        if snapshot == "auto":
++            snapshot = (
++                "v8_context_snapshot.bin"
++                if (self.output_dir / "v8_context_snapshot.bin").exists()
++                else "snapshot_blob.bin"
              )
 -        )
++        if snapshot != "none":
++            resource_paths.append(snapshot)
  
-         # Locales
-         for pak in (self.output_dir / "locales").glob("*.pak"):
-@@ -895,7 +930,9 @@ class InstallerConfig:
+-        # Locales
+-        for pak in (self.output_dir / "locales").glob("*.pak"):
+-            artifacts.append(
+-                Artifact(
+-                    pak.relative_to(self.output_dir),
+-                    pathlib.Path("locales") / pak.name,
+-                    ArtifactType.RESOURCE,
+-                    StandardPermissions.REGULAR,
+-                )
+-            )
+-
+-        # MEI Preload
+-        mei_manifest = self.output_dir / "MEIPreload/manifest.json"
+-        if mei_manifest.exists():
+-            artifacts.append(
+-                Artifact(
+-                    "MEIPreload/manifest.json",
+-                    "MEIPreload/manifest.json",
+-                    ArtifactType.RESOURCE,
+-                    StandardPermissions.REGULAR,
+-                )
+-            )
++        artifacts = [
++            Artifact(path, path, ArtifactType.RESOURCE, StandardPermissions.REGULAR)
++            for path in resource_paths
++        ]
++        if not self.is_thorium:
+             artifacts.append(
+                 Artifact(
+-                    "MEIPreload/preloaded_data.pb",
+-                    "MEIPreload/preloaded_data.pb",
+-                    ArtifactType.RESOURCE,
+-                    StandardPermissions.REGULAR,
++                    "default_apps", "default_apps", ArtifactType.DIRECTORY,
++                    is_optional=True,
+                 )
+             )
+-
+         return artifacts
+ 
+     def get_icon_artifacts(self) -> list[Artifact]:
+@@ -927,7 +918,9 @@ class InstallerConfig:
              )
  
          # URI_SCHEME logic
@@ -776,7 +1085,7 @@ index 24e379aba76a0..1d99fa22d2835 100644
              if self.channel not in ["beta", "unstable", "canary"]:
                  self.uri_scheme = "x-scheme-handler/google-chrome;"
          else:
-@@ -1021,6 +1058,7 @@ class InstallerConfig:
+@@ -1054,6 +1047,7 @@ class InstallerConfig:
          return (
              self.get_binary_artifacts()
              + self.get_resource_artifacts()
@@ -784,7 +1093,7 @@ index 24e379aba76a0..1d99fa22d2835 100644
              + self.get_icon_artifacts()
              + self.get_desktop_integration_artifacts()
          )
-@@ -1204,7 +1242,7 @@ class Installer:
+@@ -1245,7 +1239,7 @@ class Installer:
  
                  if "ELF" in output:
                      # Check if outside install dir
@@ -793,7 +1102,7 @@ index 24e379aba76a0..1d99fa22d2835 100644
                          elf_outside.append(path)
  
                      if "not stripped" in output:
-@@ -1229,11 +1267,13 @@ class Installer:
+@@ -1270,11 +1264,13 @@ class Installer:
              sys.exit(1)
  
          if rpath_bins:
@@ -809,6 +1118,52 @@ index 24e379aba76a0..1d99fa22d2835 100644
  
          if elf_outside:
              print(
+diff --git a/chrome/installer/linux/common/metainfo.xml.template b/chrome/installer/linux/common/metainfo.xml.template
+index 8857eb458481e..eb453be8517cc 100644
+--- a/chrome/installer/linux/common/metainfo.xml.template
++++ b/chrome/installer/linux/common/metainfo.xml.template
+@@ -1,7 +1,11 @@
+ <?xml version="1.0" encoding="UTF-8"?>
+ <!-- Copyright 2024 The Chromium Authors -->
+-<component type="desktop">
+-  <id>@@PACKAGE.desktop</id>
++<component type="desktop-application">
++  <id>@@rdn_desktop</id>
++  <launchable type="desktop-id">@@PACKAGE.desktop</launchable>
++  <provides>
++    <id>@@PACKAGE.desktop</id>
++  </provides>
+   <update_contact>@@MAINTMAIL</update_contact>
+   <metadata_license>CC0-1.0</metadata_license>
+   <project_license>@@PROJECT_LICENSE</project_license>
+@@ -9,7 +13,15 @@
+   <summary>@@SHORTDESC</summary>
+   <description>
+     <p>
+-    @@FULLDESC
++    Thorium is an open-source browser project that aims to build a safer, faster,
++    and more stable way to experience the web.
++    </p>
++    <p>
++    We invite you to join our effort to build a powerful platform for developing a
++    new generation of web applications.
++    </p>
++    <p>
++    Thorium supports Vorbis, Theora, WebM, AAC, H.264, H.265, MP3, and HTML5 audio and video standards.
+     </p>
+   </description>
+   <url type="homepage">@@PRODUCTURL</url>
+@@ -19,7 +31,9 @@
+       <caption/>
+     </screenshot>
+   </screenshots>
+-  <developer_name>@@DEVELOPER_NAME</developer_name>
++  <developer>
++    <name>@@DEVELOPER_NAME</name>
++  </developer>
+   <url type="bugtracker">@@BUGTRACKERURL</url>
+   <url type="help">@@HELPURL</url>
+ </component>
 diff --git a/chrome/installer/linux/common/thorium/chromium-browser.info b/chrome/installer/linux/common/thorium/chromium-browser.info
 new file mode 100644
 index 0000000000000..7bd64f6e58228
@@ -861,7 +1216,7 @@ index 0000000000000..7bd64f6e58228
 +
 +RDN="org.chromium.Thorium"
 diff --git a/chrome/installer/linux/common/wrapper b/chrome/installer/linux/common/wrapper
-index 5ee3f9ff0f521..6d5ec9fc22181 100755
+index 1afa6eb7eea3c..3466f69e7feaa 100755
 --- a/chrome/installer/linux/common/wrapper
 +++ b/chrome/installer/linux/common/wrapper
 @@ -1,6 +1,6 @@
@@ -872,7 +1227,12 @@ index 5ee3f9ff0f521..6d5ec9fc22181 100755
  # Use of this source code is governed by a BSD-style license that can be
  # found in the LICENSE file.
  
-@@ -15,16 +15,109 @@ xdg_app_dir="${XDG_DATA_HOME:-$HOME/.local/share/applications}"
+@@ -23,14 +23,86 @@ HERE="`dirname "$CHROME_WRAPPER"`"
+ 
+ # Use system xdg utilities. But first create mimeapps.list if it doesn't
+ # exist; some systems have bugs in xdg-mime that make it fail without it.
+-xdg_app_dir="${XDG_DATA_HOME:-$HOME/.local/share/applications}"
++xdg_app_dir="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
  mkdir -p "$xdg_app_dir"
  [ -f "$xdg_app_dir/mimeapps.list" ] || touch "$xdg_app_dir/mimeapps.list"
  
@@ -885,13 +1245,14 @@ index 5ee3f9ff0f521..6d5ec9fc22181 100755
 +  LD_LIBRARY_PATH="$HERE/lib"
 +fi
 +export LD_LIBRARY_PATH
- 
--# We don't want bug-buddy intercepting our crashes. http://crbug.com/41012584
--export GNOME_DISABLE_CRASH_DIALOG=SET_BY_GOOGLE_CHROME
-+# Clean up old crash reports (see https://bugs.debian.org/1015931)
-+# after 30 days.
-+find "$HOME/.config/thorium/Crash Reports/pending/" -mtime +30 \
-+  \( -name "*.meta" -o -name "*.dmp" \) -exec rm \{\} \;
++
++# Clean up old crash reports in the selected configuration directory.
++XDG_CONFIG_HOME=${XDG_CONFIG_HOME:-"$HOME/.config"}
++pending_crashes="$XDG_CONFIG_HOME/thorium/Crash Reports/pending"
++if [[ -d "$pending_crashes" ]]; then
++  find "$pending_crashes" -type f -mtime +30 \
++    \( -name "*.meta" -o -name "*.dmp" \) -delete
++fi
 +
 +# APPNAME for GTK.
 +APPNAME=thorium
@@ -911,18 +1272,16 @@ index 5ee3f9ff0f521..6d5ec9fc22181 100755
 +else
 +  export CHROME_VERSION_EXTRA="@@channel"
 +fi
-+
-+# We don't want bug-buddy intercepting our crashes. http://crbug.com/24120
+ 
+ # We don't want bug-buddy intercepting our crashes. http://crbug.com/41012584
+-export GNOME_DISABLE_CRASH_DIALOG=SET_BY_GOOGLE_CHROME
 +export GNOME_DISABLE_CRASH_DIALOG=SET_BY_THORIUM
-+
-+# Set config home.
-+XDG_CONFIG_HOME=${XDG_CONFIG_HOME:-"$HOME/.config"}
 +
 +usage () {
 +  echo "thorium-browser [-h|--help] [--temp-profile] [options] [URL]"
 +  echo
 +  echo "        -h, -help, or --help       This help screen"
-+  echo "        --temp-profile             Start with a new and temporary profile"
++  echo "        --temp-profile             Use a temporary session, cleaned up after exit"
 +  echo "        --safe-mode                Disable all chrome://flags flags"
 +  echo
 +  echo " Other supported options are:"
@@ -957,38 +1316,64 @@ index 5ee3f9ff0f521..6d5ec9fc22181 100755
 +fi
  
  # Sanitize std{in,out,err} because they'll be shared with untrusted child
--# processes (http://crbug.com/40079595).
-+# processes (http://crbug.com/376567).
- exec < /dev/null
+ # processes (http://crbug.com/40079595).
+@@ -38,6 +110,27 @@ exec < /dev/null
  exec > >(exec cat)
  exec 2> >(exec cat >&2)
  
++extra_flags=()
 +if [ $want_temp_profile -eq 1 ] ; then
-+  TEMP_PROFILE=`mktemp -d`
-+  echo "Using temporary profile: $TEMP_PROFILE"
-+  PROFILE="$TEMP_PROFILE"
-+  CACHE="$TEMP_PROFILE/cache"
-+  export PROFILE
-+  export CACHE
-+  CHROME_USER_FLAGS="$CHROME_USER_FLAGS --disk-cache-dir=$CACHE --user-data-dir=$TEMP_PROFILE"
++  if ! command -v python3 > /dev/null; then
++    echo "error: --temp-profile requires Python 3.8 or newer" >&2
++    exit 1
++  fi
++  if [[ ! -f "$HERE/thorium_temp_profile.py" ]]; then
++    echo "error: temporary profile helper is missing: $HERE/thorium_temp_profile.py" >&2
++    exit 1
++  fi
 +else
 +  PROFILE="$XDG_CONFIG_HOME/thorium"
 +  CACHE="$XDG_CONFIG_HOME/thorium"
 +  export PROFILE
 +  export CACHE
-+  CHROME_USER_FLAGS="$CHROME_USER_FLAGS"
 +fi
 +
 +if [ $is_safe_mode -eq 1 ] ; then
-+  CHROME_USER_FLAGS="$CHROME_USER_FLAGS --no-experiments"
++  extra_flags+=("--no-experiments")
 +fi
 +
-+# Launch Thorium
- # Note: exec -a below is a bashism.
--exec -a "$0" "$HERE/@@PROGNAME" "$@"
-+exec -a "$0" "$HERE/@@PROGNAME" $CHROME_USER_FLAGS "$@"
+ if [ -v chrome_posixly_correct ]; then
+   export POSIXLY_CORRECT="$chrome_posixly_correct"
+ fi
+@@ -47,4 +140,14 @@ fi
+ # restart and chains two additional `cat` processes each time
+ # (http://crbug.com/40555961). Because self-restarts bypass this wrapper, do
+ # not add setup here that must be re-applied on restart or across updates.
+-exec "$HERE/@@PROGNAME" "$@"
++browser_command=("$HERE/@@PROGNAME" $CHROME_USER_FLAGS)
++if [ $want_temp_profile -eq 1 ]; then
++  # Keep cat as a child of this shell, outside the supervisor's child tree.
++  # Temporary profile options override configured flags; explicit CLI options
++  # retain their existing precedence after those profile options.
++  python3 -I "$HERE/thorium_temp_profile.py" \
++    --profile-after "$((${#browser_command[@]} - 1))" \
++    "${browser_command[@]}" "${extra_flags[@]}" "$@"
++else
++  exec "${browser_command[@]}" "${extra_flags[@]}" "$@"
++fi
+diff --git a/chrome/installer/linux/debian/additional_deps b/chrome/installer/linux/debian/additional_deps
+index 5f37c6777e7d1..44f6cef9f9258 100644
+--- a/chrome/installer/linux/debian/additional_deps
++++ b/chrome/installer/linux/debian/additional_deps
+@@ -26,3 +26,6 @@ libvulkan1
+ 
+ # For OS integration.
+ xdg-utils (>= 1.0.2)
++
++# Supervise temporary browser sessions across in-browser restarts.
++python3 (>= 3.8)
 diff --git a/chrome/installer/linux/debian/build.py b/chrome/installer/linux/debian/build.py
-index e9d12851e35b3..89ea6fc23c02e 100755
+index 721a56c1cd2fb..45b84159d6fe7 100755
 --- a/chrome/installer/linux/debian/build.py
 +++ b/chrome/installer/linux/debian/build.py
 @@ -120,10 +120,6 @@ def main() -> None:
@@ -1073,7 +1458,7 @@ index e9d12851e35b3..89ea6fc23c02e 100755
  
          if deb_control.exists():
              gen_control(
-@@ -217,12 +218,16 @@ def main() -> None:
+@@ -221,12 +222,16 @@ def main() -> None:
          if args.official:
              pkg_basename = package_path.name
              installer.run_command(["ar", "-x", pkg_basename], cwd=tmp_file_dir)
@@ -1092,7 +1477,7 @@ index e9d12851e35b3..89ea6fc23c02e 100755
                      str(tmp_file_dir / "data.tar"),
                  ]
              )
-@@ -238,7 +243,12 @@ def main() -> None:
+@@ -242,7 +247,12 @@ def main() -> None:
                  cwd=tmp_file_dir,
              )
  
@@ -1238,8 +1623,19 @@ index 5a0ccc54a2db1..2bdc5e3dafff4 100755
  
 -update-alternatives --remove @@package_orig /usr/bin/@@usr_bin_symlink_name
 +# End
+diff --git a/chrome/installer/linux/rpm/additional_deps b/chrome/installer/linux/rpm/additional_deps
+index d6080c3a46088..cbb0aa2e376f1 100644
+--- a/chrome/installer/linux/rpm/additional_deps
++++ b/chrome/installer/linux/rpm/additional_deps
+@@ -31,3 +31,6 @@ wget
+ 
+ # For OS integration.
+ xdg-utils
++
++# Supervise temporary browser sessions across in-browser restarts.
++python3 >= 3.8
 diff --git a/chrome/installer/linux/rpm/build.py b/chrome/installer/linux/rpm/build.py
-index 874f0cccc5d33..0109c4d36f7c0 100755
+index e8a6f6d30f6f9..72a07a9c7a0ce 100755
 --- a/chrome/installer/linux/rpm/build.py
 +++ b/chrome/installer/linux/rpm/build.py
 @@ -30,11 +30,16 @@ def gen_spec(
@@ -1272,7 +1668,7 @@ index 874f0cccc5d33..0109c4d36f7c0 100755
      if config.is_official_build:
          additional_deps.append("rpmlib(PayloadIsXz) <= 5.2-1")
  
-@@ -108,21 +114,21 @@ def main() -> None:
+@@ -108,43 +114,43 @@ def main() -> None:
          inst = installer.Installer(config)
  
          inst.prep_staging_common()
@@ -1284,29 +1680,70 @@ index 874f0cccc5d33..0109c4d36f7c0 100755
          inst.stage_install_common()
  
          logging.info(f"Staging RPM install files in '{staging_dir}'...")
--        cron_file = staging_dir / "etc/cron.daily" / config.info_vars["PACKAGE"]
+-        package = config.info_vars["PACKAGE"]
+-        install_dir = config.info_vars["INSTALLDIR"]
+-        cron_dir = staging_dir / install_dir.lstrip("/") / "cron"
+-        cron_dir.mkdir(parents=True, exist_ok=True)
+-        cron_dir.chmod(installer.StandardPermissions.EXECUTABLE)
+-        cron_file = cron_dir / package
 -        installer.process_template(
 -            output_dir / "installer/common/rpmrepo.cron",
 -            cron_file,
 -            config.get_template_context(),
 -        )
 -        cron_file.chmod(installer.StandardPermissions.EXECUTABLE)
+-        # Keep the cron.daily entry for systems with a cron daemon; the
+-        # systemd timer covers systems without one (crbug.com/325838110).
+-        os.symlink(
+-            os.path.join(install_dir, "cron", package),
+-            staging_dir / "etc/cron.daily" / package,
+-        )
+-
+-        unit_dir = staging_dir / "usr/lib/systemd/system"
+-        unit_dir.mkdir(parents=True, exist_ok=True)
+-        for ext in ("service", "timer"):
+-            unit_file = unit_dir / f"{package}-repo.{ext}"
 +        if not config.is_thorium:
 +            (staging_dir / "etc/cron.daily").mkdir(parents=True, exist_ok=True)
 +            (staging_dir / "etc/cron.daily").chmod(
 +                installer.StandardPermissions.EXECUTABLE
 +            )
-+            cron_file = staging_dir / "etc/cron.daily" / config.info_vars["PACKAGE"]
-+            installer.process_template(
++            package = config.info_vars["PACKAGE"]
++            install_dir = config.info_vars["INSTALLDIR"]
++            cron_dir = staging_dir / install_dir.lstrip("/") / "cron"
++            cron_dir.mkdir(parents=True, exist_ok=True)
++            cron_dir.chmod(installer.StandardPermissions.EXECUTABLE)
++            cron_file = cron_dir / package
+             installer.process_template(
+-                output_dir / f"installer/common/rpmrepo.{ext}",
+-                unit_file,
 +                output_dir / "installer/common/rpmrepo.cron",
 +                cron_file,
-+                config.get_template_context(),
-+            )
+                 config.get_template_context(),
+             )
+-            unit_file.chmod(installer.StandardPermissions.REGULAR)
 +            cron_file.chmod(installer.StandardPermissions.EXECUTABLE)
++            # Keep the cron.daily entry for systems with a cron daemon; the
++            # systemd timer covers systems without one (crbug.com/325838110).
++            os.symlink(
++                os.path.join(install_dir, "cron", package),
++                staging_dir / "etc/cron.daily" / package,
++            )
++
++            unit_dir = staging_dir / "usr/lib/systemd/system"
++            unit_dir.mkdir(parents=True, exist_ok=True)
++            for ext in ("service", "timer"):
++                unit_file = unit_dir / f"{package}-repo.{ext}"
++                installer.process_template(
++                    output_dir / f"installer/common/rpmrepo.{ext}",
++                    unit_file,
++                    config.get_template_context(),
++                )
++                unit_file.chmod(installer.StandardPermissions.REGULAR)
  
          # do_package logic
          logging.info(f"Packaging {args.arch}...")
-@@ -146,7 +152,11 @@ def main() -> None:
+@@ -168,7 +174,11 @@ def main() -> None:
          (rpm_build_dir / "RPMS").mkdir(parents=True, exist_ok=True)
  
          if args.official:
@@ -1316,11 +1753,11 @@ index 874f0cccc5d33..0109c4d36f7c0 100755
 +                if config.is_thorium
 +                else "_binary_payload w9.xzdio"
 +            )
-         else:
-             compression_opt = "_binary_payload w0.gzdio"
+             pkg_name = (
+                 f"{config.rpm_package_filename}-{config.version}-"
+                 f"{config.package_release}"
+@@ -203,7 +213,12 @@ def main() -> None:
  
-@@ -178,7 +188,12 @@ def main() -> None:
-         )
          rpm_file = f"{pkg_name}.{args.arch}.rpm"
          src_rpm = rpm_build_dir / f"RPMS/{args.arch}/{rpm_file}"
 -        dst_rpm = output_dir / rpm_file
@@ -1333,9 +1770,103 @@ index 874f0cccc5d33..0109c4d36f7c0 100755
  
          shutil.move(src_rpm, dst_rpm)
          dst_rpm.chmod(installer.StandardPermissions.REGULAR)
+diff --git a/chrome/installer/linux/rpm/calculate_package_deps.py b/chrome/installer/linux/rpm/calculate_package_deps.py
+index 5c2a83905f6eb..c826d7a377796 100755
+--- a/chrome/installer/linux/rpm/calculate_package_deps.py
++++ b/chrome/installer/linux/rpm/calculate_package_deps.py
+@@ -52,18 +52,23 @@ if exit_code != 0:
+ stdout = stdout.decode('utf8')
+ requires = set([] if stdout == '' else stdout.rstrip('\n').split('\n'))
+ 
++# Bundled libraries are satisfied by this package even when distribution
++# compatibility checks are disabled. Match the entire SONAME so bundling
++# libfoo.so does not hide a requirement for the system's libfoo.so.1.
++requires = {
++    requirement
++    for requirement in requires
++    if requirement.split('(', 1)[0] not in bundled_shlibs
++}
++
+ script_dir = os.path.dirname(os.path.abspath(__file__))
+ provides_file = open(os.path.join(script_dir, 'dist_package_provides.json'))
+ distro_package_provides = json.load(provides_file)
+ 
+-remove_requires = set()
+ ret_code = 0
+ if distro_check:
+     for distro in distro_package_provides:
+         for requirement in requires:
+-            if any([requirement.startswith(shlib) for shlib in bundled_shlibs]):
+-                remove_requires.add(requirement)
+-                continue
+             if requirement not in distro_package_provides[distro]:
+                 print(
+                     'Unexpected new dependency %s on distro %s caused by binary %s'
+@@ -85,7 +90,6 @@ if ret_code == 0:
+     )
+     import action_helpers
+ 
+-    requires = requires.difference(remove_requires)
+     with action_helpers.atomic_output(dep_filename, mode='w') as dep_file:
+         for requirement in sorted(list(requires)):
+             dep_file.write(requirement + '\n')
+diff --git a/chrome/installer/linux/rpm/merge_package_deps.py b/chrome/installer/linux/rpm/merge_package_deps.py
+index d38a62d909808..1cfd8ef44cd70 100755
+--- a/chrome/installer/linux/rpm/merge_package_deps.py
++++ b/chrome/installer/linux/rpm/merge_package_deps.py
+@@ -3,6 +3,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import argparse
+ import os
+ import sys
+ 
+@@ -18,18 +19,15 @@ sys.path.append(
+ )
+ import action_helpers
+ 
+-if len(sys.argv) < 3:
+-    print(
+-        'Usage: %s output_deps_file input1_deps_file input2_deps_file ...'
+-        % sys.argv[0]
+-    )
+-    sys.exit(1)
+-
+-output_filename = sys.argv[1]
+-input_filenames = sys.argv[2:]
++parser = argparse.ArgumentParser()
++parser.add_argument('--target-arch', default='x86_64')
++parser.add_argument('output_filename')
++parser.add_argument('additional_deps')
++parser.add_argument('input_filenames', nargs='*')
++args = parser.parse_args()
+ 
+ requires = set()
+-for input_filename in input_filenames:
++for input_filename in [args.additional_deps] + args.input_filenames:
+     for line in open(input_filename):
+         # Ignore blank lines
+         if not line.strip():
+@@ -37,7 +35,14 @@ for input_filename in input_filenames:
+         # Allow comments starting with '#'
+         if line.startswith('#'):
+             continue
++        # The additional dependency list uses RPM's 64-bit ELF capability
++        # names. Adjust only that list for 32-bit targets; requirements found
++        # in the actual binaries must retain their original architecture.
++        if input_filename == args.additional_deps and args.target_arch in (
++            'i386', 'i486', 'i586', 'i686', 'armhf', 'armv7hl', 'mipsel'
++        ):
++            line = line.replace('(64bit)', '')
+         requires.add(line)
+ 
+-with action_helpers.atomic_output(output_filename, mode='w') as output_file:
++with action_helpers.atomic_output(args.output_filename, mode='w') as output_file:
+     output_file.write(''.join(sorted(list(requires))))
 diff --git a/chrome/installer/linux/rpm/thorium.spec.template b/chrome/installer/linux/rpm/thorium.spec.template
 new file mode 100644
-index 0000000000000..536a8a2134f4b
+index 0000000000000..a4db01ea7272e
 --- /dev/null
 +++ b/chrome/installer/linux/rpm/thorium.spec.template
 @@ -0,0 +1,160 @@
@@ -1426,7 +1957,7 @@ index 0000000000000..536a8a2134f4b
 +# Be explicit about the files we scatter throughout the system we don't
 +# accidentally "own" stuff that's not ours (crbug.com/123990).
 +/usr/bin/@@usr_bin_symlink_name
-+/usr/share/appdata/@@PACKAGE.appdata.xml
++/usr/share/metainfo/@@PACKAGE.metainfo.xml
 +/usr/share/applications/@@PACKAGE.desktop
 +/usr/share/applications/@@rdn_desktop.desktop
 +/usr/share/gnome-control-center/default-apps/@@PACKAGE.xml

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/views/frame/browser_view.cc
-index f1e70f264ed16..ec8f65d269597 100644
+index d7bd2254fa48f..b6805764d9781 100644
 --- a/chrome/browser/ui/views/frame/browser_view.cc
 +++ b/chrome/browser/ui/views/frame/browser_view.cc
-@@ -1415,8 +1415,11 @@ bool BrowserView::GetTabStripVisible() const {
+@@ -1176,8 +1176,11 @@ bool BrowserView::GetTabStripVisible() const {
  }
  
  bool BrowserView::ShouldDrawTabStrokes() const {
@@ -15,7 +15,7 @@ index f1e70f264ed16..ec8f65d269597 100644
  #else   // BUILDFLAG(IS_CHROMEOS)
  
    if (web_app::AppBrowserController::From(browser()) &&
-@@ -1438,7 +1441,7 @@ bool BrowserView::ShouldDrawTabStrokes() const {
+@@ -1199,7 +1202,7 @@ bool BrowserView::ShouldDrawTabStrokes() const {
          theme_service->UsingSystemTheme();
    }
  
@@ -24,12 +24,12 @@ index f1e70f264ed16..ec8f65d269597 100644
      // Strokes are only supported for system themes.
      return false;
    }
-@@ -1456,7 +1459,8 @@ bool BrowserView::ShouldDrawTabStrokes() const {
+@@ -1216,7 +1219,8 @@ bool BrowserView::ShouldDrawTabStrokes() const {
        GetFrameView()->GetFrameColor(BrowserFrameActiveState::kActive);
    const float contrast_ratio =
        color_utils::GetContrastRatio(background_color, frame_color);
--  return contrast_ratio < kMinimumContrastRatioForOutlines;
-+  return contrast_ratio < kMinimumContrastRatioForOutlines ||
+-  return contrast_ratio < kMinimumActiveTabContrastRatio;
++  return contrast_ratio < kMinimumActiveTabContrastRatio ||
 +         !force_disable_tab_outlines;
  #endif  // !BUILDFLAG(IS_CHROMEOS)
  }

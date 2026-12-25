@@ -29,7 +29,7 @@ from chromium_sync import (
 )
 
 # Master Thorium version, bump here for Chromium upgrades
-THORIUM_VERSION = "159.0.8154.74"
+THORIUM_VERSION = "160.0.8195.84"
 
 EXIT_FAILURE = 111
 

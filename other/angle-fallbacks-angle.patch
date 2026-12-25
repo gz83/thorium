@@ -1,8 +1,8 @@
 diff --git a/BUILD.gn b/BUILD.gn
-index 5e8714b9cd..1ff3d6741e 100644
+index e8a751b7e4..b07f6b0356 100644
 --- a/BUILD.gn
 +++ b/BUILD.gn
-@@ -1016,6 +1016,10 @@ config("angle_backend_config") {
+@@ -1021,6 +1021,10 @@ config("angle_backend_config") {
      configs += [ "src/libANGLE/renderer/d3d:angle_d3d11_backend_config" ]
    }
  
@@ -13,7 +13,7 @@ index 5e8714b9cd..1ff3d6741e 100644
    if (angle_enable_gl) {
      configs += [ "src/libANGLE/renderer/gl:angle_gl_backend_config" ]
    }
-@@ -1109,7 +1113,7 @@ angle_source_set("libANGLE_headers") {
+@@ -1114,7 +1118,7 @@ angle_source_set("libANGLE_headers") {
    public_configs += [ ":libANGLE_config" ]
  }
  
@@ -22,7 +22,7 @@ index 5e8714b9cd..1ff3d6741e 100644
    angle_source_set("angle_d3d_format_tables") {
      sources = [
        "src/libANGLE/renderer/dxgi_format_map.h",
-@@ -1118,6 +1122,13 @@ if ((is_win && angle_enable_gl) || angle_enable_d3d11) {
+@@ -1123,6 +1127,13 @@ if ((is_win && angle_enable_gl) || angle_enable_d3d11) {
        "src/libANGLE/renderer/dxgi_support_table_autogen.cpp",
      ]
  
@@ -36,7 +36,7 @@ index 5e8714b9cd..1ff3d6741e 100644
      public_deps = [ ":libANGLE_headers" ]
      configs += [ ":angle_backend_config" ]
    }
-@@ -1163,6 +1174,10 @@ angle_source_set("libANGLE_no_vulkan") {
+@@ -1168,6 +1179,10 @@ angle_source_set("libANGLE_no_vulkan") {
      public_deps += [ "src/libANGLE/renderer/d3d:angle_d3d11_backend" ]
    }
  
@@ -116,7 +116,7 @@ index 4094a6e6e4..2753657224 100644
 -    Version 5, 2026-06-29 (Rafael Cintron)
 -      - Remove the EGL_PLATFORM_ANGLE_TYPE_D3D9_ANGLE enum.
 diff --git a/gni/angle.gni b/gni/angle.gni
-index a34718d04a..4398672030 100644
+index f747ef7ebf..cb10b55c86 100644
 --- a/gni/angle.gni
 +++ b/gni/angle.gni
 @@ -226,6 +226,7 @@ declare_args() {
@@ -157,7 +157,7 @@ index d238145fbd..0bfab3dbde 100644
  #define EGL_PLATFORM_ANGLE_DEVICE_TYPE_D3D_WARP_ANGLE 0x320B
  #define EGL_PLATFORM_ANGLE_DEVICE_TYPE_D3D_REFERENCE_ANGLE 0x320C
 diff --git a/include/GLSLANG/ShaderLang.h b/include/GLSLANG/ShaderLang.h
-index e6e789f77a..d7e4b1a129 100644
+index eb7279d1ec..f7999db0cf 100644
 --- a/include/GLSLANG/ShaderLang.h
 +++ b/include/GLSLANG/ShaderLang.h
 @@ -59,7 +59,8 @@ enum ShShaderOutput
@@ -170,9 +170,9 @@ index e6e789f77a..d7e4b1a129 100644
      SH_HLSL_4_1_OUTPUT,  // D3D 11
  
      // Output SPIR-V for the Vulkan backend.
-@@ -176,6 +177,10 @@ struct ShCompileOptions
-     // Limit the number of output varyings allowed in vertex shaders to work around driver bugs.
-     uint64_t limitOutputVaryingsTo256 : 1;
+@@ -192,6 +193,10 @@ struct ShCompileOptions
+     // inputs to work around driver bugs.
+     uint64_t limitVaryingsAtCompileTime : 1;
  
 +    // Validates loop and indexing in the shader to ensure that they do not exceed the minimum
 +    // functionality mandated in GLSL 1.0 spec, Appendix A, Section 4 and 5.  There is no need to
@@ -181,7 +181,7 @@ index e6e789f77a..d7e4b1a129 100644
      // Emits #line directives in HLSL.
      uint64_t lineDirectives : 1;
  
-@@ -801,7 +806,7 @@ const std::string &GetBuiltInResourcesString(const ShHandle handle);
+@@ -839,7 +844,7 @@ const std::string &GetBuiltInResourcesString(const ShHandle handle);
  // type: Specifies the type of shader - GL_FRAGMENT_SHADER or GL_VERTEX_SHADER.
  // spec: Specifies the language spec the compiler must conform to - SH_GLES2_SPEC or SH_WEBGL_SPEC.
  // output: Specifies the output code type - for example SH_ESSL_OUTPUT, SH_GLSL_OUTPUT,
@@ -342,7 +342,7 @@ index 0527d81b98..2b70a25221 100644
      "EGL_ANGLE_display_semaphore_share_group",
      "EGL_ANGLE_display_texture_share_group",
 diff --git a/scripts/roll_aosp.sh b/scripts/roll_aosp.sh
-index 9affdd6b60..4366018747 100755
+index 6990de9874..353cc87b10 100755
 --- a/scripts/roll_aosp.sh
 +++ b/scripts/roll_aosp.sh
 @@ -52,6 +52,7 @@ function generate_Android_bp_file() {
@@ -418,7 +418,7 @@ index cae59a1940..589187c7dd 100644
  #    if defined(ANGLE_ENABLE_D3D11) || defined(ANGLE_ENABLE_OPENGL)
  #        include <d3d10_1.h>
 diff --git a/src/compiler/fuzz/translator_fuzzer.cpp b/src/compiler/fuzz/translator_fuzzer.cpp
-index 81c8964603..524b2c2cab 100644
+index 867cb5c8b5..9cbe23def7 100644
 --- a/src/compiler/fuzz/translator_fuzzer.cpp
 +++ b/src/compiler/fuzz/translator_fuzzer.cpp
 @@ -164,6 +164,7 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
@@ -430,10 +430,10 @@ index 81c8964603..524b2c2cab 100644
      bool found = false;
      for (auto valid : validOutputs)
 diff --git a/src/compiler/translator/Compiler.cpp b/src/compiler/translator/Compiler.cpp
-index b469132b1a..668d40b2ba 100644
+index c86e320cd4..2afbe53c04 100644
 --- a/src/compiler/translator/Compiler.cpp
 +++ b/src/compiler/translator/Compiler.cpp
-@@ -437,11 +437,13 @@ TCompiler::TCompiler(sh::GLenum type, ShShaderSpec spec, ShShaderOutput output)
+@@ -465,11 +465,13 @@ TCompiler::TCompiler(sh::GLenum type, ShShaderSpec spec, ShShaderOutput output)
  
  TCompiler::~TCompiler() {}
  
@@ -451,7 +451,7 @@ index b469132b1a..668d40b2ba 100644
  }
  
  bool TCompiler::Init(const ShBuiltInResources &resources)
-@@ -1171,7 +1173,7 @@ bool TCompiler::checkAndSimplifyAST(TIntermBlock *root,
+@@ -1199,7 +1201,7 @@ bool TCompiler::checkAndSimplifyAST(TIntermBlock *root,
          // init statements can declare arrays or nameless structs and have multiple
          // declarations.
  
@@ -474,10 +474,10 @@ index 981b5627f7..30bb44af00 100644
      // Get the resources set by InitBuiltInSymbolTable
      const ShBuiltInResources &getResources() const;
 diff --git a/src/compiler/translator/ParseContext.cpp b/src/compiler/translator/ParseContext.cpp
-index 4b21befa05..b222d9914f 100644
+index f8297d8f9a..31dc5e2658 100644
 --- a/src/compiler/translator/ParseContext.cpp
 +++ b/src/compiler/translator/ParseContext.cpp
-@@ -63,11 +63,14 @@ constexpr size_t kMaxTotalShaderVariableFields = 32768;
+@@ -64,11 +64,14 @@ constexpr size_t kMaxTotalShaderVariableFields = 32768;
  // The 1024 character identifier limit, `-2` for the `_u`
  constexpr size_t kMaxAvailableIdentifierLength = 1022;
  
@@ -496,7 +496,7 @@ index 4b21befa05..b222d9914f 100644
  }
  
  struct IsSamplerFunc
-@@ -914,7 +917,7 @@ TParseContext::TParseContext(TSymbolTable &symt,
+@@ -958,7 +961,7 @@ TParseContext::TParseContext(TSymbolTable &symt,
        mMainFunction(nullptr),
        mIsReturnVisitedInMain(false),
        mValidateESSL100Limitations(
@@ -505,7 +505,7 @@ index 4b21befa05..b222d9914f 100644
        mFragmentOutputIndex1Used(false),
        mFragmentOutputFragDepthUsed(false),
        mMaxFragDataArrayIndexUsed(0),
-@@ -965,8 +968,8 @@ void TParseContext::onShaderVersionDeclared(const TSourceLoc &loc, int version)
+@@ -1009,8 +1012,8 @@ void TParseContext::onShaderVersionDeclared(const TSourceLoc &loc, int version)
      mShaderVersion = version;
      checkShaderVersion(loc);
      // Update cached decisions that depend on the shader version
@@ -965,7 +965,7 @@ index 0d268c91d8..06ee73ebdc 100644
  
      struct HelperFunction
 diff --git a/src/compiler/translator/hlsl/ResourcesHLSL.cpp b/src/compiler/translator/hlsl/ResourcesHLSL.cpp
-index 6691f71794..b7a80deb86 100644
+index e3a9134138..0d6e7804db 100644
 --- a/src/compiler/translator/hlsl/ResourcesHLSL.cpp
 +++ b/src/compiler/translator/hlsl/ResourcesHLSL.cpp
 @@ -173,6 +173,7 @@ static bool IsAnyRasterOrdered(const TVector<const TVariable *> &imageVars)
@@ -993,7 +993,7 @@ index 6691f71794..b7a80deb86 100644
  void ResourcesHLSL::reserveUniformBlockRegisters(unsigned int registerCount)
  {
      mUniformBlockRegister = registerCount;
-@@ -253,7 +260,7 @@ unsigned int ResourcesHLSL::assignUniformRegister(const TType &type,
+@@ -255,7 +262,7 @@ unsigned int ResourcesHLSL::assignUniformRegister(const TType &type,
          mUniformRegisterMap[uniform->name] = registerIndex;
      }
  
@@ -1002,7 +1002,7 @@ index 6691f71794..b7a80deb86 100644
  
      if (IsSampler(type.getBasicType()) ||
          (IsImage(type.getBasicType()) && type.getMemoryQualifier().readonly))
-@@ -484,11 +491,12 @@ void ResourcesHLSL::uniformsHeader(TInfoSinkBase &out,
+@@ -486,11 +493,12 @@ void ResourcesHLSL::uniformsHeader(TInfoSinkBase &out,
                  const ShaderVariable *uniform = findUniformByName(variable.name());
                  if (type.getMemoryQualifier().readonly)
                  {
@@ -1259,10 +1259,10 @@ index ef80689848..ebd75971ce 100644
          if (hlslCoords >= 3)
          {
 diff --git a/src/compiler/translator/hlsl/TranslatorHLSL.cpp b/src/compiler/translator/hlsl/TranslatorHLSL.cpp
-index 581dda2100..2145799f6b 100644
+index 6604576d26..d1bcf8dc57 100644
 --- a/src/compiler/translator/hlsl/TranslatorHLSL.cpp
 +++ b/src/compiler/translator/hlsl/TranslatorHLSL.cpp
-@@ -208,7 +208,7 @@ bool TranslatorHLSL::translate(TIntermBlock *root,
+@@ -216,7 +216,7 @@ bool TranslatorHLSL::translate(TIntermBlock *root,
          return false;
      }
  
@@ -1271,7 +1271,7 @@ index 581dda2100..2145799f6b 100644
      {
          // HLSL doesn't support dynamic indexing of vectors and matrices.
          if (!RemoveDynamicIndexingOfNonSSBOVectorOrMatrix(this, root, &getSymbolTable(),
-@@ -218,6 +218,16 @@ bool TranslatorHLSL::translate(TIntermBlock *root,
+@@ -226,6 +226,16 @@ bool TranslatorHLSL::translate(TIntermBlock *root,
          }
      }
  
@@ -1429,7 +1429,7 @@ index d5a2288988..c9ddf832e2 100644
  
  #endif  // COMMON_BLOCKLAYOUTHLSL_H_
 diff --git a/src/compiler/translator/ir/src/compile.rs b/src/compiler/translator/ir/src/compile.rs
-index 0d1948dbe5..460283f292 100644
+index 3efcf04b69..7c73b969d6 100644
 --- a/src/compiler/translator/ir/src/compile.rs
 +++ b/src/compiler/translator/ir/src/compile.rs
 @@ -35,6 +35,7 @@ mod ffi {
@@ -1440,7 +1440,7 @@ index 0d1948dbe5..460283f292 100644
          Hlsl41,
          Spirv,
          Msl,
-@@ -447,7 +448,7 @@ unsafe fn generate_ast(
+@@ -449,7 +450,7 @@ unsafe fn generate_ast(
              #[cfg(not(angle_enable_glsl))]
              panic!("Internal error: GLSL generator is not built");
          }
@@ -1450,10 +1450,10 @@ index 0d1948dbe5..460283f292 100644
              {
                  generate_hlsl(ir, compiler, options)
 diff --git a/src/compiler/translator/ir/src/util.rs b/src/compiler/translator/ir/src/util.rs
-index b91bebae3e..45035b08c1 100644
+index 5bc1b68e83..16a8c91c83 100644
 --- a/src/compiler/translator/ir/src/util.rs
 +++ b/src/compiler/translator/ir/src/util.rs
-@@ -556,6 +556,7 @@ pub fn trace_back_to_variable(ir_meta: &IRMeta, id: Id) -> Option<VariableId> {
+@@ -561,6 +561,7 @@ pub fn trace_back_to_variable(ir_meta: &IRMeta, id: Id) -> Option<VariableId> {
  // into `while` loops.  In particular:
  //
  // * ESSL 100 needs this to comply with the spec, as the output is passed to the OpenGL ES driver.
@@ -1462,7 +1462,7 @@ index b91bebae3e..45035b08c1 100644
  // This function checks whether the block ends in loop in the above form.  If so, the information
  // needed to reconstruct the for loop is returned.
 diff --git a/src/compiler/translator/util.cpp b/src/compiler/translator/util.cpp
-index 7d0fc462e2..8287dc27ff 100644
+index 42535e903c..89eb83ab7f 100644
 --- a/src/compiler/translator/util.cpp
 +++ b/src/compiler/translator/util.cpp
 @@ -857,6 +857,7 @@ bool IsOutputHLSL(ShShaderOutput output)
@@ -1523,7 +1523,7 @@ index 5ad3577c4d..2985f35822 100644
      {
          return egl::Error(EGL_BAD_ATTRIBUTE);
 diff --git a/src/libANGLE/Display.cpp b/src/libANGLE/Display.cpp
-index aa186ca1ff..d6fdb7e67e 100644
+index b78efb8ba0..847b006736 100644
 --- a/src/libANGLE/Display.cpp
 +++ b/src/libANGLE/Display.cpp
 @@ -64,7 +64,7 @@
@@ -1575,7 +1575,7 @@ index aa186ca1ff..d6fdb7e67e 100644
              impl = new rx::DisplayD3D(state);
              break;
  #else
-@@ -2533,7 +2549,7 @@ static ClientExtensions GenerateClientExtensions()
+@@ -2485,7 +2501,7 @@ static ClientExtensions GenerateClientExtensions()
      extensions.platformBase     = true;
      extensions.platformANGLE    = true;
  
@@ -1584,7 +1584,7 @@ index aa186ca1ff..d6fdb7e67e 100644
      extensions.platformANGLED3D = true;
      extensions.platformDevice   = true;
  #endif
-@@ -2745,7 +2761,8 @@ bool Display::isValidNativeDisplay(EGLNativeDisplayType display)
+@@ -2689,7 +2705,8 @@ bool Display::isValidNativeDisplay(EGLNativeDisplayType display)
      }
  
  #if defined(ANGLE_PLATFORM_WINDOWS) && !defined(ANGLE_ENABLE_WINDOWS_UWP)
@@ -1739,7 +1739,7 @@ index 8351cbf299..55227c34b3 100644
    config("angle_d3d11_backend_config") {
      defines = [ "ANGLE_ENABLE_D3D11" ]
 diff --git a/src/libANGLE/renderer/d3d/DisplayD3D.cpp b/src/libANGLE/renderer/d3d/DisplayD3D.cpp
-index 7a3b78058f..80019cf4a9 100644
+index 4179f1850e..5957d50b9e 100644
 --- a/src/libANGLE/renderer/d3d/DisplayD3D.cpp
 +++ b/src/libANGLE/renderer/d3d/DisplayD3D.cpp
 @@ -46,21 +46,66 @@ egl::Error CreateRendererD3D(egl::Display *display, RendererD3D **outRenderer)
@@ -1864,7 +1864,7 @@ index 7a3b78058f..80019cf4a9 100644
  }
  
 diff --git a/src/libANGLE/renderer/d3d/DisplayD3D.h b/src/libANGLE/renderer/d3d/DisplayD3D.h
-index 215de49ff7..f511625d36 100644
+index cc7c416bea..04c4d585fd 100644
 --- a/src/libANGLE/renderer/d3d/DisplayD3D.h
 +++ b/src/libANGLE/renderer/d3d/DisplayD3D.h
 @@ -166,6 +166,26 @@ enum D3D11InitError
@@ -2536,7 +2536,7 @@ index bdbed75708..48cf677c43 100644
      const bool mCanSelectViewInVertexShader;
      gl::SharedCompiledShaderState mFragmentShader;
 diff --git a/src/libANGLE/renderer/d3d/ProgramExecutableD3D.cpp b/src/libANGLE/renderer/d3d/ProgramExecutableD3D.cpp
-index b9f55a2a6b..b725d0c066 100644
+index 1e995abcec..bec48838c6 100644
 --- a/src/libANGLE/renderer/d3d/ProgramExecutableD3D.cpp
 +++ b/src/libANGLE/renderer/d3d/ProgramExecutableD3D.cpp
 @@ -361,15 +361,11 @@ void D3DVertexExecutable::getSignature(RendererD3D *renderer,
@@ -2654,7 +2654,7 @@ index b9f55a2a6b..b725d0c066 100644
  
      std::string finalPixelHLSL = DynamicHLSL::GenerateShaderForImage2DBindSignature(
          *this, gl::ShaderType::Fragment, mAttachedShaders[gl::ShaderType::Fragment], pixelHLSL,
-@@ -1736,9 +1728,7 @@ void ProgramExecutableD3D::defineUniformsAndAssignRegisters(
+@@ -1741,9 +1733,7 @@ void ProgramExecutableD3D::defineUniformsAndAssignRegisters(
      {
          const gl::LinkedUniform &glUniform = mExecutable->getUniforms()[index];
          if (!glUniform.isInDefaultBlock())
@@ -2664,7 +2664,7 @@ index b9f55a2a6b..b725d0c066 100644
  
          std::string name = mExecutable->getUniformNames()[index];
          if (glUniform.isArray())
-@@ -1819,7 +1809,8 @@ void ProgramExecutableD3D::defineUniformBase(gl::ShaderType shaderType,
+@@ -1824,7 +1814,8 @@ void ProgramExecutableD3D::defineUniformBase(gl::ShaderType shaderType,
      }
  
      unsigned int startRegister = shaderD3D->getUniformRegister(uniform.name);
@@ -2674,7 +2674,7 @@ index b9f55a2a6b..b725d0c066 100644
      encoder.skipRegisters(startRegister);
  
      UniformEncodingVisitorD3D visitor(shaderType, HLSLRegisterType::None, &encoder, uniformMap);
-@@ -1975,11 +1966,13 @@ void ProgramExecutableD3D::assignImage2DRegisters(gl::ShaderType shaderType,
+@@ -1980,11 +1971,13 @@ void ProgramExecutableD3D::assignImage2DRegisters(gl::ShaderType shaderType,
  }
  
  void ProgramExecutableD3D::gatherTransformFeedbackVaryings(
@@ -2755,10 +2755,10 @@ index 3c51ae84f8..92d89aa70f 100644
  }  // namespace rx
  
 diff --git a/src/libANGLE/renderer/d3d/ShaderD3D.cpp b/src/libANGLE/renderer/d3d/ShaderD3D.cpp
-index 0a43d3f9e2..ed885966cc 100644
+index aa656131c0..a5a531df4d 100644
 --- a/src/libANGLE/renderer/d3d/ShaderD3D.cpp
 +++ b/src/libANGLE/renderer/d3d/ShaderD3D.cpp
-@@ -333,6 +333,14 @@ std::shared_ptr<ShaderTranslateTask> ShaderD3D::compile(const gl::Context *conte
+@@ -335,6 +335,14 @@ std::shared_ptr<ShaderTranslateTask> ShaderD3D::compile(const gl::Context *conte
          options->pls = mRenderer->getNativePixelLocalStorageOptions();
      }
  
@@ -2786,7 +2786,7 @@ index ffd2efa092..b0268452b6 100644
  
      virtual ImageD3D *getImage(const gl::ImageIndex &index) const = 0;
 diff --git a/src/libANGLE/renderer/d3d/d3d11/StateManager11.cpp b/src/libANGLE/renderer/d3d/d3d11/StateManager11.cpp
-index fa0df22fbc..acc143a24f 100644
+index c8edf65961..8d2cf30fa5 100644
 --- a/src/libANGLE/renderer/d3d/d3d11/StateManager11.cpp
 +++ b/src/libANGLE/renderer/d3d/d3d11/StateManager11.cpp
 @@ -164,6 +164,11 @@ void UpdateUniformBuffer(ID3D11DeviceContext *deviceContext,
@@ -2906,10 +2906,10 @@ index 01a23aace4..fea816e696 100644
      InputLayoutCache *getInputLayoutCache() { return &mInputLayoutCache; }
  
 diff --git a/src/libANGLE/renderer/d3d/d3d11/renderer11_utils.cpp b/src/libANGLE/renderer/d3d/d3d11/renderer11_utils.cpp
-index c69cd9c45c..c1647ba324 100644
+index c846b89784..b6b2c32173 100644
 --- a/src/libANGLE/renderer/d3d/d3d11/renderer11_utils.cpp
 +++ b/src/libANGLE/renderer/d3d/d3d11/renderer11_utils.cpp
-@@ -2221,6 +2221,8 @@ void InitializeFeatures(const Renderer11DeviceCaps &deviceCaps,
+@@ -2220,6 +2220,8 @@ void InitializeFeatures(const Renderer11DeviceCaps &deviceCaps,
      // to work around a slow fxc compile performance issue with dynamic uniform indexing.
      ANGLE_FEATURE_CONDITION(features, allowTranslateUniformBlockToStructuredBuffer,
                              IsWindows10OrLater());
@@ -18008,10 +18008,10 @@ index 0000000000..4554f11460
 +
 +#endif  // LIBANGLE_RENDERER_D3D_FORMAT_H_
 diff --git a/src/libANGLE/renderer/gl/glx/DisplayGLX.cpp b/src/libANGLE/renderer/gl/glx/DisplayGLX.cpp
-index 5fc6163bc0..ab8c0a38cb 100644
+index 2166e1130e..b0a7245139 100644
 --- a/src/libANGLE/renderer/gl/glx/DisplayGLX.cpp
 +++ b/src/libANGLE/renderer/gl/glx/DisplayGLX.cpp
-@@ -320,19 +320,12 @@ egl::Error DisplayGLX::createRenderer(glx::Context shareContext,
+@@ -325,19 +325,12 @@ egl::Error DisplayGLX::createRenderer(glx::Context shareContext,
              return egl::Error(EGL_NOT_INITIALIZED, "Context lost for unknown reason.");
          }
      }
@@ -18038,7 +18038,7 @@ index 5fc6163bc0..ab8c0a38cb 100644
      syncXCommands(false);
  
 diff --git a/src/libANGLE/validationEGL.cpp b/src/libANGLE/validationEGL.cpp
-index c62e8854c5..d4b5bb6562 100644
+index 05b4d87f7f..14f60a7dd2 100644
 --- a/src/libANGLE/validationEGL.cpp
 +++ b/src/libANGLE/validationEGL.cpp
 @@ -576,6 +576,7 @@ bool ValidatePlatformType(const ValidationContext *val,
@@ -18080,7 +18080,7 @@ index c62e8854c5..d4b5bb6562 100644
              if (!device->getExtensions().deviceMetal)
              {
 diff --git a/src/tests/perf_tests/CompilerPerf.cpp b/src/tests/perf_tests/CompilerPerf.cpp
-index f73c83194b..f5357269ff 100644
+index 6675dfef7a..ead78bac8c 100644
 --- a/src/tests/perf_tests/CompilerPerf.cpp
 +++ b/src/tests/perf_tests/CompilerPerf.cpp
 @@ -194,6 +194,7 @@ bool IsPlatformAvailable(const CompilerParameters &param)
@@ -18092,10 +18092,10 @@ index f73c83194b..f5357269ff 100644
              angle::PoolAllocator allocator;
              InitializePoolIndex();
 diff --git a/util/autogen/angle_features_autogen.cpp b/util/autogen/angle_features_autogen.cpp
-index 34de38ce4c..666cb2940e 100644
+index 0d0c84fe39..f000b5df79 100644
 --- a/util/autogen/angle_features_autogen.cpp
 +++ b/util/autogen/angle_features_autogen.cpp
-@@ -66,6 +66,7 @@ constexpr PackedEnumMap<Feature, const char *> kFeatureNames = {{
+@@ -67,6 +67,7 @@ constexpr PackedEnumMap<Feature, const char *> kFeatureNames = {{
      {Feature::BgraTexImageFormatsBroken, "bgraTexImageFormatsBroken"},
      {Feature::BindCompleteFramebufferForTimerQueries, "bindCompleteFramebufferForTimerQueries"},
      {Feature::BindTransformFeedbackBufferBeforeBindBufferRange, "bindTransformFeedbackBufferBeforeBindBufferRange"},
@@ -18103,7 +18103,7 @@ index 34de38ce4c..666cb2940e 100644
      {Feature::BottomLeftOriginPresentRegionRectangles, "bottomLeftOriginPresentRegionRectangles"},
      {Feature::BresenhamLineRasterization, "bresenhamLineRasterization"},
      {Feature::CacheCompiledShader, "cacheCompiledShader"},
-@@ -453,6 +454,7 @@ constexpr PackedEnumMap<Feature, const char *> kFeatureNames = {{
+@@ -469,6 +470,7 @@ constexpr PackedEnumMap<Feature, const char *> kFeatureNames = {{
      {Feature::SupportsMultisampledRenderToSingleSampled, "supportsMultisampledRenderToSingleSampled"},
      {Feature::SupportsMultiview, "supportsMultiview"},
      {Feature::SupportsMultiviewMultisampleRenderToTexture, "supportsMultiviewMultisampleRenderToTexture"},
@@ -18112,10 +18112,10 @@ index 34de38ce4c..666cb2940e 100644
      {Feature::SupportsPipelineBinary, "supportsPipelineBinary"},
      {Feature::SupportsPipelineCreationFeedback, "supportsPipelineCreationFeedback"},
 diff --git a/util/autogen/angle_features_autogen.h b/util/autogen/angle_features_autogen.h
-index 6556a1506d..3e39fe4423 100644
+index 53401e3c15..20f6699fd2 100644
 --- a/util/autogen/angle_features_autogen.h
 +++ b/util/autogen/angle_features_autogen.h
-@@ -66,6 +66,7 @@ enum class Feature
+@@ -67,6 +67,7 @@ enum class Feature
      BgraTexImageFormatsBroken,
      BindCompleteFramebufferForTimerQueries,
      BindTransformFeedbackBufferBeforeBindBufferRange,
@@ -18123,7 +18123,7 @@ index 6556a1506d..3e39fe4423 100644
      BottomLeftOriginPresentRegionRectangles,
      BresenhamLineRasterization,
      CacheCompiledShader,
-@@ -453,6 +454,7 @@ enum class Feature
+@@ -469,6 +470,7 @@ enum class Feature
      SupportsMultisampledRenderToSingleSampled,
      SupportsMultiview,
      SupportsMultiviewMultisampleRenderToTexture,

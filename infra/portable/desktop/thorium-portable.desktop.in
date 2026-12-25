@@ -114,8 +114,8 @@ X-MultipleArgs=true
 Icon=@PORTABLE_ROOT@/product_logo_256.png
 Type=Application
 Categories=Network;WebBrowser;
-MimeType=application/pdf;application/rdf+xml;application/rss+xml;application/xhtml+xml;application/xhtml_xml;application/xml;image/gif;image/jpeg;image/png;image/webp;text/html;text/xml;x-scheme-handler/http;x-scheme-handler/https;x-scheme-handler/ftp;
-Actions=new-window;new-private-window;temp-profile;content-shell;safe-mode;dark-mode;
+MimeType=application/pdf;application/rdf+xml;application/rss+xml;application/xhtml+xml;application/xml;image/gif;image/jpeg;image/png;image/webp;text/html;text/xml;x-scheme-handler/http;x-scheme-handler/https;x-scheme-handler/ftp;
+Actions=new-window;new-private-window;temp-profile;safe-mode;dark-mode;
 
 [Desktop Action new-window]
 Name=New Window
@@ -208,10 +208,6 @@ Name[vi]=Mở cửa sổ mới với hồ sơ tạm
 Name[zh_CN]=以临时配置文件打开新窗口
 Name[zh_TW]=以暫時性個人身分開啟新視窗
 Exec="@PORTABLE_ROOT@/THORIUM-PORTABLE" --temp-profile %U
-
-[Desktop Action content-shell]
-Name=Open Thorium Shell
-Exec="@PORTABLE_ROOT@/THORIUM-SHELL" %U
 
 [Desktop Action safe-mode]
 Name=Open in Safe Mode

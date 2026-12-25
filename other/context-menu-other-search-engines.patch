@@ -1,5 +1,5 @@
 diff --git a/chrome/app/chrome_command_ids.h b/chrome/app/chrome_command_ids.h
-index 2196ccd852cbd..6c55ae846aab6 100644
+index 802b457764f75..d0f119dab203b 100644
 --- a/chrome/app/chrome_command_ids.h
 +++ b/chrome/app/chrome_command_ids.h
 @@ -564,6 +564,11 @@
@@ -15,10 +15,10 @@ index 2196ccd852cbd..6c55ae846aab6 100644
  // See http://msdn.microsoft.com/en-us/library/t2zechd4(VS.71).aspx
  
 diff --git a/chrome/app/generated_resources.grd b/chrome/app/generated_resources.grd
-index ebec8417cd166..4d79396c8d53a 100644
+index 149eb0f64f72e..f457c6f34bf46 100644
 --- a/chrome/app/generated_resources.grd
 +++ b/chrome/app/generated_resources.grd
-@@ -1026,6 +1026,9 @@ are declared in tools/grit/grit_args.gni.
+@@ -1003,6 +1003,9 @@ are declared in tools/grit/grit_args.gni.
            <message name="IDS_CONTENT_CONTEXT_SEARCHWEBFOR" desc="The name of the Search the Web for “string” command in the content area context menu">
              &amp;Search <ph name="SEARCH_ENGINE">$1<ex>Google</ex></ph> for “<ph name="SEARCH_TERMS">$2<ex>flowers</ex></ph>”
            </message>
@@ -28,7 +28,7 @@ index ebec8417cd166..4d79396c8d53a 100644
            <message name="IDS_CONTENT_CONTEXT_SEARCHLENSFORIMAGE" desc="The name of the Search Lens for Image command in the content area context menu">
              Search image with <ph name="VISUAL_SEARCH_PROVIDER">$1<ex>Google Lens</ex></ph>
            </message>
-@@ -1357,6 +1360,9 @@ are declared in tools/grit/grit_args.gni.
+@@ -1328,6 +1331,9 @@ are declared in tools/grit/grit_args.gni.
            <message name="IDS_CONTENT_CONTEXT_SEARCHWEBFOR" desc="In Title Case: The name of the Search the Web for “string” command in the content area context menu">
              &amp;Search <ph name="SEARCH_ENGINE">$1<ex>Google</ex></ph> for “<ph name="SEARCH_TERMS">$2<ex>flowers</ex></ph>”
            </message>
@@ -39,7 +39,7 @@ index ebec8417cd166..4d79396c8d53a 100644
              Search Image with <ph name="VISUAL_SEARCH_PROVIDER">$1<ex>Google Lens</ex></ph>
            </message>
 diff --git a/chrome/browser/renderer_context_menu/BUILD.gn b/chrome/browser/renderer_context_menu/BUILD.gn
-index 691b776eb8a5a..1766fe3f51973 100644
+index 6ab8934048614..0f15c85ffaa7b 100644
 --- a/chrome/browser/renderer_context_menu/BUILD.gn
 +++ b/chrome/browser/renderer_context_menu/BUILD.gn
 @@ -45,6 +45,7 @@ source_set("renderer_context_menu") {
@@ -51,7 +51,7 @@ index 691b776eb8a5a..1766fe3f51973 100644
        "//content/public/browser",
        "//content/public/common:buildflags",
 diff --git a/chrome/browser/renderer_context_menu/render_view_context_menu.cc b/chrome/browser/renderer_context_menu/render_view_context_menu.cc
-index 6fb977c93a5d6..3ab412b75a6ca 100644
+index e3ed8365f49ef..eb691361dc2cb 100644
 --- a/chrome/browser/renderer_context_menu/render_view_context_menu.cc
 +++ b/chrome/browser/renderer_context_menu/render_view_context_menu.cc
 @@ -8,16 +8,19 @@
@@ -74,7 +74,7 @@ index 6fb977c93a5d6..3ab412b75a6ca 100644
  #include "base/feature_list.h"
  #include "base/functional/bind.h"
  #include "base/functional/callback.h"
-@@ -214,6 +217,7 @@
+@@ -219,6 +222,7 @@
  #include "components/search_engines/search_engines_pref_names.h"
  #include "components/search_engines/template_url.h"
  #include "components/search_engines/template_url_service.h"
@@ -82,7 +82,7 @@ index 6fb977c93a5d6..3ab412b75a6ca 100644
  #include "components/send_tab_to_self/features.h"
  #include "components/send_tab_to_self/metrics_util.h"
  #include "components/services/app_service/public/cpp/app_launch_params.h"
-@@ -266,6 +270,7 @@
+@@ -273,6 +277,7 @@
  #include "services/metrics/public/cpp/ukm_builders.h"
  #include "services/metrics/public/cpp/ukm_recorder.h"
  #include "services/network/public/cpp/constants.h"
@@ -90,7 +90,7 @@ index 6fb977c93a5d6..3ab412b75a6ca 100644
  #include "services/service_manager/public/cpp/interface_provider.h"
  #include "third_party/blink/public/common/associated_interfaces/associated_interface_provider.h"
  #include "third_party/blink/public/common/context_menu_data/context_menu_data.h"
-@@ -708,13 +713,15 @@ int UmaEnumForCommand(int key, UmaEnumIdLookupType type) {
+@@ -715,13 +720,15 @@ int UmaEnumForCommand(int key, UmaEnumIdLookupType type) {
         {IDC_CONTENT_CONTEXT_INDIGO, 173},
         {IDC_CONTENT_CONTEXT_BROWSE_MEMORY_BANKS, 174},
         {IDC_CONTENT_CONTEXT_OPENLINKSAMETAB, 175},
@@ -107,7 +107,7 @@ index 6fb977c93a5d6..3ab412b75a6ca 100644
    // LINT.ThenChange(//tools/metrics/histograms/metadata/ui/enums.xml:RenderViewContextMenuItem)
  
    // LINT.IfChange(ContextMenuOptionDesktop)
-@@ -758,13 +765,14 @@ int UmaEnumForCommand(int key, UmaEnumIdLookupType type) {
+@@ -765,13 +772,14 @@ int UmaEnumForCommand(int key, UmaEnumIdLookupType type) {
         {IDC_CONTENT_CONTEXT_ASK_GOOGLE_ABOUT_THIS_PAGE, 35},
         {IDC_CONTENT_CONTEXT_INDIGO, 36},
         {IDC_CONTENT_CONTEXT_OPENLINKSAMETAB, 37},
@@ -123,7 +123,7 @@ index 6fb977c93a5d6..3ab412b75a6ca 100644
    // LINT.ThenChange(//tools/metrics/histograms/metadata/ui/enums.xml:ContextMenuOptionDesktop)
  
    switch (type) {
-@@ -784,6 +792,24 @@ int GetUmaValueMax(UmaEnumIdLookupType type) {
+@@ -791,6 +799,24 @@ int GetUmaValueMax(UmaEnumIdLookupType type) {
    return UmaEnumForCommand(kUmaMaxValueKey, type);
  }
  
@@ -148,7 +148,7 @@ index 6fb977c93a5d6..3ab412b75a6ca 100644
  // Collapses large ranges of ids before looking for UMA enum.
  int CollapseCommandsForUMA(int id) {
    CHECK(!RenderViewContextMenu::IsContentCustomCommandId(id),
-@@ -791,6 +817,10 @@ int CollapseCommandsForUMA(int id) {
+@@ -798,6 +824,10 @@ int CollapseCommandsForUMA(int id) {
    CHECK(!ContextMenuMatcher::IsExtensionsCustomCommandId(id),
          base::NotFatalUntil::M163);
  
@@ -159,7 +159,7 @@ index 6fb977c93a5d6..3ab412b75a6ca 100644
    if (id >= IDC_CONTENT_CONTEXT_PROTOCOL_HANDLER_FIRST &&
        id <= IDC_CONTENT_CONTEXT_PROTOCOL_HANDLER_LAST) {
      return IDC_CONTENT_CONTEXT_PROTOCOL_HANDLER_FIRST;
-@@ -1197,6 +1227,12 @@ RenderViewContextMenu::~RenderViewContextMenu() = default;
+@@ -1204,6 +1234,12 @@ RenderViewContextMenu::~RenderViewContextMenu() = default;
  
  void RenderViewContextMenu::MenuClosed(ui::SimpleMenuModel* source) {
    if (source == &menu_model_) {
@@ -172,7 +172,7 @@ index 6fb977c93a5d6..3ab412b75a6ca 100644
      if (glic_item_shown_) {
        RecordGlicWebContentsContextMenuResult(
            GetProfile(), GetGlicWebContentsContextToken(params_),
-@@ -3172,6 +3208,7 @@ void RenderViewContextMenu::AppendSearchProvider() {
+@@ -3182,6 +3218,7 @@ void RenderViewContextMenu::AppendSearchProvider() {
                      : vector_icons::kSearchChromeRefreshOldIcon,
                  ui::kColorMenuIcon, kTabMenuIconSize));
        }
@@ -180,7 +180,7 @@ index 6fb977c93a5d6..3ab412b75a6ca 100644
      }
    } else {
      if ((selection_navigation_url_ != params_.link_url) &&
-@@ -3185,6 +3222,221 @@ void RenderViewContextMenu::AppendSearchProvider() {
+@@ -3195,6 +3232,221 @@ void RenderViewContextMenu::AppendSearchProvider() {
    }
  }
  
@@ -402,7 +402,7 @@ index 6fb977c93a5d6..3ab412b75a6ca 100644
  void RenderViewContextMenu::AppendSpellingAndSearchSuggestionItems() {
    const bool use_spelling = !IsRunningInForcedAppMode();
    if (use_spelling) {
-@@ -3663,6 +3915,36 @@ bool RenderViewContextMenu::IsCommandIdEnabled(int id) const {
+@@ -3667,6 +3919,36 @@ bool RenderViewContextMenu::IsCommandIdEnabled(int id) const {
    bool isolated_mode_enabled =
        enterprise_isolated_mode::IsolatedModeReplacesIncognito(GetProfile());
  
@@ -439,7 +439,7 @@ index 6fb977c93a5d6..3ab412b75a6ca 100644
    switch (id) {
      case IDC_BACK:
        return embedder_web_contents_->GetController().CanGoBack();
-@@ -4010,6 +4292,14 @@ void RenderViewContextMenu::ExecuteCommand(int id, int event_flags) {
+@@ -4015,6 +4297,14 @@ void RenderViewContextMenu::ExecuteCommand(int id, int event_flags) {
    }
    command_executed_ = true;
  
@@ -454,7 +454,7 @@ index 6fb977c93a5d6..3ab412b75a6ca 100644
    // Process extension menu items.
    if (ContextMenuMatcher::IsExtensionsCustomCommandId(id)) {
      RenderFrameHost* render_frame_host = GetRenderFrameHost();
-@@ -4484,38 +4774,7 @@ void RenderViewContextMenu::ExecuteCommand(int id, int event_flags) {
+@@ -4491,38 +4781,7 @@ void RenderViewContextMenu::ExecuteCommand(int id, int event_flags) {
            /*initiator=*/{}, disposition, ui::PAGE_TRANSITION_LINK,
            /*extra_headers=*/std::string(), /*started_from_context_menu=*/true);
  
@@ -495,7 +495,7 @@ index 6fb977c93a5d6..3ab412b75a6ca 100644
      }
      case IDC_CONTENT_CONTEXT_GOTOURL: {
 diff --git a/chrome/browser/renderer_context_menu/render_view_context_menu.h b/chrome/browser/renderer_context_menu/render_view_context_menu.h
-index c306d7d723e80..26bc14d2dcd26 100644
+index 0eb0f5d64c8ef..24f458b44f039 100644
 --- a/chrome/browser/renderer_context_menu/render_view_context_menu.h
 +++ b/chrome/browser/renderer_context_menu/render_view_context_menu.h
 @@ -27,8 +27,11 @@
@@ -541,7 +541,7 @@ index c306d7d723e80..26bc14d2dcd26 100644
  #if BUILDFLAG(ENABLE_EXTENSIONS)
    void AppendCurrentExtensionItems();
  #endif
-@@ -503,6 +514,10 @@ class RenderViewContextMenu
+@@ -504,6 +515,10 @@ class RenderViewContextMenu
    // ProtocolHandlerRegistry::Observer:
    void OnProtocolHandlerRegistryChanged() override;
  
@@ -552,7 +552,7 @@ index c306d7d723e80..26bc14d2dcd26 100644
    // Whether or not translation on this page can be triggered. This method
    // checks multiple criteria, e.g. whether translation is disabled by a policy
    // or whether the current page can be translated.
-@@ -567,6 +582,27 @@ class RenderViewContextMenu
+@@ -568,6 +583,27 @@ class RenderViewContextMenu
    // a text selection.
    GURL selection_navigation_url_;
  
@@ -581,7 +581,7 @@ index c306d7d723e80..26bc14d2dcd26 100644
    GURL current_url_;
    GURL main_frame_url_;
 diff --git a/tools/metrics/histograms/metadata/ui/enums.xml b/tools/metrics/histograms/metadata/ui/enums.xml
-index 7c0ea06bdf332..612618e4f3825 100644
+index 72447e5fc31cb..27b5dec08462c 100644
 --- a/tools/metrics/histograms/metadata/ui/enums.xml
 +++ b/tools/metrics/histograms/metadata/ui/enums.xml
 @@ -83,6 +83,7 @@ chromium-metrics-reviews@google.com.
@@ -592,7 +592,7 @@ index 7c0ea06bdf332..612618e4f3825 100644
  </enum>
  
  <!-- LINT.ThenChange(//chrome/browser/renderer_context_menu/render_view_context_menu.cc:ContextMenuOptionDesktop) -->
-@@ -455,6 +456,8 @@ chromium-metrics-reviews@google.com.
+@@ -499,6 +500,8 @@ chromium-metrics-reviews@google.com.
    <int value="173" label="IDC_CONTENT_CONTEXT_INDIGO"/>
    <int value="174" label="IDC_CONTENT_CONTEXT_BROWSE_MEMORY_BANKS"/>
    <int value="175" label="IDC_CONTENT_CONTEXT_OPENLINKSAMETAB"/>

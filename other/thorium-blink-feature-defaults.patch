@@ -1,5 +1,5 @@
 diff --git a/third_party/blink/common/features.cc b/third_party/blink/common/features.cc
-index 899b2d256deaf..44b2d5eefcaa6 100644
+index 15463df8565fa..5ed0931c6a77c 100644
 --- a/third_party/blink/common/features.cc
 +++ b/third_party/blink/common/features.cc
 @@ -1,4 +1,4 @@
@@ -8,7 +8,7 @@ index 899b2d256deaf..44b2d5eefcaa6 100644
  // Use of this source code is governed by a BSD-style license that can be
  // found in the LICENSE file.
  
-@@ -111,7 +111,8 @@ BASE_FEATURE_ENUM_PARAM(
+@@ -119,7 +119,8 @@ BASE_FEATURE_PARAM(base::TimeDelta,
  // Exports this feature so that Rust code can use it.
  extern "C" {
  // Block all MIDI access with the MIDI_SYSEX permission
@@ -18,7 +18,7 @@ index 899b2d256deaf..44b2d5eefcaa6 100644
  }
  
  BASE_FEATURE(kClipboardOnExtensionServiceWorker,
-@@ -734,7 +735,7 @@ BASE_FEATURE_PARAM(std::string,
+@@ -708,7 +709,7 @@ BASE_FEATURE_PARAM(std::string,
                     "category_prefix",
                     "");
  
@@ -27,7 +27,7 @@ index 899b2d256deaf..44b2d5eefcaa6 100644
  
  BASE_FEATURE(kFilteringScrollPrediction,
  #if BUILDFLAG(IS_ANDROID)
-@@ -2191,7 +2192,7 @@ BASE_FEATURE(
+@@ -2114,7 +2115,7 @@ BASE_FEATURE(
  #if BUILDFLAG(IS_ANDROID)
      // TODO(crbug.com/351953350): Enable this feature on Android as well after
      // confirming that this feature doesn't regress anything.
@@ -36,7 +36,7 @@ index 899b2d256deaf..44b2d5eefcaa6 100644
  #else
      base::FEATURE_ENABLED_BY_DEFAULT
  #endif
-@@ -2213,7 +2214,7 @@ BASE_FEATURE_PARAM(bool,
+@@ -2136,7 +2137,7 @@ BASE_FEATURE_PARAM(bool,
                     kBoostRenderProcessForLoadingPrioritizePrerendering,
                     &kBoostRenderProcessForLoading,
                     "prioritize_prerendering",

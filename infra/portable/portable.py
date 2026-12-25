@@ -197,7 +197,7 @@ def find_program(name: str, configured: Path | None = None) -> str:
 
 
 def validate_payload_tree(root: Path) -> None:
-    if not root.is_dir():
+    if root.is_symlink() or not root.is_dir():
         raise PortableError(f"package payload directory is missing: {root}")
     root = root.resolve()
     pending = [root]
@@ -213,11 +213,16 @@ def validate_payload_tree(root: Path) -> None:
                     continue
                 elif stat.S_ISLNK(mode):
                     target = os.readlink(path)
+                    if Path(target).is_absolute():
+                        raise PortableError(
+                            f"absolute symbolic link is not relocatable: "
+                            f"{path.relative_to(root)} -> {target}"
+                        )
                     try:
                         resolved_target = (path.parent / target).resolve(strict=True)
-                    except FileNotFoundError as error:
+                    except (OSError, RuntimeError) as error:
                         raise PortableError(
-                            f"broken symbolic link in package payload: "
+                            f"invalid symbolic link in package payload: "
                             f"{path.relative_to(root)} -> {target}"
                         ) from error
                     if not resolved_target.is_relative_to(root):
@@ -284,6 +289,25 @@ def verify_browser_payload(root: Path, platform_name: str) -> None:
         )
 
 
+def validate_linux_payload(extracted: Path) -> Path:
+    """Return the relocatable browser payload inside an extracted DEB."""
+    payload = extracted.resolve()
+    for component in ("opt", "chromium.org", "thorium"):
+        payload /= component
+        if payload.is_symlink():
+            raise PortableError(f"DEB payload directory must not be a link: {payload}")
+    validate_payload_tree(payload)
+    for name, description in (("thorium", "Thorium browser"),
+                              ("chrome-sandbox", "Chrome sandbox helper")):
+        executable = payload / name
+        if executable.is_symlink() or not executable.is_file():
+            raise PortableError(f"{description} executable is missing from the DEB payload")
+        if not executable.stat().st_mode & 0o111:
+            raise PortableError(f"{description} file in the DEB is not executable")
+    verify_browser_payload(payload, "linux")
+    return payload
+
+
 def extract_linux(
     package: Path,
     staging: Path,
@@ -292,27 +316,17 @@ def extract_linux(
 ) -> None:
     extracted = work / "deb"
     run((dpkg_deb, "--extract", str(package), str(extracted)))
-    payload = extracted / "opt/chromium.org/thorium"
-    validate_payload_tree(payload)
+    payload = validate_linux_payload(extracted)
     shutil.copytree(payload, staging, symlinks=True)
     for obsolete in ("apparmor.d", "cron", "thorium-browser"):
         path = staging / obsolete
-        if path.is_dir():
+        if path.is_dir() and not path.is_symlink():
             shutil.rmtree(path)
         elif path.exists() or path.is_symlink():
             path.unlink()
-    browser = staging / "thorium"
-    if not browser.is_file() or browser.is_symlink():
-        raise PortableError(
-            "Thorium browser executable is missing from the DEB payload"
-        )
-    if not browser.stat().st_mode & 0o111:
-        raise PortableError("Thorium browser file in the DEB is not executable")
     sandbox = staging / "chrome-sandbox"
-    if not sandbox.is_file() or sandbox.is_symlink():
-        raise PortableError("Chrome sandbox helper is missing from the DEB payload")
     sandbox.chmod(stat.S_IMODE(sandbox.stat().st_mode) & 0o777)
-    verify_browser_payload(staging, "linux")
+    validate_payload_tree(staging)
 
 
 def find_unique(
@@ -469,38 +483,29 @@ def linux_release_variant(
     architecture: str,
     configured_profile: str | None,
 ) -> str:
-    architecture_variant = {
-        "arm64": "arm64",
-        "i386": "i386",
-    }.get(architecture)
-    inferred = inferred_profile(package)
-
-    if architecture_variant is not None:
-        expected_profile = "ARM64" if architecture == "arm64" else None
-        if configured_profile and configured_profile != expected_profile:
+    profile = profile_name(package, configured_profile)
+    if architecture == "arm64":
+        if profile not in (None, "ARM64"):
             raise PortableError(
-                f"--profile {configured_profile!r} conflicts with Debian "
-                f"architecture {architecture!r}"
-            )
-        if inferred and inferred != expected_profile:
-            raise PortableError(
-                f"profile {inferred!r} in the package filename conflicts with "
+                f"profile {profile!r} conflicts with "
                 f"Debian architecture {architecture!r}"
             )
-        return architecture_variant
+        return "arm64"
 
-    if architecture != "amd64":
+    if architecture not in ("amd64", "i386"):
         raise PortableError(
             f"unsupported Debian architecture {architecture!r} for release naming"
         )
-    profile = profile_name(package, configured_profile)
-    if profile is None:
-        raise PortableError(
-            "could not infer the Linux SIMD profile; pass --profile to create "
-            "a release-style archive name"
-        )
     if profile == "ARM64":
-        raise PortableError("ARM64 profile conflicts with Debian architecture 'amd64'")
+        raise PortableError(f"ARM64 profile conflicts with Debian architecture {architecture!r}")
+    if architecture == "i386":
+        # Match GN's i386 baseline/SSE2 names, while keeping other SIMD
+        # variants distinct from both those builds and their x64 counterparts.
+        return "i386" if profile in (None, "SSE2") else f"i386_{profile}"
+    if profile is None:
+        # GN's "none" profile has no SIMD suffix. Use the package architecture
+        # when no profile label is available, including for renamed packages.
+        return architecture
     return profile
 
 
@@ -576,6 +581,7 @@ def copy_support_files(
         files = (
             ("README.linux", "README.txt"),
             ("launchers/linux-browser.sh", "THORIUM-PORTABLE"),
+            ("launchers/linux-temp-profile.py", "thorium_temp_profile.py"),
             (
                 "desktop/thorium-portable.desktop.in",
                 "thorium-portable.desktop.example",
@@ -590,7 +596,12 @@ def copy_support_files(
         source = portable_dir / source_name
         if not source.is_file():
             raise PortableError(f"portable support file is missing: {source}")
-        shutil.copy2(source, staging / destination_name)
+        destination = staging / destination_name
+        if destination.is_symlink():
+            destination.unlink()
+        if destination.is_dir():
+            raise PortableError(f"portable support file is a directory: {destination}")
+        shutil.copy2(source, destination)
     if isinstance(metadata, WindowsPackageMetadata):
         for name in ("THORIUM.BAT",):
             path = staging / name

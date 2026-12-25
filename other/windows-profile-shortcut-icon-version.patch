@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/profiles/profile_shortcut_manager_win.cc b/chrome/browser/profiles/profile_shortcut_manager_win.cc
-index 8e51af1cf8c5c..7a933552b139b 100644
+index f4b11c40c8e07..3dc9a5ab9d52c 100644
 --- a/chrome/browser/profiles/profile_shortcut_manager_win.cc
 +++ b/chrome/browser/profiles/profile_shortcut_manager_win.cc
 @@ -1,4 +1,4 @@
@@ -12,7 +12,7 @@ index 8e51af1cf8c5c..7a933552b139b 100644
  // Incrementing this number will cause profile icons to be regenerated on
  // profile startup (it should be incremented whenever the product/avatar icons
  // change, etc).
--const int kCurrentProfileIconVersion = 10;
+-const int kCurrentProfileIconVersion = 11;
 +const int kCurrentProfileIconVersion = 12;
  
  bool disabled_for_unit_tests = false;

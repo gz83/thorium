@@ -1,8 +1,8 @@
 diff --git a/chrome/app/generated_resources.grd b/chrome/app/generated_resources.grd
-index 4d79396c8d53a..3fe5f0890fb92 100644
+index f457c6f34bf46..fb5d3ae5580d6 100644
 --- a/chrome/app/generated_resources.grd
 +++ b/chrome/app/generated_resources.grd
-@@ -6233,6 +6233,12 @@ Keep your key file in a safe place. You will need it to create new versions of y
+@@ -6086,6 +6086,12 @@ Keep your key file in a safe place. You will need it to create new versions of y
          <message name="IDS_EXTENSIONS_MENU_TITLE" desc="Title of the Extensions Menu" formatter_data="android_java">
            Extensions
          </message>
@@ -75,10 +75,10 @@ index 5de0ad6e04cc3..eee8ef63e7df9 100644
    virtual void OnReloadPageButtonClicked() = 0;
  
 diff --git a/chrome/browser/ui/ui_features.cc b/chrome/browser/ui/ui_features.cc
-index a31a10a9d49ef..7b1eac3ec7e11 100644
+index aec166b88c307..8012cd3281a00 100644
 --- a/chrome/browser/ui/ui_features.cc
 +++ b/chrome/browser/ui/ui_features.cc
-@@ -233,6 +233,9 @@ BASE_FEATURE(kLegacySearchIntegrityCheck, base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -255,6 +255,9 @@ BASE_FEATURE(kLegacySearchIntegrityCheck, base::FEATURE_DISABLED_BY_DEFAULT);
  
  BASE_FEATURE(kExtensionsCollapseMainMenu, base::FEATURE_DISABLED_BY_DEFAULT);
  
@@ -89,7 +89,7 @@ index a31a10a9d49ef..7b1eac3ec7e11 100644
  // default.
  BASE_FEATURE(kExtensionsPinnedByDefault, base::FEATURE_ENABLED_BY_DEFAULT);
 diff --git a/chrome/browser/ui/ui_features.h b/chrome/browser/ui/ui_features.h
-index 41914848a3db8..90c32042a19d9 100644
+index df5ac5e325527..8025582fbb37b 100644
 --- a/chrome/browser/ui/ui_features.h
 +++ b/chrome/browser/ui/ui_features.h
 @@ -112,6 +112,8 @@ bool IsHistoryPageRefreshEnabled();
@@ -292,7 +292,7 @@ index 7ddeb2c42a9eb..efe401e969d9f 100644
  // `GetExtensionsContainerViews(content::WebContents*)` returns this container
  // instead of the browser toolbar's container.
 diff --git a/chrome/browser/ui/views/extensions/extensions_menu_delegate_desktop.cc b/chrome/browser/ui/views/extensions/extensions_menu_delegate_desktop.cc
-index 008fe2c9c7279..fbe1111b2ca2a 100644
+index 98caa239ecf27..e217d34640ace 100644
 --- a/chrome/browser/ui/views/extensions/extensions_menu_delegate_desktop.cc
 +++ b/chrome/browser/ui/views/extensions/extensions_menu_delegate_desktop.cc
 @@ -6,7 +6,9 @@
@@ -313,7 +313,7 @@ index 008fe2c9c7279..fbe1111b2ca2a 100644
  #include "chrome/browser/ui/views/chrome_layout_provider.h"
  #include "chrome/browser/ui/views/extensions/extension_action_delegate_desktop.h"
  #include "chrome/browser/ui/views/extensions/extension_view_utils.h"
-@@ -254,6 +257,7 @@ void ExtensionsMenuDelegateDesktop::OnActionAdded(
+@@ -256,6 +259,7 @@ void ExtensionsMenuDelegateDesktop::OnActionAdded(
    }
  
    InsertMenuEntry(main_page, action_model, index);
@@ -321,7 +321,7 @@ index 008fe2c9c7279..fbe1111b2ca2a 100644
  }
  
  void ExtensionsMenuDelegateDesktop::OnActionRemoved(
-@@ -275,7 +279,9 @@ void ExtensionsMenuDelegateDesktop::OnActionRemoved(
+@@ -277,7 +281,9 @@ void ExtensionsMenuDelegateDesktop::OnActionRemoved(
    auto* main_page = GetMainPage(current_page_.view());
    CHECK(main_page);
    main_page->RemoveMenuEntry(index);
@@ -329,10 +329,10 @@ index 008fe2c9c7279..fbe1111b2ca2a 100644
 +  MaybeUpdateExtensionQuickToggles(main_page);
 +  if (main_page->GetMenuEntries().empty() &&
 +      !base::FeatureList::IsEnabled(features::kExtensionsMenuQuickToggle)) {
-     CloseBubble();
+     CloseBubbleWithReason(views::Widget::ClosedReason::kUnspecified);
    }
  }
-@@ -477,6 +483,23 @@ void ExtensionsMenuDelegateDesktop::OnExtensionToggleSelected(
+@@ -506,6 +512,23 @@ void ExtensionsMenuDelegateDesktop::OnExtensionToggleSelected(
    }
  }
  
@@ -356,7 +356,7 @@ index 008fe2c9c7279..fbe1111b2ca2a 100644
  void ExtensionsMenuDelegateDesktop::OnReloadPageButtonClicked() {
    menu_model_->ReloadWebContents();
  }
-@@ -536,6 +559,17 @@ void ExtensionsMenuDelegateDesktop::UpdateMainPage(
+@@ -565,6 +588,17 @@ void ExtensionsMenuDelegateDesktop::UpdateMainPage(
          menu_model_->GetMenuEntryState(menu_entry->extension_id(), icon_size);
      menu_entry->Update(entry_state);
    }
@@ -375,10 +375,10 @@ index 008fe2c9c7279..fbe1111b2ca2a 100644
  
  void ExtensionsMenuDelegateDesktop::UpdateSitePermissionsPage(
 diff --git a/chrome/browser/ui/views/extensions/extensions_menu_delegate_desktop.h b/chrome/browser/ui/views/extensions/extensions_menu_delegate_desktop.h
-index 72d113f610f8d..1fa42c5d23072 100644
+index 40b1e8d8ac9c0..ad62f94830b6f 100644
 --- a/chrome/browser/ui/views/extensions/extensions_menu_delegate_desktop.h
 +++ b/chrome/browser/ui/views/extensions/extensions_menu_delegate_desktop.h
-@@ -86,6 +86,10 @@ class ExtensionsMenuDelegateDesktop : public ExtensionsMenuViewModel::Delegate,
+@@ -92,6 +92,10 @@ class ExtensionsMenuDelegateDesktop : public ExtensionsMenuViewModel::Delegate,
    void OnExtensionToggleSelected(const extensions::ExtensionId& extension_id,
                                   const url::Origin& origin,
                                   bool is_on) override;
@@ -389,9 +389,9 @@ index 72d113f610f8d..1fa42c5d23072 100644
    void OnReloadPageButtonClicked() override;
    void OnAllowExtensionClicked(
        const extensions::ExtensionId& extension_id) override;
-@@ -119,6 +123,9 @@ class ExtensionsMenuDelegateDesktop : public ExtensionsMenuViewModel::Delegate,
-                        ExtensionActionViewModel* action_model,
-                        int index);
+@@ -128,6 +132,9 @@ class ExtensionsMenuDelegateDesktop : public ExtensionsMenuViewModel::Delegate,
+   // Closes the menu bubble widget with `reason`.
+   void CloseBubbleWithReason(views::Widget::ClosedReason reason);
  
 +  // Updates the quick manager unless a bulk quick-toggle operation is active.
 +  void MaybeUpdateExtensionQuickToggles(ExtensionsMenuMainPageView* main_page);
@@ -399,7 +399,7 @@ index 72d113f610f8d..1fa42c5d23072 100644
    const raw_ptr<BrowserWindowInterface> browser_;
    const raw_ref<ExtensionsContainer> extensions_container_;
    const raw_ptr<ExtensionsContainerViews> extensions_container_views_;
-@@ -126,6 +133,7 @@ class ExtensionsMenuDelegateDesktop : public ExtensionsMenuViewModel::Delegate,
+@@ -135,6 +142,7 @@ class ExtensionsMenuDelegateDesktop : public ExtensionsMenuViewModel::Delegate,
  
    // The platform-agnostic menu view model.
    std::unique_ptr<ExtensionsMenuViewModel> menu_model_;
@@ -408,18 +408,18 @@ index 72d113f610f8d..1fa42c5d23072 100644
                            ExtensionsMenuViewModel::Observer>
        menu_model_observation_{this};
 diff --git a/chrome/browser/ui/views/extensions/extensions_menu_main_page_view.cc b/chrome/browser/ui/views/extensions/extensions_menu_main_page_view.cc
-index d21ef5ab22f57..feaa2254527c8 100644
+index 1d71f14af48be..be5fc5d5f052d 100644
 --- a/chrome/browser/ui/views/extensions/extensions_menu_main_page_view.cc
 +++ b/chrome/browser/ui/views/extensions/extensions_menu_main_page_view.cc
-@@ -9,6 +9,7 @@
- #include <string_view>
+@@ -10,6 +10,7 @@
+ #include <vector>
  
  #include "base/check_is_test.h"
 +#include "base/feature_list.h"
  #include "base/functional/bind.h"
  #include "base/memory/raw_ptr.h"
  #include "base/metrics/user_metrics.h"
-@@ -18,9 +19,11 @@
+@@ -19,9 +20,11 @@
  #include "chrome/browser/ui/color/chrome_color_id.h"
  #include "chrome/browser/ui/extensions/extension_action_view_model.h"
  #include "chrome/browser/ui/extensions/extensions_menu_handler.h"
@@ -430,8 +430,8 @@ index d21ef5ab22f57..feaa2254527c8 100644
 +#include "chrome/browser/ui/views/extensions/extension_view_utils.h"
  #include "chrome/browser/ui/views/extensions/extensions_menu_entry_view.h"
  #include "chrome/grit/generated_resources.h"
- #include "components/vector_icons/vector_icons.h"
-@@ -237,6 +240,13 @@ ExtensionsMenuMainPageView::ExtensionsMenuMainPageView(
+ #include "components/strings/grit/components_strings.h"
+@@ -246,6 +249,13 @@ ExtensionsMenuMainPageView::ExtensionsMenuMainPageView(
            CreateManageButtonBuilder())
        .BuildChildren();
  
@@ -445,7 +445,7 @@ index d21ef5ab22f57..feaa2254527c8 100644
    // By default, the button's accessible description is set to the button's
    // tooltip text. This is the accepted workaround to ensure only accessible
    // name is announced by a screenreader rather than tooltip text and
-@@ -285,10 +295,18 @@ void ExtensionsMenuMainPageView::CreateAndInsertMenuEntry(
+@@ -294,10 +304,18 @@ void ExtensionsMenuMainPageView::CreateAndInsertMenuEntry(
    }
  
    menu_entries_->AddChildViewAt(std::move(item), index);
@@ -464,7 +464,7 @@ index d21ef5ab22f57..feaa2254527c8 100644
  }
  
  void ExtensionsMenuMainPageView::UpdateSiteSettings(
-@@ -303,6 +321,74 @@ void ExtensionsMenuMainPageView::UpdateSiteSettings(
+@@ -312,6 +330,74 @@ void ExtensionsMenuMainPageView::UpdateSiteSettings(
        site_settings_state.toggle.tooltip_text);
  }
  
@@ -539,7 +539,7 @@ index d21ef5ab22f57..feaa2254527c8 100644
  void ExtensionsMenuMainPageView::AddExtensionRequestingAccess(
      ExtensionsMenuViewModel::HostAccessRequest request,
      int index) {
-@@ -630,6 +716,62 @@ ExtensionsMenuMainPageView::CreateContentsBuilder(
+@@ -690,6 +776,62 @@ ExtensionsMenuMainPageView::CreateContentsBuilder(
                                .CopyAddressTo(&requests_entries_view_)
                                .SetOrientation(
                                    views::BoxLayout::Orientation::kVertical)),
@@ -603,23 +603,18 @@ index d21ef5ab22f57..feaa2254527c8 100644
                    views::Builder<SectionContainer>()
                        .CopyAddressTo(&menu_entries_)
 diff --git a/chrome/browser/ui/views/extensions/extensions_menu_main_page_view.h b/chrome/browser/ui/views/extensions/extensions_menu_main_page_view.h
-index 53a1a6db370d5..0b5107d612337 100644
+index 3babce643ad39..5a006d0a22f0b 100644
 --- a/chrome/browser/ui/views/extensions/extensions_menu_main_page_view.h
 +++ b/chrome/browser/ui/views/extensions/extensions_menu_main_page_view.h
-@@ -6,10 +6,12 @@
- #define CHROME_BROWSER_UI_VIEWS_EXTENSIONS_EXTENSIONS_MENU_MAIN_PAGE_VIEW_H_
- 
- #include <string_view>
-+#include <vector>
- 
+@@ -12,6 +12,7 @@
  #include "base/memory/raw_ptr.h"
  #include "build/branding_buildflags.h"
  #include "chrome/browser/ui/toolbar/toolbar_actions_model.h"
 +#include "chrome/browser/ui/views/extensions/extension_view_utils.h"
  #include "chrome/browser/ui/views/extensions/extensions_menu_entry_view.h"
+ #include "ui/base/interaction/element_identifier.h"
  #include "ui/base/metadata/metadata_header_macros.h"
- #include "ui/views/layout/flex_layout_view.h"
-@@ -54,6 +56,11 @@ class ExtensionsMenuMainPageView : public views::View {
+@@ -73,6 +74,11 @@ class ExtensionsMenuMainPageView : public views::View {
    void UpdateSiteSettings(
        ExtensionsMenuViewModel::SiteSettingsState site_settings_state);
  
@@ -631,7 +626,7 @@ index 53a1a6db370d5..0b5107d612337 100644
    // Adds or updates the extension entry in the `requests_access_section_` at
    // `index` with the given information. Doesn't update the requests section
    // view visibility.
-@@ -141,6 +148,12 @@ class ExtensionsMenuMainPageView : public views::View {
+@@ -166,6 +172,12 @@ class ExtensionsMenuMainPageView : public views::View {
    // View that holds the requests entries in `requests_section_`.
    raw_ptr<views::View> requests_entries_view_;
  
@@ -645,12 +640,12 @@ index 53a1a6db370d5..0b5107d612337 100644
    // ExtensionsMenuEntryView.
    raw_ptr<views::View> menu_entries_ = nullptr;
 diff --git a/chrome/browser/ui/views/extensions/extensions_menu_view.cc b/chrome/browser/ui/views/extensions/extensions_menu_view.cc
-index 3bbfbd1bdd477..b4a17dc70aadf 100644
+index 6dac2292ac801..db83a87287f36 100644
 --- a/chrome/browser/ui/views/extensions/extensions_menu_view.cc
 +++ b/chrome/browser/ui/views/extensions/extensions_menu_view.cc
 @@ -16,11 +16,13 @@
- #include "chrome/browser/ui/tabs/tab_change_type.h"
- #include "chrome/browser/ui/tabs/tab_strip_model.h"
+ #include "chrome/browser/ui/extensions/extension_action_view_model.h"
+ #include "chrome/browser/ui/tab_ui_helper.h"
  #include "chrome/browser/ui/toolbar/toolbar_action_view_model.h"
 +#include "chrome/browser/ui/ui_features.h"
  #include "chrome/browser/ui/views/bubble_menu_item_factory.h"
@@ -662,15 +657,15 @@ index 3bbfbd1bdd477..b4a17dc70aadf 100644
  #include "chrome/browser/ui/views/extensions/extensions_container_views.h"
  #include "chrome/browser/ui/views/extensions/extensions_menu_item_view.h"
  #include "chrome/grit/generated_resources.h"
-@@ -34,6 +36,7 @@
- #include "ui/gfx/geometry/insets.h"
- #include "ui/views/accessibility/view_accessibility.h"
- #include "ui/views/border.h"
+@@ -38,6 +40,7 @@
+ #include "ui/views/bubble/bubble_frame_view.h"
+ #include "ui/views/controls/button/image_button.h"
+ #include "ui/views/controls/button/image_button_factory.h"
 +#include "ui/views/controls/button/toggle_button.h"
+ #include "ui/views/controls/highlight_path_generator.h"
  #include "ui/views/controls/label.h"
  #include "ui/views/controls/scroll_view.h"
- #include "ui/views/controls/separator.h"
-@@ -158,6 +161,7 @@ void ExtensionsMenuView::Populate() {
+@@ -171,6 +174,7 @@ void ExtensionsMenuView::Populate() {
    // wouldn't ever pop up so that they pop outside the screen.
    constexpr int kMaxExtensionButtonsHeightDp = 448;
    auto scroll_view = std::make_unique<views::ScrollView>();
@@ -678,7 +673,7 @@ index 3bbfbd1bdd477..b4a17dc70aadf 100644
    scroll_view->ClipHeightTo(0, kMaxExtensionButtonsHeightDp);
    scroll_view->SetDrawOverflowIndicator(false);
    scroll_view->SetHorizontalScrollBarMode(
-@@ -266,6 +270,9 @@ ExtensionsMenuView::CreateExtensionButtonsContainer() {
+@@ -279,6 +283,9 @@ ExtensionsMenuView::CreateExtensionButtonsContainer() {
      extension_buttons->AddChildView(std::move(container));
    };
  
@@ -688,7 +683,7 @@ index 3bbfbd1bdd477..b4a17dc70aadf 100644
    create_section(&has_access_);
    create_section(&wants_access_);
    create_section(&cant_access_);
-@@ -273,6 +280,157 @@ ExtensionsMenuView::CreateExtensionButtonsContainer() {
+@@ -286,6 +293,157 @@ ExtensionsMenuView::CreateExtensionButtonsContainer() {
    return extension_buttons;
  }
  
@@ -846,7 +841,7 @@ index 3bbfbd1bdd477..b4a17dc70aadf 100644
  ExtensionsMenuView::Section* ExtensionsMenuView::GetSectionForSiteInteraction(
      extensions::SitePermissionsHelper::SiteInteraction site_interaction) {
    Section* section = nullptr;
-@@ -360,6 +518,21 @@ void ExtensionsMenuView::UpdateSectionVisibility() {
+@@ -373,6 +531,21 @@ void ExtensionsMenuView::UpdateSectionVisibility() {
    update_section(&cant_access_);
  }
  
@@ -868,7 +863,7 @@ index 3bbfbd1bdd477..b4a17dc70aadf 100644
  void ExtensionsMenuView::Update() {
    content::WebContents* const web_contents = GetActiveWebContents();
    auto move_children_between_sections_if_necessary =
-@@ -389,6 +562,7 @@ void ExtensionsMenuView::Update() {
+@@ -402,6 +575,7 @@ void ExtensionsMenuView::Update() {
  
    SortMenuItemsByName();
    UpdateSectionVisibility();
@@ -876,7 +871,7 @@ index 3bbfbd1bdd477..b4a17dc70aadf 100644
  
    SanityCheck();
  }
-@@ -456,6 +630,7 @@ void ExtensionsMenuView::OnToolbarActionAdded(
+@@ -531,6 +705,7 @@ void ExtensionsMenuView::OnToolbarActionAdded(
    CreateAndInsertNewItem(item);
    SortMenuItemsByName();
    UpdateSectionVisibility();
@@ -884,7 +879,7 @@ index 3bbfbd1bdd477..b4a17dc70aadf 100644
  
    SanityCheck();
  }
-@@ -473,6 +648,7 @@ void ExtensionsMenuView::OnToolbarActionRemoved(
+@@ -548,6 +723,7 @@ void ExtensionsMenuView::OnToolbarActionRemoved(
    extensions_menu_items_.erase(iter);
  
    UpdateSectionVisibility();
@@ -892,7 +887,7 @@ index 3bbfbd1bdd477..b4a17dc70aadf 100644
  
    SanityCheck();
  }
-@@ -480,6 +656,7 @@ void ExtensionsMenuView::OnToolbarActionRemoved(
+@@ -555,6 +731,7 @@ void ExtensionsMenuView::OnToolbarActionRemoved(
  void ExtensionsMenuView::OnToolbarActionUpdated(
      const ToolbarActionsModel::ActionId& action_id) {
    Update();
@@ -901,18 +896,18 @@ index 3bbfbd1bdd477..b4a17dc70aadf 100644
  
  void ExtensionsMenuView::OnToolbarModelInitialized() {
 diff --git a/chrome/browser/ui/views/extensions/extensions_menu_view.h b/chrome/browser/ui/views/extensions/extensions_menu_view.h
-index 5bd3bd2ebe959..c7eeb4b94542b 100644
+index 8a9194b16f2a2..8f2427cc1b577 100644
 --- a/chrome/browser/ui/views/extensions/extensions_menu_view.h
 +++ b/chrome/browser/ui/views/extensions/extensions_menu_view.h
-@@ -19,6 +19,7 @@
- #include "chrome/browser/ui/toolbar/toolbar_action_view_model.h"
- #include "chrome/browser/ui/toolbar/toolbar_actions_model.h"
+@@ -22,6 +22,7 @@
+ #include "chrome/browser/ui/views/extensions/extensions_menu_dismissal_tracker.h"
+ #include "components/tabs/public/tab_interface.h"
  #include "extensions/browser/permissions/site_permissions_helper.h"
 +#include "extensions/common/extension_id.h"
+ #include "ui/base/interaction/element_identifier.h"
  #include "ui/base/metadata/metadata_header_macros.h"
  #include "ui/views/bubble/bubble_dialog_delegate_view.h"
- #include "ui/views/controls/button/label_button.h"
-@@ -29,6 +30,8 @@ class WebContents;
+@@ -33,6 +34,8 @@ class WebContents;
  
  namespace views {
  class Button;
@@ -921,7 +916,7 @@ index 5bd3bd2ebe959..c7eeb4b94542b 100644
  class View;
  }  // namespace views
  
-@@ -137,6 +140,17 @@ class ExtensionsMenuView : public views::BubbleDialogDelegateView,
+@@ -141,6 +144,17 @@ class ExtensionsMenuView : public views::BubbleDialogDelegateView,
  
    std::unique_ptr<views::View> CreateExtensionButtonsContainer();
  
@@ -939,7 +934,7 @@ index 5bd3bd2ebe959..c7eeb4b94542b 100644
    // Returns the appropriate section for the given `site_interaction`.
    Section* GetSectionForSiteInteraction(
        extensions::SitePermissionsHelper::SiteInteraction site_interaction);
-@@ -177,6 +191,11 @@ class ExtensionsMenuView : public views::BubbleDialogDelegateView,
+@@ -191,6 +205,11 @@ class ExtensionsMenuView : public views::BubbleDialogDelegateView,
        extensions_menu_items_;
  
    raw_ptr<views::LabelButton> manage_extensions_button_ = nullptr;

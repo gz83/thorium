@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
-index be3d72e92c9f9..bdf3b26fe32b9 100644
+index 955c410c8e879..d8061846b945d 100644
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
-@@ -423,6 +423,7 @@
+@@ -424,6 +424,7 @@
  #include "mojo/public/cpp/bindings/remote.h"
  #include "net/base/data_url.h"
  #include "net/base/features.h"
@@ -10,7 +10,7 @@ index be3d72e92c9f9..bdf3b26fe32b9 100644
  #include "net/base/url_util.h"
  #include "net/cookies/cookie_setting_override.h"
  #include "net/cookies/site_for_cookies.h"
-@@ -3313,6 +3314,12 @@ void ChromeContentBrowserClient::AppendExtraCommandLineSwitches(
+@@ -3390,6 +3391,12 @@ void ChromeContentBrowserClient::AppendExtraCommandLineSwitches(
  
      command_line->CopySwitchesFrom(browser_command_line, kSwitchNames);
  #endif

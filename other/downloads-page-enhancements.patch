@@ -50,20 +50,20 @@ index f06e438b416df..f46ae88c400b0 100644
              aria-haspopup="menu" focus-row-control
              focus-type="actionMenuButton">
 diff --git a/chrome/browser/resources/downloads/item.ts b/chrome/browser/resources/downloads/item.ts
-index 3b41624ed37a0..0bd6fca4ba9ac 100644
+index 42e0e8f76f86d..e7900b515a8c8 100644
 --- a/chrome/browser/resources/downloads/item.ts
 +++ b/chrome/browser/resources/downloads/item.ts
-@@ -79,6 +79,7 @@ export class DownloadsItemElement extends DownloadsItemElementBase {
+@@ -78,6 +78,7 @@ export class DownloadsItemElement extends DownloadsItemElementBase {
+ 
    static override get properties() {
      return {
-       webuiRoundedIconsEnabled_: {type: Boolean},
 +      showFullDownloadUrls_: {type: Boolean},
        data: {type: Object},
        completelyOnDisk_: {type: Boolean},
        shouldLinkFilename_: {type: Boolean},
-@@ -121,6 +122,8 @@ export class DownloadsItemElement extends DownloadsItemElementBase {
+@@ -120,6 +121,8 @@ export class DownloadsItemElement extends DownloadsItemElementBase {
    protected accessor shouldLinkFilename_: boolean = true;
-   protected accessor webuiRoundedIconsEnabled_: boolean =
+   protected readonly webuiRoundedIconsEnabled_: boolean =
        loadTimeData.getBoolean('webuiRoundedIconsEnabled');
 +  protected accessor showFullDownloadUrls_: boolean =
 +      loadTimeData.getBoolean('showFullDownloadUrls');
@@ -71,10 +71,10 @@ index 3b41624ed37a0..0bd6fca4ba9ac 100644
  
    override willUpdate(changedProperties: PropertyValues<this>) {
 diff --git a/chrome/browser/ui/ui_features.cc b/chrome/browser/ui/ui_features.cc
-index 9ce50a51e504a..025bf2f166511 100644
+index 48182028f38ae..d4353ef136923 100644
 --- a/chrome/browser/ui/ui_features.cc
 +++ b/chrome/browser/ui/ui_features.cc
-@@ -80,6 +80,9 @@ BASE_FEATURE(kInfoBarQueuedCountPill, base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -94,6 +94,9 @@ BASE_FEATURE(kInfoBarQueuedCountPill, base::FEATURE_DISABLED_BY_DEFAULT);
  // visible viewport via dedicated Find bar buttons or Alt+Enter.
  BASE_FEATURE(kFindInPageSkipViewport, base::FEATURE_DISABLED_BY_DEFAULT);
  
@@ -85,10 +85,10 @@ index 9ce50a51e504a..025bf2f166511 100644
  // timer also exits tab fullscreen (unless browser fullscreen is underneath)
  // when it fires while Esc is locked via the Keyboard Lock API. When disabled,
 diff --git a/chrome/browser/ui/ui_features.h b/chrome/browser/ui/ui_features.h
-index 49a55641a930a..30febbedd1eb9 100644
+index b90b7c948ff96..551aad4e0b9ab 100644
 --- a/chrome/browser/ui/ui_features.h
 +++ b/chrome/browser/ui/ui_features.h
-@@ -55,6 +55,8 @@ BASE_DECLARE_FEATURE(kInfoBarQueuedCountPill);
+@@ -54,6 +54,8 @@ BASE_DECLARE_FEATURE(kInfoBarQueuedCountPill);
  
  BASE_DECLARE_FEATURE(kFindInPageSkipViewport);
  

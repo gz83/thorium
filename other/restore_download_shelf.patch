@@ -1,8 +1,8 @@
 diff --git a/chrome/app/generated_resources.grd b/chrome/app/generated_resources.grd
-index 9fdeb002ab3f2..3dbdf31e82bcf 100644
+index ad7e908374026..edc3041cb4ded 100644
 --- a/chrome/app/generated_resources.grd
 +++ b/chrome/app/generated_resources.grd
-@@ -2187,6 +2187,10 @@ are declared in tools/grit/grit_args.gni.
+@@ -2111,6 +2111,10 @@ are declared in tools/grit/grit_args.gni.
           desc="Status that the file download will be opened when the download completes.">
          Opening when complete
        </message>
@@ -10,10 +10,10 @@ index 9fdeb002ab3f2..3dbdf31e82bcf 100644
 +               desc="Temporary status shown when a user has clicked to open a downloaded file.">
 +        Opening <ph name="FILE">$1<ex>image.jpg</ex></ph>...
 +      </message>
-       <message name="IDS_DOWNLOAD_STATUS_IN_PROGRESS_SHORT" desc="Short status text that appears on unknown-sized downloads in progress.">
-         In progress
+       <message name="IDS_DOWNLOAD_STATUS_CANCELLED" desc="Text that appears under the downloaded files that have been canceled.">
+         Canceled
        </message>
-@@ -2231,6 +2235,14 @@ are declared in tools/grit/grit_args.gni.
+@@ -2152,6 +2156,18 @@ are declared in tools/grit/grit_args.gni.
           desc="Message shown to the user to validate the download when the download content is classified as uncommon by safebrowsing. This variant is shown when the user is enrolled in the Advanced Protection program.">
          <ph name="FILE_NAME">$1<ex>bla.exe</ex></ph> was blocked by Advanced Protection.
        </message>
@@ -25,10 +25,14 @@ index 9fdeb002ab3f2..3dbdf31e82bcf 100644
 +        desc="Message shown in the download shelf when a download is being scanned, without the file name">
 +        Checking with your organization's security policies.
 +      </message>
-       <message name="IDS_PROMPT_DEEP_SCANNING_APP_DOWNLOAD"
-         desc="Message shown in the download shelf when a download is being scanned for an Advanced Protection user">
-         <ph name="FILE_NAME">$1<ex>bla.exe</ex></ph> is being scanned.
-@@ -2243,6 +2255,10 @@ are declared in tools/grit/grit_args.gni.
++      <message name="IDS_PROMPT_DEEP_SCANNING_APP_DOWNLOAD"
++        desc="Message shown in the download shelf when a download is being scanned for an Advanced Protection user">
++        <ph name="FILE_NAME">$1<ex>bla.exe</ex></ph> is being scanned.
++      </message>
+       <message name="IDS_PROMPT_DOWNLOAD_BLOCKED_TOO_LARGE"
+         desc="Message shown in the download shelf when a download is blocked for being too large">
+         <ph name="FILE_NAME">$1<ex>bla.exe</ex></ph> is too big for a security check. You can open files up to 50 MB.
+@@ -2160,6 +2176,14 @@ are declared in tools/grit/grit_args.gni.
          desc="Message shown in the download shelf when a download is blocked for being encrypted">
          <ph name="FILE_NAME">$1<ex>bla.exe</ex></ph> is encrypted. Ask its owner to decrypt.
        </message>
@@ -36,10 +40,14 @@ index 9fdeb002ab3f2..3dbdf31e82bcf 100644
 +        desc="Message shown in the download shelf when a download is finished being scanned, and no issues were found">
 +        Security checks are done
 +      </message>
++      <message name="IDS_PROMPT_DOWNLOAD_DEEP_SCANNED_OPENED_DANGEROUS"
++        desc="Message shown in the download shelf when a download is finished being scanned, and issues were found">
++        This file is dangerous
++      </message>
        <message name="IDS_PROMPT_DOWNLOAD_SENSITIVE_CONTENT_WARNING"
          desc="Message shown in the download shelf when a download contains sensitive content, and the admin has chosen to warn the user">
          Your organization's policies aren't met
-@@ -2424,6 +2440,15 @@ are declared in tools/grit/grit_args.gni.
+@@ -2312,6 +2336,19 @@ are declared in tools/grit/grit_args.gni.
        <message name="IDS_DOWNLOAD_NO_DOWNLOADS" desc="A message shown when the user has no downloads to show on chrome://downloads.">
          Files you download appear here
        </message>
@@ -52,10 +60,14 @@ index 9fdeb002ab3f2..3dbdf31e82bcf 100644
 +      <message name="IDS_SHOW_ALL_DOWNLOADS" desc="The text of the button which opens the full downloads page from the downloads bar.">
 +        Show all downloads
 +      </message>
++      <message name="IDS_SCAN_DOWNLOAD"
++               desc="Text shown to upload a file for deep scanning.">
++        Send
++      </message>
        <message name="IDS_DOWNLOAD_LINK_RESUME"
                 desc="In the download view, 'Resume' link text">
          Resume
-@@ -17534,6 +17559,37 @@ Please help our engineers fix this problem. Tell us what happened right before y
+@@ -17264,6 +17301,37 @@ Please help our engineers fix this problem. Tell us what happened right before y
        Data Sharing
      </message>
  
@@ -94,7 +106,7 @@ index 9fdeb002ab3f2..3dbdf31e82bcf 100644
      <message name="IDS_SETTINGS_SAFEBROWSING_ENHANCED_IPH_BUBBLE_TEXT" desc="The text on an In-Product-Help bubble that is shown when a user navigates to the security settings page from an ESB promotion">
        Get more protection against dangerous websites and downloads
 diff --git a/chrome/browser/download/BUILD.gn b/chrome/browser/download/BUILD.gn
-index e53bae850645e..012c7d0244054 100644
+index 5a353a9e4ba6b..cb55b451abca3 100644
 --- a/chrome/browser/download/BUILD.gn
 +++ b/chrome/browser/download/BUILD.gn
 @@ -115,6 +115,7 @@ source_set("download") {
@@ -142,7 +154,7 @@ index e1ad7a503c462..39665e7a134e2 100644
    // bubble and the toolbar icon.
    return DownloadCoreServiceFactory::GetForBrowserContext(
 diff --git a/chrome/browser/download/download_item_model.cc b/chrome/browser/download/download_item_model.cc
-index 4a00b3a642822..666b5ba422ed0 100644
+index 4361fec30f48c..9f58927a13a64 100644
 --- a/chrome/browser/download/download_item_model.cc
 +++ b/chrome/browser/download/download_item_model.cc
 @@ -380,6 +380,42 @@ bool DownloadItemModel::IsInsecure() const {
@@ -614,7 +626,7 @@ index 16e82f9dd77bb..3eb031d0c4bb0 100644
    }
  #endif  // BUILDFLAG(IS_ANDROID)
 diff --git a/chrome/browser/download/download_ui_model.cc b/chrome/browser/download/download_ui_model.cc
-index e76b10b83e3b3..e6ed425d1ad87 100644
+index ceae0ed1e51d8..18e4c627ea629 100644
 --- a/chrome/browser/download/download_ui_model.cc
 +++ b/chrome/browser/download/download_ui_model.cc
 @@ -160,6 +160,9 @@ std::u16string FailStateDescription(FailState fail_state) {
@@ -741,7 +753,7 @@ index 98c6033f2a4da..6845e3414874d 100644
  #endif
    }
 diff --git a/chrome/browser/extensions/api/downloads/downloads_api.h b/chrome/browser/extensions/api/downloads/downloads_api.h
-index 15a71156c3d23..d9449b5fb2734 100644
+index 99cccaf353f12..1cfc3809cc29b 100644
 --- a/chrome/browser/extensions/api/downloads/downloads_api.h
 +++ b/chrome/browser/extensions/api/downloads/downloads_api.h
 @@ -264,7 +264,6 @@ class DownloadsOpenFunction : public DownloadsFunction {
@@ -753,10 +765,10 @@ index 15a71156c3d23..d9449b5fb2734 100644
   public:
    DECLARE_EXTENSION_FUNCTION("downloads.setShelfEnabled",
 diff --git a/chrome/browser/ui/browser_ui_controller/browser_ui_controller.cc b/chrome/browser/ui/browser_ui_controller/browser_ui_controller.cc
-index 1fa5dd41dece1..26ee00c5cdf37 100644
+index d3482689d87a9..19d6688e83a1f 100644
 --- a/chrome/browser/ui/browser_ui_controller/browser_ui_controller.cc
 +++ b/chrome/browser/ui/browser_ui_controller/browser_ui_controller.cc
-@@ -292,6 +292,12 @@ std::vector<StatusBubble*> BrowserUiController::GetStatusBubbles() {
+@@ -296,6 +296,12 @@ std::vector<StatusBubble*> BrowserUiController::GetStatusBubbles() {
    return window_->GetStatusBubbles();
  }
  
@@ -782,7 +794,7 @@ index f4ec15cb56fc7..f44f7822ade83 100644
    // Updates the loading state for the window and tabstrip.
    void UpdateWindowForLoadingStateChanged(content::WebContents* source,
 diff --git a/chrome/browser/ui/browser_window.h b/chrome/browser/ui/browser_window.h
-index aa181bda23884..d72c792a0d6b0 100644
+index 0f9c9a07f9391..1a5a2a3163c90 100644
 --- a/chrome/browser/ui/browser_window.h
 +++ b/chrome/browser/ui/browser_window.h
 @@ -35,6 +35,7 @@
@@ -790,10 +802,10 @@ index aa181bda23884..d72c792a0d6b0 100644
  class BrowserWindowInterface;
  class DownloadBubbleUIController;
 +class DownloadShelf;
- class ExclusiveAccessContext;
  class FindBar;
  class GURL;
-@@ -74,6 +75,10 @@ class NativeTheme;
+ class LocationBar;
+@@ -73,6 +74,10 @@ class NativeTheme;
  class ThemeProvider;
  }  // namespace ui
  
@@ -804,7 +816,7 @@ index aa181bda23884..d72c792a0d6b0 100644
  namespace web_modal {
  class WebContentsModalDialogHost;
  }
-@@ -375,6 +380,19 @@ class BrowserWindow : public ui::BaseWindow {
+@@ -374,6 +379,19 @@ class BrowserWindow : public ui::BaseWindow {
        translate::TranslateErrors error_type,
        bool is_user_gesture) = 0;
  
@@ -825,10 +837,10 @@ index aa181bda23884..d72c792a0d6b0 100644
    // UI is not enabled, or if the download toolbar button does not exist.
    virtual DownloadBubbleUIController* GetDownloadBubbleUIController() = 0;
 diff --git a/chrome/browser/ui/chrome_pages.cc b/chrome/browser/ui/chrome_pages.cc
-index ce0f03d8c6a17..c98ae0de7832c 100644
+index 7826c64b1336b..08d20d245b961 100644
 --- a/chrome/browser/ui/chrome_pages.cc
 +++ b/chrome/browser/ui/chrome_pages.cc
-@@ -24,6 +24,7 @@
+@@ -25,6 +25,7 @@
  #include "chrome/browser/apps/app_service/app_service_proxy_factory.h"
  #include "chrome/browser/bookmarks/bookmark_model_factory.h"
  #include "chrome/browser/download/bubble/download_bubble_ui_controller.h"
@@ -836,7 +848,7 @@ index ce0f03d8c6a17..c98ae0de7832c 100644
  #include "chrome/browser/extensions/extension_util.h"
  #include "chrome/browser/file_system_access/file_system_access_features.h"
  #include "chrome/browser/policy/profile_policy_connector.h"
-@@ -377,6 +378,9 @@ void ShowDownloads(BrowserWindowInterface* browser) {
+@@ -383,6 +384,9 @@ void ShowDownloads(BrowserWindowInterface* browser) {
          ->GetDownloadDisplayController()
          ->HideBubble();
    }
@@ -847,10 +859,10 @@ index ce0f03d8c6a17..c98ae0de7832c 100644
    ShowSingletonTabOverwritingNTP(browser, GURL(kChromeUIDownloadsURL));
  }
 diff --git a/chrome/browser/ui/color/chrome_color_id.h b/chrome/browser/ui/color/chrome_color_id.h
-index 2faabdf31da61..e43b104ad0e11 100644
+index eac09de45254d..eaec4359168bb 100644
 --- a/chrome/browser/ui/color/chrome_color_id.h
 +++ b/chrome/browser/ui/color/chrome_color_id.h
-@@ -163,16 +163,32 @@
+@@ -164,16 +164,32 @@
    E_CPONLY(kColorDesktopMediaTabListPreviewBackground) \
    /* Desktop to iOS promo bubble. */ \
    E_CPONLY(kColorDesktopToIOSPromoFooterSubtitleLabel) \
@@ -885,10 +897,10 @@ index 2faabdf31da61..e43b104ad0e11 100644
    E_CPONLY(kColorDownloadToolbarButtonAnimationBackground) \
    E_CPONLY(kColorDownloadToolbarButtonAnimationForeground) \
 diff --git a/chrome/browser/ui/color/chrome_color_mixer.cc b/chrome/browser/ui/color/chrome_color_mixer.cc
-index 423d9aa1d8e62..7211e834cee85 100644
+index 73f6a548bce5b..d5eade66031d2 100644
 --- a/chrome/browser/ui/color/chrome_color_mixer.cc
 +++ b/chrome/browser/ui/color/chrome_color_mixer.cc
-@@ -442,10 +442,38 @@ void AddChromeColorMixer(ui::ColorProvider* provider,
+@@ -358,10 +358,38 @@ void AddChromeColorMixer(ui::ColorProvider* provider,
    mixer[kColorCastDialogHelpIcon] = {ui::kColorAccent};
    mixer[kColorDesktopMediaTabListBorder] = {ui::kColorMidground};
    mixer[kColorDesktopMediaTabListPreviewBackground] = {ui::kColorMidground};
@@ -927,7 +939,7 @@ index 423d9aa1d8e62..7211e834cee85 100644
    mixer[kColorDownloadToolbarButtonActive] =
        ui::PickGoogleColor(ui::kColorThrobber, kColorToolbar,
                            color_utils::kMinimumVisibleContrastRatio);
-@@ -1238,6 +1266,8 @@ void AddChromeColorMixer(ui::ColorProvider* provider,
+@@ -1155,6 +1183,8 @@ void AddChromeColorMixer(ui::ColorProvider* provider,
    if (!ShouldApplyHighContrastColors(key)) {
      return;
    }
@@ -937,10 +949,10 @@ index 423d9aa1d8e62..7211e834cee85 100644
        kColorToolbarContentAreaSeparator};
    mixer[kColorLocationBarBorder] = {kColorToolbarText};
 diff --git a/chrome/browser/ui/color/linux/native_chrome_color_mixer_linux.cc b/chrome/browser/ui/color/linux/native_chrome_color_mixer_linux.cc
-index 48802aa56a196..683ec2e158b4a 100644
+index 0d3a661bc164d..6d41c3d70dd30 100644
 --- a/chrome/browser/ui/color/linux/native_chrome_color_mixer_linux.cc
 +++ b/chrome/browser/ui/color/linux/native_chrome_color_mixer_linux.cc
-@@ -109,6 +109,8 @@ void AddNativeChromeColorMixer(ui::ColorProvider* provider,
+@@ -144,6 +144,8 @@ void AddNativeChromeColorMixer(ui::ColorProvider* provider,
    mixer[kColorBookmarkBarSeparator] = {kColorToolbarSeparatorDefault};
    mixer[kColorBookmarkButtonIcon] = {kColorToolbarButtonIconDefault};
    mixer[kColorBookmarkFavicon] = {kColorToolbarButtonIcon};
@@ -950,10 +962,10 @@ index 48802aa56a196..683ec2e158b4a 100644
    mixer[kColorInfoBarContentAreaSeparator] = {
        kColorToolbarContentAreaSeparator};
 diff --git a/chrome/browser/ui/color/material_chrome_color_mixer.cc b/chrome/browser/ui/color/material_chrome_color_mixer.cc
-index b5dbe96ea4347..b35918a9c0a21 100644
+index bda1b037c54fa..c22b25f2a445d 100644
 --- a/chrome/browser/ui/color/material_chrome_color_mixer.cc
 +++ b/chrome/browser/ui/color/material_chrome_color_mixer.cc
-@@ -132,7 +132,8 @@ void AddMaterialChromeColorMixer(ui::ColorProvider* provider,
+@@ -119,7 +119,8 @@ void AddMaterialChromeColorMixer(ui::ColorProvider* provider,
    mixer[kColorDownloadToolbarButtonRingBackground] = {
        ui::kColorSysNeutralOutline};
    mixer[kColorDownloadToolbarButtonAnimationForeground] =
@@ -963,7 +975,7 @@ index b5dbe96ea4347..b35918a9c0a21 100644
  
    // Download History WebUI colors.
    mixer[kColorDownloadManagerItemError] = {ui::kColorSysError};
-@@ -447,10 +448,24 @@ void AddMaterialChromeColorMixer(ui::ColorProvider* provider,
+@@ -452,10 +453,24 @@ void AddMaterialChromeColorMixer(ui::ColorProvider* provider,
    mixer[kColorBookmarkDragImageBackground] = {ui::kColorSysPrimary};
    mixer[kColorBookmarkFolderIcon] = {kColorBookmarkBarForeground};
    mixer[kColorCapturedTabContentsBorder] = {ui::kColorSysPrimary};
@@ -1098,10 +1110,10 @@ index 996db1c0ca74b..1e6ea2a137306 100644
    CONTEXT_IPH_BUBBLE_TITLE,
  
 diff --git a/chrome/browser/ui/views/chrome_typography_provider.cc b/chrome/browser/ui/views/chrome_typography_provider.cc
-index 59704fdcb337e..3f8193e68a148 100644
+index c7b42e3a22148..2b1cebf45e285 100644
 --- a/chrome/browser/ui/views/chrome_typography_provider.cc
 +++ b/chrome/browser/ui/views/chrome_typography_provider.cc
-@@ -46,7 +46,8 @@ bool ChromeTypographyProvider::StyleAllowedForContext(int context,
+@@ -68,7 +68,8 @@ bool ChromeTypographyProvider::StyleAllowedForContext(int context,
  #else
      return context == views::style::CONTEXT_LABEL ||
             context == views::style::CONTEXT_DIALOG_BODY_TEXT ||
@@ -1111,7 +1123,7 @@ index 59704fdcb337e..3f8193e68a148 100644
  #endif
    }
  
-@@ -67,6 +68,7 @@ ui::ResourceBundle::FontDetails ChromeTypographyProvider::GetFontDetailsImpl(
+@@ -89,6 +90,7 @@ ui::ResourceBundle::FontDetails ChromeTypographyProvider::GetFontDetailsImpl(
    constexpr int kBodyTextLargeSize = 13;
    constexpr int kCR23ButtonTextSize = 13;
    constexpr int kDefaultSize = 12;
@@ -1119,7 +1131,7 @@ index 59704fdcb337e..3f8193e68a148 100644
    constexpr int kBadgeSize = 9;
  
    ui::ResourceBundle::FontDetails details;
-@@ -98,9 +100,13 @@ ui::ResourceBundle::FontDetails ChromeTypographyProvider::GetFontDetailsImpl(
+@@ -120,9 +122,13 @@ ui::ResourceBundle::FontDetails ChromeTypographyProvider::GetFontDetailsImpl(
        break;
      case views::style::CONTEXT_DIALOG_BODY_TEXT:
      case CONTEXT_TAB_HOVER_CARD_TITLE:
@@ -1133,7 +1145,7 @@ index 59704fdcb337e..3f8193e68a148 100644
      default:
        break;
    }
-@@ -167,6 +173,20 @@ ui::ColorId ChromeTypographyProvider::GetColorIdImpl(int context,
+@@ -189,6 +195,20 @@ ui::ColorId ChromeTypographyProvider::GetColorIdImpl(int context,
      style = views::style::STYLE_SECONDARY;
    }
  
@@ -1154,16 +1166,16 @@ index 59704fdcb337e..3f8193e68a148 100644
    switch (style) {
      case STYLE_RED:
        return ui::kColorAlertHighSeverity;
-@@ -248,6 +268,7 @@ int ChromeTypographyProvider::GetLineHeightImpl(int context, int style) const {
+@@ -275,6 +295,7 @@ int ChromeTypographyProvider::GetLineHeightImpl(int context, int style) const {
      case views::style::CONTEXT_DIALOG_BODY_TEXT:
      case views::style::CONTEXT_TABLE_ROW:
      case CONTEXT_TAB_HOVER_CARD_TITLE:
 +    case CONTEXT_DOWNLOAD_SHELF:
-       return body_large_height;
+       return heights->body_large;
      default:
-       return default_height;
+       return heights->default_height;
 diff --git a/chrome/browser/ui/views/download/BUILD.gn b/chrome/browser/ui/views/download/BUILD.gn
-index 869d40b63b261..cd1e310254c07 100644
+index 69de6ef807a93..8ff58067613f1 100644
 --- a/chrome/browser/ui/views/download/BUILD.gn
 +++ b/chrome/browser/ui/views/download/BUILD.gn
 @@ -66,6 +66,13 @@ source_set("download") {
@@ -3584,7 +3596,7 @@ index aeb07c5b420a9..9c8db9d24388a 100644
  
    base::OnceClosure on_menu_will_show_callback_;
 diff --git a/chrome/browser/ui/views/frame/browser_frame_view_mac.mm b/chrome/browser/ui/views/frame/browser_frame_view_mac.mm
-index 8615eb60acaf1..cccc23425192a 100644
+index 0a99f10090086..eb621083f16f5 100644
 --- a/chrome/browser/ui/views/frame/browser_frame_view_mac.mm
 +++ b/chrome/browser/ui/views/frame/browser_frame_view_mac.mm
 @@ -250,10 +250,12 @@ void BrowserFrameViewMac::UpdateFullscreenTopUI() {
@@ -3601,18 +3613,18 @@ index 8615eb60acaf1..cccc23425192a 100644
  
    if (WindowFeatureController::From(GetBrowserView()->browser())
 diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/views/frame/browser_view.cc
-index d10859c29927a..f1e70f264ed16 100644
+index 25008f9564801..d7bd2254fa48f 100644
 --- a/chrome/browser/ui/views/frame/browser_view.cc
 +++ b/chrome/browser/ui/views/frame/browser_view.cc
-@@ -42,6 +42,7 @@
- #include "chrome/browser/actor/ui/actor_overlay_web_view.h"
- #include "chrome/browser/app_mode/app_mode_utils.h"
- #include "chrome/browser/browser_process.h"
-+#include "chrome/browser/download/bubble/download_bubble_prefs.h"
- #include "chrome/browser/browsing_data/browsing_data_important_sites_util.h"
+@@ -44,6 +44,7 @@
  #include "chrome/browser/desktop_to_mobile_promos/promos_utils.h"
  #include "chrome/browser/devtools/devtools_ui_controller.h"
-@@ -86,6 +87,7 @@
+ #include "chrome/browser/devtools/devtools_window.h"
++#include "chrome/browser/download/bubble/download_bubble_prefs.h"
+ #include "chrome/browser/enterprise/data_protection/data_protection_navigation_observer.h"
+ #include "chrome/browser/enterprise/data_protection/data_protection_overlay_view.h"
+ #include "chrome/browser/enterprise/isolated_mode/isolated_mode_settings_service_factory.h"
+@@ -84,6 +85,7 @@
  #include "chrome/browser/ui/browser_element_identifiers.h"
  #include "chrome/browser/ui/browser_init_state.h"
  #include "chrome/browser/ui/browser_tabstrip.h"
@@ -3620,15 +3632,15 @@ index d10859c29927a..f1e70f264ed16 100644
  #include "chrome/browser/ui/browser_window/public/browser_window_features.h"
  #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
  #include "chrome/browser/ui/browser_window/public/create_browser_window.h"
-@@ -155,6 +157,7 @@
+@@ -151,6 +153,7 @@
  #include "chrome/browser/ui/views/bubble_anchor_util_views.h"
  #include "chrome/browser/ui/views/color_provider_browser_helper.h"
  #include "chrome/browser/ui/views/download/download_in_progress_dialog_view.h"
 +#include "chrome/browser/ui/views/download/download_shelf_view.h"
- #include "chrome/browser/ui/views/exclusive_access/exclusive_access_bubble_views.h"
- #include "chrome/browser/ui/views/exclusive_access/exclusive_access_bubble_views_context.h"
  #include "chrome/browser/ui/views/extensions/extension_keybinding_registry_views.h"
-@@ -1159,6 +1162,7 @@ BrowserView::~BrowserView() {
+ #include "chrome/browser/ui/views/extensions/extensions_toolbar_desktop.h"
+ #include "chrome/browser/ui/views/eye_dropper/eye_dropper.h"
+@@ -929,6 +932,7 @@ BrowserView::~BrowserView() {
    toolbar_ = nullptr;
    top_container_separator_ = nullptr;
    find_bar_host_view_ = nullptr;
@@ -3636,7 +3648,7 @@ index d10859c29927a..f1e70f264ed16 100644
    infobar_container_ = nullptr;
    multi_contents_view_ = nullptr;
    main_shadow_overlay_ = nullptr;
-@@ -1230,6 +1234,10 @@ BrowserView* BrowserView::GetBrowserViewForBrowser(
+@@ -1000,6 +1004,10 @@ BrowserView* BrowserView::GetBrowserViewForBrowser(
    return GetBrowserViewForNativeWindow(browser->GetWindow()->GetNativeWindow());
  }
  
@@ -3647,7 +3659,7 @@ index d10859c29927a..f1e70f264ed16 100644
  // static
  void BrowserView::SetDisableRevealerDelayForTesting(bool disable) {
    g_disable_revealer_delay_for_testing = disable;
-@@ -3254,6 +3262,50 @@ ShowTranslateBubbleResult BrowserView::ShowTranslateBubble(
+@@ -3067,6 +3075,50 @@ ShowTranslateBubbleResult BrowserView::ShowTranslateBubble(
    return ShowTranslateBubbleResult::kSuccess;
  }
  
@@ -3698,7 +3710,7 @@ index d10859c29927a..f1e70f264ed16 100644
  DownloadBubbleUIController* BrowserView::GetDownloadBubbleUIController() {
  #if !BUILDFLAG(IS_CHROMEOS)
    if (auto* download_controller =
-@@ -3999,6 +4051,14 @@ void BrowserView::EnsureFocusOrder() {
+@@ -3827,6 +3879,14 @@ void BrowserView::EnsureFocusOrder() {
      infobar_container_->InsertAfterInFocusList(top_container_);
    }
  
@@ -3713,9 +3725,9 @@ index d10859c29927a..f1e70f264ed16 100644
  #if DCHECK_IS_ON()
    // Make sure we didn't create any cycles in the focus order.
    CheckFocusListForCycles(top_container_);
-@@ -4603,6 +4663,9 @@ void BrowserView::GetAccessiblePanes(std::vector<views::View*>* panes) {
+@@ -4444,6 +4504,9 @@ void BrowserView::GetAccessiblePanes(std::vector<views::View*>* panes) {
    if (side_panel_) {
-     panes->push_back(side_panel_);
+     side_panel_->GetAccessiblePanes(panes);
    }
 +  if (download_shelf_) {
 +    panes->push_back(download_shelf_->GetView());
@@ -3723,7 +3735,7 @@ index d10859c29927a..f1e70f264ed16 100644
    for (views::View* pane : multi_contents_view_->GetAccessiblePanes()) {
      panes->push_back(pane);
    }
-@@ -5511,7 +5574,7 @@ bool BrowserView::MaybeShowBookmarkBar(WebContents* contents) {
+@@ -5334,7 +5397,7 @@ bool BrowserView::MaybeShowBookmarkBar(WebContents* contents) {
  
  bool BrowserView::MaybeShowInfoBar(WebContents* contents) {
    // TODO(beng): Remove this function once the interface between
@@ -3732,7 +3744,7 @@ index d10859c29927a..f1e70f264ed16 100644
    //             view is sorted out.
    return true;
  }
-@@ -6132,6 +6195,23 @@ Profile* BrowserView::GetProfile() const {
+@@ -6028,6 +6091,23 @@ Profile* BrowserView::GetProfile() const {
    return browser_->GetProfile();
  }
  
@@ -3757,10 +3769,10 @@ index d10859c29927a..f1e70f264ed16 100644
    if (auto* provider = toolbar_button_provider()) {
      if (auto* control = provider->GetAppMenuControl()) {
 diff --git a/chrome/browser/ui/views/frame/browser_view.h b/chrome/browser/ui/views/frame/browser_view.h
-index 1cfff3ffab7c8..790ee485497dd 100644
+index 95b24903ca24f..74fefb8f2f9b9 100644
 --- a/chrome/browser/ui/views/frame/browser_view.h
 +++ b/chrome/browser/ui/views/frame/browser_view.h
-@@ -195,6 +195,8 @@ class BrowserView : public BrowserWindow,
+@@ -194,6 +194,8 @@ class BrowserView : public BrowserWindow,
      return top_controls_slide_controller_.get();
    }
  
@@ -3769,7 +3781,7 @@ index 1cfff3ffab7c8..790ee485497dd 100644
    // Returns the constraining bounding box that should be used to lay out the
    // FindBar within. This is _not_ the size of the find bar, just the bounding
    // box it should be laid out within. The coordinate system of the returned
-@@ -613,6 +615,12 @@ class BrowserView : public BrowserWindow,
+@@ -611,6 +613,12 @@ class BrowserView : public BrowserWindow,
        translate::TranslateErrors error_type,
        bool is_user_gesture) override;
  
@@ -3782,8 +3794,8 @@ index 1cfff3ffab7c8..790ee485497dd 100644
    DownloadBubbleUIController* GetDownloadBubbleUIController() override;
    void ConfirmBrowserCloseWithPendingDownloads(
        int download_count,
-@@ -643,6 +651,8 @@ class BrowserView : public BrowserWindow,
-   ExclusiveAccessContext* GetExclusiveAccessContext() override;
+@@ -640,6 +648,8 @@ class BrowserView : public BrowserWindow,
+       const SurveyStringData& product_specific_string_data) override;
    std::string GetWorkspace() const override;
    bool IsVisibleOnAllWorkspaces() const override;
 +  void HideDownloadShelf();
@@ -3791,7 +3803,7 @@ index 1cfff3ffab7c8..790ee485497dd 100644
  
    void ShowEmojiPanel() override;
    void ShowCaretBrowsingDialog() override;
-@@ -952,8 +962,8 @@ class BrowserView : public BrowserWindow,
+@@ -950,8 +960,8 @@ class BrowserView : public BrowserWindow,
    // updated and needs a layout.
    bool MaybeUpdateDevtools(content::WebContents* contents);
  
@@ -3802,7 +3814,7 @@ index 1cfff3ffab7c8..790ee485497dd 100644
    // |contents|. |contents| can be null. In this case, all optional UI will be
    // removed.
    void UpdateUIForContents(content::WebContents* contents,
-@@ -1147,6 +1157,8 @@ class BrowserView : public BrowserWindow,
+@@ -1141,6 +1151,8 @@ class BrowserView : public BrowserWindow,
    // |------------------------------------------------------------------------|
    // | SidePanel (side_panel_)                                                |
    // |------------------------------------------------------------------------|
@@ -3811,7 +3823,7 @@ index 1cfff3ffab7c8..790ee485497dd 100644
  
    // The view that draws the background the main_container and
    // side_panel are displayed on.
-@@ -1235,6 +1247,9 @@ class BrowserView : public BrowserWindow,
+@@ -1229,6 +1241,9 @@ class BrowserView : public BrowserWindow,
    // NativeView.
    raw_ptr<View> find_bar_host_view_ = nullptr;
  
@@ -3891,7 +3903,7 @@ index 144e42bf90284..10d9be4ce6db4 100644
  
  void BrowserViewLayoutImpl::Layout(views::View* host) {
 diff --git a/chrome/browser/ui/views/frame/layout/browser_view_layout_impl.h b/chrome/browser/ui/views/frame/layout/browser_view_layout_impl.h
-index 60cf7ccc7026c..0dc395b0ef11a 100644
+index a044b4ef0f98e..2ef9cc4e4c621 100644
 --- a/chrome/browser/ui/views/frame/layout/browser_view_layout_impl.h
 +++ b/chrome/browser/ui/views/frame/layout/browser_view_layout_impl.h
 @@ -119,6 +119,11 @@ class BrowserViewLayoutImpl : public BrowserViewLayout {
@@ -3921,7 +3933,7 @@ index a44e84e3d40ec..b68e8c88ef555 100644
    CHECK(IsParentedToAndVisible(views().multi_contents_view,
                                 views().browser_view));
 diff --git a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
-index 947c438a175ee..6334e18856d0c 100644
+index f34c29553954a..4625d8e18c4fb 100644
 --- a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
 +++ b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
 @@ -1296,6 +1296,9 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
@@ -4336,10 +4348,10 @@ index 5168c9112656d..1dfe683078ff7 100644
    // change size immediately, with no hover.
    bool is_expanded_ = false;
 diff --git a/chrome/browser/ui/webui_browser/webui_browser_window.cc b/chrome/browser/ui/webui_browser/webui_browser_window.cc
-index f62a8f30e551d..ecbba9c934b74 100644
+index d6a5e2eafcbfe..7944624fc1583 100644
 --- a/chrome/browser/ui/webui_browser/webui_browser_window.cc
 +++ b/chrome/browser/ui/webui_browser/webui_browser_window.cc
-@@ -981,6 +981,21 @@ ShowTranslateBubbleResult WebUIBrowserWindow::ShowTranslateBubble(
+@@ -980,6 +980,21 @@ ShowTranslateBubbleResult WebUIBrowserWindow::ShowTranslateBubble(
    return ShowTranslateBubbleResult::kBrowserWindowNotValid;
  }
  
@@ -4362,7 +4374,7 @@ index f62a8f30e551d..ecbba9c934b74 100644
  WebUIBrowserWindow::GetDownloadBubbleUIController() {
    NOTIMPLEMENTED_LOG_ONCE();
 diff --git a/chrome/browser/ui/webui_browser/webui_browser_window.h b/chrome/browser/ui/webui_browser/webui_browser_window.h
-index e2491b11d4cd6..1144f1b9db33f 100644
+index 7ee19874168a9..3ff054e39aff8 100644
 --- a/chrome/browser/ui/webui_browser/webui_browser_window.h
 +++ b/chrome/browser/ui/webui_browser/webui_browser_window.h
 @@ -132,7 +132,10 @@ class WebUIBrowserWindow : public BrowserWindow,
@@ -4378,10 +4390,10 @@ index e2491b11d4cd6..1144f1b9db33f 100644
    void ConfirmBrowserCloseWithPendingDownloads(
        int download_count,
 diff --git a/ui/base/ui_base_features.cc b/ui/base/ui_base_features.cc
-index 1c6a62148de27..62f1929618e05 100644
+index 80d0560f36749..ad6de8a379049 100644
 --- a/ui/base/ui_base_features.cc
 +++ b/ui/base/ui_base_features.cc
-@@ -443,6 +443,14 @@ bool EnableRestoreTabButton() {
+@@ -449,6 +449,14 @@ bool EnableRestoreTabButton() {
  
  BASE_FEATURE(kBubbleMetricsApi, base::FEATURE_DISABLED_BY_DEFAULT);
  
@@ -4397,10 +4409,10 @@ index 1c6a62148de27..62f1929618e05 100644
  BASE_FEATURE(kUseGammaContrastRegistrySettings,
               base::FEATURE_ENABLED_BY_DEFAULT);
 diff --git a/ui/base/ui_base_features.h b/ui/base/ui_base_features.h
-index 1df454371b570..92ccbb86fa12e 100644
+index 8a0dba9106ca1..df90c5ec7c657 100644
 --- a/ui/base/ui_base_features.h
 +++ b/ui/base/ui_base_features.h
-@@ -259,6 +259,10 @@ COMPONENT_EXPORT(UI_BASE_FEATURES) bool EnableRestoreTabButton();
+@@ -261,6 +261,10 @@ COMPONENT_EXPORT(UI_BASE_FEATURES) bool EnableRestoreTabButton();
  COMPONENT_EXPORT(UI_BASE_FEATURES)
  BASE_DECLARE_FEATURE(kBubbleMetricsApi);
  

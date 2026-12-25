@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/extensions/api/developer_private/extension_info_generator.cc b/chrome/browser/extensions/api/developer_private/extension_info_generator.cc
-index 71a1a3e558502..09848f887ef01 100644
+index cf39476643b89..be5cc32f53661 100644
 --- a/chrome/browser/extensions/api/developer_private/extension_info_generator.cc
 +++ b/chrome/browser/extensions/api/developer_private/extension_info_generator.cc
 @@ -48,7 +48,6 @@
@@ -18,7 +18,7 @@ index 71a1a3e558502..09848f887ef01 100644
  #include "extensions/common/install_warning.h"
  #include "extensions/common/manifest.h"
  #include "extensions/common/manifest_handlers/background_info.h"
-@@ -896,17 +894,6 @@ void ExtensionInfoGenerator::FillExtensionInfo(const Extension& extension,
+@@ -899,17 +897,6 @@ void ExtensionInfoGenerator::FillExtensionInfo(const Extension& extension,
          toolbar_actions_model->IsActionPinned(extension.id());
    }
  

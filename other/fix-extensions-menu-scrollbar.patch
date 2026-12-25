@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/extensions/BUILD.gn b/chrome/browser/ui/views/extensions/BUILD.gn
-index 2b7d71281a319..e447cbd25227d 100644
+index f306833bb33b7..547fa53244f6a 100644
 --- a/chrome/browser/ui/views/extensions/BUILD.gn
 +++ b/chrome/browser/ui/views/extensions/BUILD.gn
-@@ -108,6 +108,22 @@ source_set("extensions_menu_entry_view") {
+@@ -121,6 +121,22 @@ source_set("extensions_menu_entry_view") {
    ]
  }
  
@@ -25,7 +25,7 @@ index 2b7d71281a319..e447cbd25227d 100644
  source_set("extensions_menu_main_page_view") {
    public = [ "extensions_menu_main_page_view.h" ]
    sources = [ "extensions_menu_main_page_view.cc" ]
-@@ -120,6 +136,7 @@ source_set("extensions_menu_main_page_view") {
+@@ -134,6 +150,7 @@ source_set("extensions_menu_main_page_view") {
      "//ui/views",
    ]
    deps = [
@@ -33,36 +33,36 @@ index 2b7d71281a319..e447cbd25227d 100644
      "//chrome/app:generated_resources",
      "//chrome/browser/ui:browser_element_identifiers",
      "//chrome/browser/ui:chrome_pages",
-@@ -681,6 +698,7 @@ source_set("extensions_menu_view") {
+@@ -734,6 +751,7 @@ source_set("extensions_menu_view") {
      ":extension_action_delegate_desktop",
      ":extensions_container_views",
      ":extensions_menu_item_view",
 +    ":extensions_menu_scroll_view",
      "//chrome/app:generated_resources",
      "//chrome/browser/ui:chrome_pages",
-     "//chrome/browser/ui/browser_window",
+     "//chrome/browser/ui:tab_ui_helper",
 diff --git a/chrome/browser/ui/views/extensions/extensions_menu_main_page_view.cc b/chrome/browser/ui/views/extensions/extensions_menu_main_page_view.cc
-index feaa2254527c8..344aa0b5c0449 100644
+index be5fc5d5f052d..8e5971b5d9642 100644
 --- a/chrome/browser/ui/views/extensions/extensions_menu_main_page_view.cc
 +++ b/chrome/browser/ui/views/extensions/extensions_menu_main_page_view.cc
-@@ -25,6 +25,7 @@
+@@ -26,6 +26,7 @@
  #include "chrome/browser/ui/views/controls/hover_button.h"
  #include "chrome/browser/ui/views/extensions/extension_view_utils.h"
  #include "chrome/browser/ui/views/extensions/extensions_menu_entry_view.h"
 +#include "chrome/browser/ui/views/extensions/extensions_menu_scroll_view.h"
  #include "chrome/grit/generated_resources.h"
+ #include "components/strings/grit/components_strings.h"
  #include "components/vector_icons/vector_icons.h"
- #include "extensions/common/extension_id.h"
-@@ -648,7 +649,8 @@ ExtensionsMenuMainPageView::CreateContentsBuilder(
+@@ -707,7 +708,8 @@ ExtensionsMenuMainPageView::CreateContentsBuilder(
    // TODO(crbug.com/40891805): Consider making the height dynamic.
    constexpr int kMaxExtensionButtonsHeightDp = 448;
  
 -  return views::Builder<views::ScrollView>()
 +  return views::Builder<views::ScrollView>(
 +             std::make_unique<ExtensionsMenuScrollView>())
+       .CopyAddressTo(&scroll_view_)
        .ClipHeightTo(0, kMaxExtensionButtonsHeightDp)
        .SetDrawOverflowIndicator(false)
-       .SetHorizontalScrollBarMode(views::ScrollView::ScrollBarMode::kDisabled)
 diff --git a/chrome/browser/ui/views/extensions/extensions_menu_scroll_view.cc b/chrome/browser/ui/views/extensions/extensions_menu_scroll_view.cc
 new file mode 100644
 index 0000000000000..53f67fd3568e2
@@ -223,7 +223,7 @@ index 0000000000000..ff26012b8559b
 +
 +#endif  // CHROME_BROWSER_UI_VIEWS_EXTENSIONS_EXTENSIONS_MENU_SCROLL_VIEW_H_
 diff --git a/chrome/browser/ui/views/extensions/extensions_menu_view.cc b/chrome/browser/ui/views/extensions/extensions_menu_view.cc
-index b4a17dc70aadf..61f1639f44cd7 100644
+index db83a87287f36..165cd70688db3 100644
 --- a/chrome/browser/ui/views/extensions/extensions_menu_view.cc
 +++ b/chrome/browser/ui/views/extensions/extensions_menu_view.cc
 @@ -25,6 +25,7 @@
@@ -232,9 +232,9 @@ index b4a17dc70aadf..61f1639f44cd7 100644
  #include "chrome/browser/ui/views/extensions/extensions_menu_item_view.h"
 +#include "chrome/browser/ui/views/extensions/extensions_menu_scroll_view.h"
  #include "chrome/grit/generated_resources.h"
+ #include "components/strings/grit/components_strings.h"
  #include "components/vector_icons/vector_icons.h"
- #include "extensions/common/extension_features.h"
-@@ -160,7 +161,8 @@ void ExtensionsMenuView::Populate() {
+@@ -173,7 +174,8 @@ void ExtensionsMenuView::Populate() {
    // TODO(pbos): Consider making this dynamic and handled by views. Ideally we
    // wouldn't ever pop up so that they pop outside the screen.
    constexpr int kMaxExtensionButtonsHeightDp = 448;

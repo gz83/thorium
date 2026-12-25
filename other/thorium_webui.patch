@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/webui/BUILD.gn b/chrome/browser/ui/webui/BUILD.gn
-index c56b156d64f18..cf6e996832a39 100644
+index 18acd1f5e577f..09def910247e3 100644
 --- a/chrome/browser/ui/webui/BUILD.gn
 +++ b/chrome/browser/ui/webui/BUILD.gn
-@@ -39,6 +39,7 @@ source_set("configs") {
+@@ -41,6 +41,7 @@ source_set("configs") {
    sources = [
      "chrome_untrusted_web_ui_configs.cc",
      "chrome_web_ui_configs.cc",
@@ -11,7 +11,7 @@ index c56b156d64f18..cf6e996832a39 100644
  
    deps = [
 diff --git a/chrome/browser/ui/webui/chrome_web_ui_configs.cc b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
-index 4503ab6e3466f..3b71747598eaa 100644
+index 85d248f624c1b..2a30adac3080b 100644
 --- a/chrome/browser/ui/webui/chrome_web_ui_configs.cc
 +++ b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
 @@ -56,6 +56,7 @@
@@ -22,7 +22,7 @@ index 4503ab6e3466f..3b71747598eaa 100644
  #include "chrome/browser/ui/webui/translate_internals/translate_internals_ui.h"
  #include "chrome/browser/ui/webui/usb_internals/usb_internals_ui.h"
  #include "chrome/browser/ui/webui/version/version_ui.h"
-@@ -330,6 +331,9 @@ void RegisterChromeWebUIConfigs() {
+@@ -325,6 +326,9 @@ void RegisterChromeWebUIConfigs() {
    map.AddWebUIConfig(std::make_unique<SiteEngagementUIConfig>());
    map.AddWebUIConfig(std::make_unique<SuggestInternalsUIConfig>());
    map.AddWebUIConfig(std::make_unique<SyncInternalsUIConfig>());
@@ -306,7 +306,7 @@ index 9a196abd0adea..7b49e470486f4 100644
        kChromeUIAppServiceInternalsHost,
  #endif
 diff --git a/chrome/common/webui_url_constants.h b/chrome/common/webui_url_constants.h
-index 0ef7979f77d8c..2167a1253fa08 100644
+index 110a53af00344..abe671dac9998 100644
 --- a/chrome/common/webui_url_constants.h
 +++ b/chrome/common/webui_url_constants.h
 @@ -31,6 +31,12 @@ namespace chrome {
@@ -334,10 +334,10 @@ index 5096175e285c1..6d4a41ab2815f 100644
 +    <a href="{{thorium_link}}">here</a>. Chromium source code is available <a href="{{opensource_link}}">here</a>.
  </div>
 diff --git a/tools/licenses/licenses.py b/tools/licenses/licenses.py
-index 52c002fa7c873..d679c637cfe41 100755
+index b11fc8ef8f4d8..9222ffecfe781 100755
 --- a/tools/licenses/licenses.py
 +++ b/tools/licenses/licenses.py
-@@ -1149,6 +1149,8 @@ def GenerateCredits(args, metadatas):
+@@ -1284,6 +1284,8 @@ def GenerateCredits(args, metadatas):
    reciprocal_contents = EvaluateTemplate(
      reciprocal_template,
      {
@@ -347,7 +347,7 @@ index 52c002fa7c873..d679c637cfe41 100755
        'opensource_link': 'https://source.chromium.org/chromium',
      },
 diff --git a/ui/webui/resources/BUILD.gn b/ui/webui/resources/BUILD.gn
-index b3b536fe869a2..e7525fa2ae2be 100644
+index 6728b7d603461..2f0540f8fbf5f 100644
 --- a/ui/webui/resources/BUILD.gn
 +++ b/ui/webui/resources/BUILD.gn
 @@ -39,6 +39,7 @@ generate_grd("build_grd") {

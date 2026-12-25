@@ -1,5 +1,5 @@
 diff --git a/ui/base/ui_base_features.cc b/ui/base/ui_base_features.cc
-index 56e04899202c0..5e5579c18f35a 100644
+index e519de7acc66f..beb929426064b 100644
 --- a/ui/base/ui_base_features.cc
 +++ b/ui/base/ui_base_features.cc
 @@ -25,6 +25,9 @@
@@ -13,7 +13,7 @@ index 56e04899202c0..5e5579c18f35a 100644
  // event had no gestures and sends both events together.
  BASE_FEATURE(kSendEmptyGestureScrollUpdate, base::FEATURE_ENABLED_BY_DEFAULT);
 diff --git a/ui/base/ui_base_features.h b/ui/base/ui_base_features.h
-index a5c4ecc0ea0db..f592bd2f106fe 100644
+index 33eefa1a0de85..0d263b283078c 100644
 --- a/ui/base/ui_base_features.h
 +++ b/ui/base/ui_base_features.h
 @@ -13,6 +13,9 @@
@@ -27,7 +27,7 @@ index a5c4ecc0ea0db..f592bd2f106fe 100644
  BASE_DECLARE_FEATURE(kSendEmptyGestureScrollUpdate);
  COMPONENT_EXPORT(UI_BASE_FEATURES)
 diff --git a/ui/views/controls/menu/menu_config.cc b/ui/views/controls/menu/menu_config.cc
-index a711c503287a7..c0bb621bd44e6 100644
+index 3328ae0e476b9..d4caeefc5d435 100644
 --- a/ui/views/controls/menu/menu_config.cc
 +++ b/ui/views/controls/menu/menu_config.cc
 @@ -5,6 +5,7 @@
@@ -38,7 +38,7 @@ index a711c503287a7..c0bb621bd44e6 100644
  #include "base/no_destructor.h"
  #include "ui/base/ui_base_features.h"
  #include "ui/views/controls/menu/menu_controller.h"
-@@ -22,6 +23,11 @@ namespace views {
+@@ -31,6 +32,11 @@ MenuConfig& GetMutableInstance() {
  MenuConfig::MenuConfig() {
    InitCommon();
    InitPlatform();

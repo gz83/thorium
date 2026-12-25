@@ -15,7 +15,11 @@ import tempfile
 from typing import Sequence
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from infra.portable.portable import PortableError, verify_browser_payload
+from infra.portable.portable import (
+    PortableError,
+    validate_linux_payload,
+    validate_payload_tree,
+)
 
 MINIMUM_PYTHON = (3, 11)
 PACKAGE_GLOB = "thorium-browser_*.deb"
@@ -98,15 +102,14 @@ def package_output_name(package: Path) -> str:
 
 
 def copy_payload(extracted: Path, payload: Path, resources: Path) -> None:
-    product_dir = extracted / "opt/chromium.org/thorium"
-    if not product_dir.is_dir():
-        relative_product_dir = product_dir.relative_to(extracted)
-        raise AppImageError(f"DEB does not contain {relative_product_dir}")
-
     try:
-        verify_browser_payload(product_dir, "linux")
+        product_dir = validate_linux_payload(extracted)
     except PortableError as error:
         raise AppImageError(str(error)) from error
+    if payload.is_symlink() or (payload.exists() and (
+        not payload.is_dir() or any(payload.iterdir())
+    )):
+        raise AppImageError(f"AppImage payload destination must be empty: {payload}")
     shutil.copytree(product_dir, payload, dirs_exist_ok=True, symlinks=True)
     for obsolete in (payload / "cron", payload / "thorium-browser"):
         if obsolete.is_dir() and not obsolete.is_symlink():
@@ -119,7 +122,16 @@ def copy_payload(extracted: Path, payload: Path, resources: Path) -> None:
         if not source.is_file():
             raise AppImageError(f"required AppImage resource is missing: {source}")
         destination = payload / name
+        # Replace the link itself, never a file it points to.
+        if destination.is_symlink():
+            destination.unlink()
+        if destination.is_dir():
+            raise AppImageError(f"AppImage icon is a directory: {destination}")
         shutil.copy2(source, destination)
+    try:
+        validate_payload_tree(payload)
+    except PortableError as error:
+        raise AppImageError(str(error)) from error
 
 
 def read_package_version(dpkg_deb: Path, package: Path) -> str:

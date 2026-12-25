@@ -6,6 +6,13 @@
 
 set -euo pipefail
 
+# Match Chromium's wrapper when POSIX mode is inherited from the environment.
+unset chrome_posixly_correct
+if [[ "$(declare -p POSIXLY_CORRECT 2>/dev/null)" == "declare -x "* ]]; then
+  chrome_posixly_correct="$POSIXLY_CORRECT"
+fi
+set +o posix
+
 WRAPPER="$(readlink -f -- "${BASH_SOURCE[0]}")"
 HERE="$(dirname -- "$WRAPPER")"
 PROFILE="$HERE/.config/thorium"
@@ -22,7 +29,7 @@ usage() {
   cat <<'EOF'
 Usage: THORIUM-PORTABLE [--temp-profile] [--safe-mode] [options] [URL]
 
-  --temp-profile  Use a new profile and remove it after Thorium exits.
+  --temp-profile  Use a temporary session (requires Python 3.8 or newer).
   --safe-mode     Disable chrome://flags experiments for this launch.
   -h, --help      Show this help.
 
@@ -30,17 +37,8 @@ Additional options are passed directly to Thorium.
 EOF
 }
 
-temporary_profile=""
+temporary_profile=false
 safe_mode=false
-
-cleanup_temporary_profile() {
-  local exit_code=$?
-  if [[ -n "$temporary_profile" ]] &&
-    ! rm -rf -- "$temporary_profile"; then
-    echo "warning: could not remove temporary profile: $temporary_profile" >&2
-  fi
-  return "$exit_code"
-}
 
 while (($#)); do
   case "$1" in
@@ -49,14 +47,11 @@ while (($#)); do
       exit 0
       ;;
     --temp-profile)
-      if [[ -n "$temporary_profile" ]]; then
+      if $temporary_profile; then
         echo "error: --temp-profile may only be specified once" >&2
         exit 2
       fi
-      temporary_profile="$(mktemp -d -t thorium-portable.XXXXXXXX)"
-      trap cleanup_temporary_profile EXIT
-      PROFILE="$temporary_profile"
-      CACHE="$temporary_profile/cache"
+      temporary_profile=true
       shift
       ;;
     --safe-mode)
@@ -73,11 +68,24 @@ while (($#)); do
   esac
 done
 
-mkdir -p -- "$PROFILE" "$CACHE"
-pending_crashes="$PROFILE/Crash Reports/pending"
-if [[ -d "$pending_crashes" ]]; then
-  find "$pending_crashes" -type f -mtime +30 \
-    \( -name '*.meta' -o -name '*.dmp' \) -delete
+declare -a profile_flags=()
+if $temporary_profile; then
+  if ! command -v python3 > /dev/null; then
+    echo "error: --temp-profile requires Python 3.8 or newer" >&2
+    exit 1
+  fi
+  if [[ ! -f "$HERE/thorium_temp_profile.py" ]]; then
+    echo "error: temporary profile helper is missing: $HERE/thorium_temp_profile.py" >&2
+    exit 1
+  fi
+else
+  mkdir -p -- "$PROFILE" "$CACHE"
+  pending_crashes="$PROFILE/Crash Reports/pending"
+  if [[ -d "$pending_crashes" ]]; then
+    find "$pending_crashes" -type f -mtime +30 \
+      \( -name '*.meta' -o -name '*.dmp' \) -delete
+  fi
+  profile_flags=("--user-data-dir=$PROFILE" "--disk-cache-dir=$CACHE")
 fi
 
 declare -a user_flags=()
@@ -96,8 +104,7 @@ command=(
   "--class=thorium-portable"
   "--disable-machine-id"
   "--disable-encryption"
-  "--user-data-dir=$PROFILE"
-  "--disk-cache-dir=$CACHE"
+  "${profile_flags[@]}"
   "${user_flags[@]}"
   "$@"
 )
@@ -109,9 +116,15 @@ exec < /dev/null
 exec > >(exec cat)
 exec 2> >(exec cat >&2)
 
-if [[ -n "$temporary_profile" ]]; then
-  echo "Using temporary profile: $temporary_profile"
-  "${command[@]}"
+if [[ -v chrome_posixly_correct ]]; then
+  export POSIXLY_CORRECT="$chrome_posixly_correct"
+fi
+
+if $temporary_profile; then
+  # Keep the stdout/stderr cat processes as Bash's children. If we exec'd the
+  # supervisor, it would wait for those pipes while keeping them open itself.
+  python3 -I "$HERE/thorium_temp_profile.py" "${command[@]}"
 else
-  exec -a "$0" "${command[@]}"
+  # Browser restarts must use the binary path, without re-entering this wrapper.
+  exec "${command[@]}"
 fi

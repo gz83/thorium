@@ -1,8 +1,8 @@
 diff --git a/chrome/app/chrome_main_delegate.cc b/chrome/app/chrome_main_delegate.cc
-index 7d9560b0eb73c..06c49279e7c26 100644
+index 331a819d4158c..07b39fa43f1e8 100644
 --- a/chrome/app/chrome_main_delegate.cc
 +++ b/chrome/app/chrome_main_delegate.cc
-@@ -852,6 +852,15 @@ void InitLogging(const std::string& process_type) {
+@@ -860,6 +860,15 @@ void InitLogging(const std::string& process_type) {
                   << chrome::kChromeVersion << " (not a warning)";
      LOG(WARNING) << "In Loving Memory of Linda Louise Frick: Grandma, Mother, and Sister.";
    }
@@ -19,7 +19,7 @@ index 7d9560b0eb73c..06c49279e7c26 100644
  #endif  // !BUILDFLAG(IS_ANDROID)
  
 diff --git a/chrome/browser/ui/views/frame/browser_root_view.cc b/chrome/browser/ui/views/frame/browser_root_view.cc
-index af2b797c5936c..bb383ba3507ba 100644
+index 2f31b7b4b6df8..d7cac1aacf3af 100644
 --- a/chrome/browser/ui/views/frame/browser_root_view.cc
 +++ b/chrome/browser/ui/views/frame/browser_root_view.cc
 @@ -12,6 +12,7 @@

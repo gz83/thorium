@@ -30,11 +30,11 @@ GRD_SYNC_CONFIG_OPTIONS = (
 SETUP_MANIFEST_NAME = ".thorium-setup-files.json"
 SETUP_MANIFEST_VERSION = 1
 SIMD_PROFILES = {
-    "avx512": ("AVX512", "wrapper-avx512"),
-    "avx2": ("AVX2", "wrapper-avx2"),
-    "sse4": ("SSE4.1", "wrapper-sse4"),
-    "sse3": ("SSE3", "wrapper-sse3"),
-    "sse2": ("SSE2", "wrapper-sse2"),
+    "avx512": "AVX512",
+    "avx2": "AVX2",
+    "sse4": "SSE4.1",
+    "sse3": "SSE3",
+    "sse2": "SSE2",
 }
 
 
@@ -79,7 +79,7 @@ def thor_ver_source(thorium_root: Path, profile: str) -> Path:
     if profile == "woa":
         return thorium_root / "arm" / "thor_ver"
     if profile in SIMD_PROFILES:
-        source_name, _ = SIMD_PROFILES[profile]
+        source_name = SIMD_PROFILES[profile]
         return thorium_root / "other" / source_name / "thor_ver"
     return thorium_root / "infra" / "thor_ver"
 
@@ -93,8 +93,9 @@ def parse_args(argv: Sequence[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Copy Thorium files and patches over the Chromium tree.",
         epilog=(
-            "For optimized LLVM builds, run infra/build_llvm.py after this "
-            "setup script and before building. Restore a clean Chromium tree "
+            "For optional optimized LLVM builds on x86-64 Linux, run "
+            "infra/build_llvm.py --chromium-src PATH before building. "
+            "Restore a clean Chromium tree "
             "with version.py before switching setup profiles."
         ),
     )
@@ -265,6 +266,10 @@ def base_copy_plan(
     files = [
         (pak_source(thorium_root, profile), output / "pak"),
         (thor_ver_source(thorium_root, profile), output / "thor_ver"),
+        (
+            thorium_root / "infra/portable/launchers/linux-temp-profile.py",
+            chromium_src / "chrome/installer/linux/common/thorium/temp_profile.py",
+        ),
     ]
     if windows_legacy:
         configured = os.environ.get("THORIUM_WINWRAP_DIR")
@@ -298,14 +303,9 @@ def profile_copy_plan(
     profile: str,
     thorium_root: Path,
     chromium_src: Path,
-    *,
-    include_linux_wrapper: bool = sys.platform.startswith("linux"),
 ) -> ProfilePlan:
     text_resources = chromium_src / "ui" / "webui" / "resources" / "text"
     version_destination = text_resources / "thorium_version.txt"
-    linux_wrapper_destination = (
-        chromium_src / "chrome" / "installer" / "linux" / "common" / "wrapper"
-    )
 
     if profile in ("default", "android"):
         return ProfilePlan()
@@ -327,10 +327,6 @@ def profile_copy_plan(
             copies=CopyPlan(
                 files=(
                     (thorium_root / "arm" / "thorium_version.txt", version_destination),
-                    (
-                        thorium_root / "other" / "thor_ver_linux" / "wrapper-raspi",
-                        linux_wrapper_destination,
-                    ),
                 ),
                 directories=(
                     (
@@ -351,23 +347,17 @@ def profile_copy_plan(
             ),
         )
     if profile in SIMD_PROFILES:
-        source_name, wrapper_name = SIMD_PROFILES[profile]
-        files = [
-            (
-                thorium_root / "other" / source_name / "thorium_version.txt",
-                version_destination,
-            )
-        ]
-        if include_linux_wrapper:
-            files.append(
-                (
-                    thorium_root / "other" / "thor_ver_linux" / wrapper_name,
-                    linux_wrapper_destination,
-                )
-            )
+        source_name = SIMD_PROFILES[profile]
         return ProfilePlan(
             message=f"Copying {source_name} build files",
-            copies=CopyPlan(files=tuple(files)),
+            copies=CopyPlan(
+                files=(
+                    (
+                        thorium_root / "other" / source_name / "thorium_version.txt",
+                        version_destination,
+                    ),
+                )
+            ),
         )
     if profile == "cros":
         return ProfilePlan(

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java b/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java
-index 69c2250e0a42d..92ffbef4efa22 100644
+index e3f7d493e1212..150679f62966d 100644
 --- a/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java
 +++ b/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java
 @@ -1,4 +1,4 @@
@@ -48,7 +48,7 @@ index 69c2250e0a42d..92ffbef4efa22 100644
  
      /**
 diff --git a/components/variations/service/variations_service.cc b/components/variations/service/variations_service.cc
-index b65a0d3553623..eaefa0807268f 100644
+index 3e2f8e877a5b0..e00fb403797ba 100644
 --- a/components/variations/service/variations_service.cc
 +++ b/components/variations/service/variations_service.cc
 @@ -1,4 +1,4 @@
@@ -80,4 +80,4 @@ index b65a0d3553623..eaefa0807268f 100644
 +  return false;
  }
  
- // Returns the already downloaded first run seed, and clear the seed from the
+ // Returns the already downloaded first-run seed from native staging storage if

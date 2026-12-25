@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/ui_features.cc b/chrome/browser/ui/ui_features.cc
-index 025bf2f166511..795ba89b2a401 100644
+index d4353ef136923..664e9249cb9b4 100644
 --- a/chrome/browser/ui/ui_features.cc
 +++ b/chrome/browser/ui/ui_features.cc
-@@ -299,6 +299,11 @@ BASE_FEATURE(kPreloadTopChromeWebUIHideWhenReady,
+@@ -321,6 +321,11 @@ BASE_FEATURE(kPreloadTopChromeWebUIHideWhenReady,
  BASE_FEATURE(kPressAndHoldEscToExitBrowserFullscreen,
               base::FEATURE_ENABLED_BY_DEFAULT);
  
@@ -15,30 +15,31 @@ index 025bf2f166511..795ba89b2a401 100644
  // Enables the UI for Process Isolation in chrome://settings/system.
  BASE_FEATURE(kProcessIsolationSettings, base::FEATURE_DISABLED_BY_DEFAULT);
 diff --git a/chrome/browser/ui/ui_features.h b/chrome/browser/ui/ui_features.h
-index 30febbedd1eb9..bedfe6c607581 100644
+index 551aad4e0b9ab..21da9cd5eb78a 100644
 --- a/chrome/browser/ui/ui_features.h
 +++ b/chrome/browser/ui/ui_features.h
-@@ -419,6 +419,9 @@ BASE_DECLARE_FEATURE_PARAM(int, kTabGroupsFocusingIphMinTabs);
- BASE_DECLARE_FEATURE_PARAM(base::TimeDelta, kTabGroupsFocusingIphPromoDelay);
+@@ -424,6 +424,9 @@ BASE_DECLARE_FEATURE_PARAM(base::TimeDelta, kTabGroupsFocusingIphPromoDelay);
+ BASE_DECLARE_FEATURE_PARAM(base::TimeDelta, kTabGroupsUnfocusingIphPromoDelay);
  bool IsTabGroupsFocusFreezingEnabled();
  
 +// Enables closing tabs with a right click. Shift+right-click opens the menu.
 +BASE_DECLARE_FEATURE(kRightClickToCloseTab);
 +
- BASE_DECLARE_FEATURE(kTabGroupRibbon);
- bool IsTabGroupRibbonEnabled();
+ BASE_DECLARE_FEATURE(kNonGroupFocus);
+ BASE_DECLARE_FEATURE_PARAM(int, kNonGroupFocusIphMinTabs);
  
 diff --git a/chrome/browser/ui/views/tabs/common/tab_view.cc b/chrome/browser/ui/views/tabs/common/tab_view.cc
-index ba1010041d396..e967fc370aea7 100644
+index 503d313906298..fe6834f58f94c 100644
 --- a/chrome/browser/ui/views/tabs/common/tab_view.cc
 +++ b/chrome/browser/ui/views/tabs/common/tab_view.cc
-@@ -8,10 +8,13 @@
- #include <string>
+@@ -9,11 +9,14 @@
  
+ #include "base/check_deref.h"
  #include "base/command_line.h"
 +#include "base/feature_list.h"
 +#include "base/functional/bind.h"
  #include "base/functional/callback_helpers.h"
+ #include "base/memory/raw_ref.h"
  #include "base/metrics/histogram_functions.h"
  #include "base/metrics/user_metrics.h"
  #include "base/metrics/user_metrics_action.h"
@@ -46,7 +47,7 @@ index ba1010041d396..e967fc370aea7 100644
  #include "base/time/time.h"
  #include "chrome/browser/dictation/dictation_keyed_service.h"
  #include "chrome/browser/glic/browser_ui/tab_underline_controller.h"
-@@ -665,9 +668,18 @@ bool TabView::OnMousePressed(const ui::MouseEvent& event) {
+@@ -645,9 +648,18 @@ bool TabView::OnMousePressed(const ui::MouseEvent& event) {
  
    auto* controller = collection_node_->GetController();
    shift_pressed_on_mouse_down_ = event.IsShiftDown();
@@ -65,7 +66,7 @@ index ba1010041d396..e967fc370aea7 100644
    // Capture the selection model before selection changes.
    const ui::ListSelectionModel original_selection_model =
        controller->GetSelectionModel();
-@@ -716,6 +728,36 @@ void TabView::OnMouseReleased(const ui::MouseEvent& event) {
+@@ -696,6 +708,36 @@ void TabView::OnMouseReleased(const ui::MouseEvent& event) {
  
    auto* controller = collection_node_->GetController();
    base::WeakPtr<TabView> self = weak_ptr_factory_.GetWeakPtr();
@@ -102,7 +103,7 @@ index ba1010041d396..e967fc370aea7 100644
    if (event.IsOnlyMiddleMouseButton() ||
        (event.IsOnlyLeftMouseButton() && event.GetClickCount() == 2 &&
         base::CommandLine::ForCurrentProcess()->HasSwitch(
-@@ -736,6 +778,16 @@ void TabView::OnMouseReleased(const ui::MouseEvent& event) {
+@@ -716,6 +758,16 @@ void TabView::OnMouseReleased(const ui::MouseEvent& event) {
      return;
    }
    shift_pressed_on_mouse_down_ = false;
@@ -119,7 +120,7 @@ index ba1010041d396..e967fc370aea7 100644
  }
  
  void TabView::OnMouseMoved(const ui::MouseEvent& event) {
-@@ -1071,6 +1123,9 @@ void TabView::ShowContextMenuForViewImpl(
+@@ -1054,6 +1106,9 @@ void TabView::ShowContextMenuForViewImpl(
      views::View* source,
      const gfx::Point& point,
      ui::mojom::MenuSourceType source_type) {
@@ -130,10 +131,10 @@ index ba1010041d396..e967fc370aea7 100644
      if (auto* controller = collection_node_->GetController()) {
        controller->ShowTabContextMenu(collection_node_, point, source_type);
 diff --git a/chrome/browser/ui/views/tabs/common/tab_view.h b/chrome/browser/ui/views/tabs/common/tab_view.h
-index 32e63b5b4926d..47cf5d72e6bcb 100644
+index 1e607a6ca17ee..c29e9bc4c9ce2 100644
 --- a/chrome/browser/ui/views/tabs/common/tab_view.h
 +++ b/chrome/browser/ui/views/tabs/common/tab_view.h
-@@ -139,6 +139,7 @@ class TabView : public views::View,
+@@ -142,6 +142,7 @@ class TabView : public views::View,
    bool OnKeyReleased(const ui::KeyEvent& event) override;
    bool OnMousePressed(const ui::MouseEvent& event) override;
    void OnMouseReleased(const ui::MouseEvent& event) override;
@@ -141,7 +142,7 @@ index 32e63b5b4926d..47cf5d72e6bcb 100644
    void OnMouseMoved(const ui::MouseEvent& event) override;
    void OnMouseEntered(const ui::MouseEvent& event) override;
    void OnMouseExited(const ui::MouseEvent& event) override;
-@@ -248,6 +249,10 @@ class TabView : public views::View,
+@@ -252,6 +253,10 @@ class TabView : public views::View,
    bool shift_pressed_on_mouse_down_ = false;
    bool should_fill_background_tab_color_ = false;
  
@@ -153,7 +154,7 @@ index 32e63b5b4926d..47cf5d72e6bcb 100644
    float hover_opacity_min_;
    float hover_opacity_max_;
 diff --git a/chrome/browser/ui/views/tabs/tab.cc b/chrome/browser/ui/views/tabs/tab.cc
-index d7d9f6e36d7ca..0b9f0dee577f6 100644
+index 8a11216548e86..88bff12311cb0 100644
 --- a/chrome/browser/ui/views/tabs/tab.cc
 +++ b/chrome/browser/ui/views/tabs/tab.cc
 @@ -13,11 +13,13 @@
@@ -170,7 +171,7 @@ index d7d9f6e36d7ca..0b9f0dee577f6 100644
  #include "base/time/time.h"
  #include "build/build_config.h"
  #include "cc/paint/paint_flags.h"
-@@ -750,9 +752,20 @@ bool IsSelectionModifierDown(const ui::MouseEvent& event) {
+@@ -749,9 +751,20 @@ bool IsSelectionModifierDown(const ui::MouseEvent& event) {
  
  bool Tab::OnMousePressed(const ui::MouseEvent& event) {
    shift_pressed_on_mouse_down_ = event.IsShiftDown();
@@ -191,12 +192,10 @@ index d7d9f6e36d7ca..0b9f0dee577f6 100644
    // Allow a right click from touch to drag, which corresponds to a long click.
    if (event.IsOnlyLeftMouseButton() ||
        (event.IsOnlyRightMouseButton() && event.flags() & ui::EF_FROM_TOUCH)) {
-@@ -808,10 +821,39 @@ void Tab::OnMouseReleased(const ui::MouseEvent& event) {
+@@ -807,10 +820,37 @@ void Tab::OnMouseReleased(const ui::MouseEvent& event) {
    // so, bail immediately, since our members are already dead and we shouldn't
    // do anything else except drop the tab where it is.
    if (controller_->EndDrag(EndDragReason::kComplete)) {
-+    shift_pressed_on_mouse_down_ = false;
-+    suppress_context_menu_ = false;
 +    return;
 +  }
 +
@@ -231,7 +230,7 @@ index d7d9f6e36d7ca..0b9f0dee577f6 100644
    // Close tab on middle click, but only if the button is released over the tab
    // (normal windows behavior is to discard presses of a UI element where the
    // releases happen off the element).
-@@ -851,6 +893,9 @@ void Tab::OnMouseReleased(const ui::MouseEvent& event) {
+@@ -850,6 +890,9 @@ void Tab::OnMouseReleased(const ui::MouseEvent& event) {
  
  void Tab::OnMouseCaptureLost() {
    controller_->EndDrag(EndDragReason::kCaptureLost);
@@ -267,10 +266,10 @@ index 1b185b66762d5..b099d55611205 100644
  
    std::unique_ptr<tabs::TabDataObserver> tab_data_observer_;
 diff --git a/chrome/browser/ui/views/tabs/tab_strip.cc b/chrome/browser/ui/views/tabs/tab_strip.cc
-index 14badf5d9370b..d9dfc61d37341 100644
+index 5b5a47cf5fccb..108ea2ded679a 100644
 --- a/chrome/browser/ui/views/tabs/tab_strip.cc
 +++ b/chrome/browser/ui/views/tabs/tab_strip.cc
-@@ -2294,6 +2294,9 @@ void TabStrip::TabContextMenuController::ShowContextMenuForViewImpl(
+@@ -2364,6 +2364,9 @@ void TabStrip::TabContextMenuController::ShowContextMenuForViewImpl(
    if (tab->closing()) {
      return;
    }

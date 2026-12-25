@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/omnibox/omnibox_edit_model.cc b/chrome/browser/ui/omnibox/omnibox_edit_model.cc
-index 7ebad44737a66..e2bfac579eb4d 100644
+index 741ce1f8aab96..bd2c600a05c84 100644
 --- a/chrome/browser/ui/omnibox/omnibox_edit_model.cc
 +++ b/chrome/browser/ui/omnibox/omnibox_edit_model.cc
 @@ -42,6 +42,7 @@
@@ -33,7 +33,7 @@ index 7ebad44737a66..e2bfac579eb4d 100644
  void EmitEnteredKeywordModeHistogram(
      OmniboxEventProto::KeywordModeEntryMethod entry_method,
      const TemplateURL* turl,
-@@ -957,6 +974,8 @@ void OmniboxEditModel::OpenSelection(
+@@ -972,6 +989,8 @@ void OmniboxEditModel::OpenSelection(
      ui::mojom::WindowOpenDisposition disposition,
      bool via_keyboard,
      const searchbox::AutocompleteSnapshot* snapshot) {
@@ -42,7 +42,7 @@ index 7ebad44737a66..e2bfac579eb4d 100644
    controller_->StopAutocomplete(/*clear_result=*/false);
  
    base::UmaHistogramMicrosecondsTimes("Omnibox.InputToOpenSelection",
-@@ -2505,6 +2524,8 @@ void OmniboxEditModel::StepPopupSelection(
+@@ -2586,6 +2605,8 @@ void OmniboxEditModel::StepPopupSelection(
  void OmniboxEditModel::AcceptInput(ui::mojom::WindowOpenDisposition disposition,
                                     base::TimeTicks match_selection_timestamp) {
    TRACE_EVENT("omnibox", "OmniboxEditModel::AcceptInput");
@@ -52,10 +52,10 @@ index 7ebad44737a66..e2bfac579eb4d 100644
    GURL alternate_nav_url;
    AutocompleteMatch match = CurrentMatchAndAlternateNavUrl(&alternate_nav_url);
 diff --git a/chrome/browser/ui/ui_features.cc b/chrome/browser/ui/ui_features.cc
-index 2d3ec8f8feb36..d865330966498 100644
+index 8beadafbc994a..42d5ba6e583df 100644
 --- a/chrome/browser/ui/ui_features.cc
 +++ b/chrome/browser/ui/ui_features.cc
-@@ -327,6 +327,16 @@ BASE_FEATURE_PARAM(std::string,
+@@ -349,6 +349,16 @@ BASE_FEATURE_PARAM(std::string,
                     "mode",
                     "foreground");
  
@@ -73,16 +73,16 @@ index 2d3ec8f8feb36..d865330966498 100644
  // Enables the UI for Process Isolation in chrome://settings/system.
  BASE_FEATURE(kProcessIsolationSettings, base::FEATURE_DISABLED_BY_DEFAULT);
 diff --git a/chrome/browser/ui/ui_features.h b/chrome/browser/ui/ui_features.h
-index dafc60c0f15a2..532db20ceda20 100644
+index f849f743d115f..844e7524a35c5 100644
 --- a/chrome/browser/ui/ui_features.h
 +++ b/chrome/browser/ui/ui_features.h
-@@ -430,6 +430,9 @@ BASE_DECLARE_FEATURE_PARAM(int, kHoverActivateTabDelayMs);
+@@ -435,6 +435,9 @@ BASE_DECLARE_FEATURE_PARAM(int, kHoverActivateTabDelayMs);
  BASE_DECLARE_FEATURE(kOpenBookmarksInNewTab);
  BASE_DECLARE_FEATURE_PARAM(std::string, kOpenBookmarksInNewTabMode);
  
 +BASE_DECLARE_FEATURE(kOpenOmniboxUrlInNewTab);
 +BASE_DECLARE_FEATURE_PARAM(std::string, kOpenOmniboxUrlInNewTabMode);
 +
- BASE_DECLARE_FEATURE(kTabGroupRibbon);
- bool IsTabGroupRibbonEnabled();
+ BASE_DECLARE_FEATURE(kNonGroupFocus);
+ BASE_DECLARE_FEATURE_PARAM(int, kNonGroupFocusIphMinTabs);
  

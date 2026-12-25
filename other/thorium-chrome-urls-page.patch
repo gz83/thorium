@@ -1,5 +1,5 @@
 diff --git a/components/webui/chrome_urls/resources/app.html.ts b/components/webui/chrome_urls/resources/app.html.ts
-index 1ea42f51009fb..635eaba222f21 100644
+index 2a4387b59e00c..006004ef4b5c7 100644
 --- a/components/webui/chrome_urls/resources/app.html.ts
 +++ b/components/webui/chrome_urls/resources/app.html.ts
 @@ -1,4 +1,4 @@
@@ -8,27 +8,27 @@ index 1ea42f51009fb..635eaba222f21 100644
  // Use of this source code is governed by a BSD-style license that can be
  // found in the LICENSE file.
  
-@@ -9,7 +9,8 @@ import type {ChromeUrlsAppElement} from './app.js';
+@@ -8,7 +8,8 @@ import type {ChromeUrlsAppElement} from './app.js';
+ 
  export function getHtml(this: ChromeUrlsAppElement) {
-   // clang-format off
    return html`
 -<h2>List of Chrome URLs</h2>
 +<h1>Thorium URLs</h1>
 +<h2>List of Thorium chrome:// URLs</h2>
  <ul>
-   ${this.webuiUrlInfos_.map(info => html`
-     ${this.isChromeUrlsUrl_(info) ?
-@@ -19,6 +20,7 @@ export function getHtml(this: ChromeUrlsAppElement) {
-         html`<li>${info.url}</li>`
-       }`
-     }`)}
-+    <li><a href="chrome://robot/">chrome://robot</a></li>
+   ${this.webuiUrlInfos_.map(item => html`
+     ${this.isChromeUrlsUrl_(item) ? html`
+@@ -25,6 +26,7 @@ export function getHtml(this: ChromeUrlsAppElement) {
+       `}
+     `}
+   `)}
++  <li><a href="chrome://robot/">chrome://robot</a></li>
  </ul>
  ${this.internalUrlInfos_.length ? html`
    <h2 id="internal-debugging-pages">Internal Debugging Page URLs</h2>
-@@ -38,7 +40,7 @@ ${this.internalUrlInfos_.length ? html`
-       }`)}
-   </ul>` : ''}
+@@ -49,7 +51,7 @@ ${this.internalUrlInfos_.length ? html`
+   </ul>
+ ` : ''}
  ${this.commandUrls_.length ? html`
 -  <h2>Command URLs for Debug</h2>
 +  <h2>Command URLs for Debugging</h2>

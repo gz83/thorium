@@ -1,8 +1,8 @@
 diff --git a/components/omnibox/browser/BUILD.gn b/components/omnibox/browser/BUILD.gn
-index b5ed1478db049..c68b82d87a719 100644
+index 978ae44418de7..def9e4bdeb4b6 100644
 --- a/components/omnibox/browser/BUILD.gn
 +++ b/components/omnibox/browser/BUILD.gn
-@@ -119,6 +119,21 @@ aggregate_vector_icons("omnibox_vector_icons") {
+@@ -118,6 +118,21 @@ aggregate_vector_icons("omnibox_vector_icons") {
      "wb_sunny_filled.icon",
    ]
  
@@ -25,7 +25,7 @@ index b5ed1478db049..c68b82d87a719 100644
      sources += [
        "ios_share.icon",
 diff --git a/components/vector_icons/BUILD.gn b/components/vector_icons/BUILD.gn
-index a560db4187056..ff315aba28a80 100644
+index e44ad62df67d1..7318a7102e0f9 100644
 --- a/components/vector_icons/BUILD.gn
 +++ b/components/vector_icons/BUILD.gn
 @@ -1,4 +1,4 @@
@@ -34,7 +34,7 @@ index a560db4187056..ff315aba28a80 100644
  # Use of this source code is governed by a BSD-style license that can be
  # found in the LICENSE file.
  
-@@ -529,6 +529,45 @@ if (current_toolchain == default_toolchain) {
+@@ -531,6 +531,45 @@ if (current_toolchain == default_toolchain) {
        "work_old.icon",
      ]
  

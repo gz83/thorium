@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/startup/bad_flags_prompt.cc b/chrome/browser/ui/startup/bad_flags_prompt.cc
-index 292198210c49e..91fc02ab80dbd 100644
+index d5f98d5ece2a2..92ad915f31872 100644
 --- a/chrome/browser/ui/startup/bad_flags_prompt.cc
 +++ b/chrome/browser/ui/startup/bad_flags_prompt.cc
 @@ -1,4 +1,4 @@
@@ -8,7 +8,7 @@ index 292198210c49e..91fc02ab80dbd 100644
  // Use of this source code is governed by a BSD-style license that can be
  // found in the LICENSE file.
  
-@@ -121,7 +121,8 @@ const char* const kBadFlags[] = {
+@@ -127,7 +127,8 @@ const char* const kBadFlags[] = {
  #if BUILDFLAG(ENABLE_EXTENSIONS)
      // These flags enable extensions running scripts on chrome:// and
      // chrome-extension:// URLs.
@@ -18,7 +18,7 @@ index 292198210c49e..91fc02ab80dbd 100644
      extensions::switches::kExtensionsOnExtensionURLs,
  
      // This flag gives the specified extension(s) access to restricted extension
-@@ -137,8 +138,8 @@ const char* const kBadFlags[] = {
+@@ -143,8 +144,8 @@ const char* const kBadFlags[] = {
  
      // These flags control Blink feature state, which is not supported and is
      // intended only for use by Chromium developers.
@@ -29,7 +29,7 @@ index 292198210c49e..91fc02ab80dbd 100644
  
      // This flag allows people to allowlist certain origins as secure, even
      // if they are not.
-@@ -162,7 +163,7 @@ const char* const kBadFlags[] = {
+@@ -168,7 +169,7 @@ const char* const kBadFlags[] = {
  
      // GPU sanboxing isn't implemented for the Web GPU API yet meaning it would
      // be possible to read GPU data for other Chromium processes.

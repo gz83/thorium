@@ -44,7 +44,7 @@ index cdac1f1c7aedc..b544aec22dae9 100644
      kToggleCameraAllowedAcceleratorData[] = {
          {true, ui::VKEY_CAMERA_ACCESS_TOGGLE, ui::EF_NONE,
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/KeyboardShortcuts.java b/chrome/android/java/src/org/chromium/chrome/browser/KeyboardShortcuts.java
-index 8d60e751814ea..3ece4a43358f4 100644
+index 89a43bf51d23d..a3ebb9a533873 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/KeyboardShortcuts.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/KeyboardShortcuts.java
 @@ -8,6 +8,7 @@ import static org.chromium.base.ui.KeyboardUtils.ALT;
@@ -55,7 +55,7 @@ index 8d60e751814ea..3ece4a43358f4 100644
  
  import android.content.Context;
  import android.content.res.Resources;
-@@ -36,12 +37,16 @@ import org.chromium.chrome.browser.flags.ChromeFeatureList;
+@@ -37,12 +38,16 @@ import org.chromium.chrome.browser.flags.ChromeFeatureList;
  import org.chromium.chrome.browser.fullscreen.FullscreenManager;
  import org.chromium.chrome.browser.incognito.IncognitoUtils;
  import org.chromium.chrome.browser.multiwindow.MultiWindowUtils;
@@ -72,17 +72,19 @@ index 8d60e751814ea..3ece4a43358f4 100644
  import org.chromium.device.gamepad.GamepadList;
  import org.chromium.ui.accessibility.AccessibilityState;
  import org.chromium.ui.base.DeviceFormFactor;
-@@ -151,6 +156,9 @@ public class KeyboardShortcuts {
+@@ -152,7 +157,10 @@ public class KeyboardShortcuts {
+         // KeyboardShortcutsSemanticMeaning.ZOOM_OUT_LEGACY,
          KeyboardShortcutsSemanticMeaning.FOCUS_APP_MENU_BUTTON,
          KeyboardShortcutsSemanticMeaning.OPEN_FILE,
-         KeyboardShortcutsSemanticMeaning.TOGGLE_VERTICAL_TABS_COLLAPSE,
+-        KeyboardShortcutsSemanticMeaning.TOGGLE_VERTICAL_TABS_COLLAPSE
++        KeyboardShortcutsSemanticMeaning.TOGGLE_VERTICAL_TABS_COLLAPSE,
 +        KeyboardShortcutsSemanticMeaning.DUPLICATE_TAB,
 +        KeyboardShortcutsSemanticMeaning.MOVE_TAB_TO_OTHER_WINDOW,
-+        KeyboardShortcutsSemanticMeaning.NEW_TAB_TO_RIGHT,
-         KeyboardShortcutsSemanticMeaning.MAX_VALUE
++        KeyboardShortcutsSemanticMeaning.NEW_TAB_TO_RIGHT
      })
      @Retention(RetentionPolicy.SOURCE)
-@@ -274,8 +282,13 @@ public class KeyboardShortcuts {
+     public @interface KeyboardShortcutsSemanticMeaning {
+@@ -275,8 +283,13 @@ public class KeyboardShortcuts {
          // Toggle vertical tabs collapse state.
          int TOGGLE_VERTICAL_TABS_COLLAPSE = 69;
  
@@ -91,13 +93,13 @@ index 8d60e751814ea..3ece4a43358f4 100644
 +        int MOVE_TAB_TO_OTHER_WINDOW = 71;
 +        int NEW_TAB_TO_RIGHT = 72;
 +
-         // Max value.
--        int MAX_VALUE = 69;
-+        int MAX_VALUE = 72;
+         // Number of entries.
+-        int NUM_ENTRIES = 70;
++        int NUM_ENTRIES = 73;
      }
  
      // LINT.ThenChange(//tools/metrics/histograms/metadata/accessibility/enums.xml:KeyboardShortcutsSemanticMeaning, //tools/metrics/histograms/metadata/accessibility/histograms.xml:KeyboardShortcutsSemanticMeaning)
-@@ -283,6 +296,11 @@ public class KeyboardShortcuts {
+@@ -284,6 +297,11 @@ public class KeyboardShortcuts {
      private static @KeyboardShortcutsSemanticMeaning int getKeyboardSemanticMeaning(
              KeyEvent event) {
          int keyCodeAndMeta = event.getKeyCode() | KeyboardUtils.getMetaState(event);
@@ -109,8 +111,8 @@ index 8d60e751814ea..3ece4a43358f4 100644
          if (KEYBOARD_SHORTCUT_SEMANTIC_MAP.containsKey(keyCodeAndMeta)) {
              return KEYBOARD_SHORTCUT_SEMANTIC_MAP.get(keyCodeAndMeta);
          }
-@@ -290,6 +308,34 @@ public class KeyboardShortcuts {
-         return KeyboardShortcutsSemanticMeaning.UNKNOWN;
+@@ -301,6 +319,34 @@ public class KeyboardShortcuts {
+                 KeyboardShortcutsSemanticMeaning.NUM_ENTRIES);
      }
  
 +    /**
@@ -144,7 +146,7 @@ index 8d60e751814ea..3ece4a43358f4 100644
      /**
       * {@code KeyCombo} defines the structure for representing a single combination (keycode +
       * modifier) for a keyboard shortcut.
-@@ -1297,6 +1343,43 @@ public class KeyboardShortcuts {
+@@ -1525,6 +1571,43 @@ public class KeyboardShortcuts {
                      menuOrKeyboardActionController.onMenuOrKeyboardAction(
                              R.id.bookmark_all_tabs, false);
                      return true;
@@ -189,31 +191,31 @@ index 8d60e751814ea..3ece4a43358f4 100644
                      menuOrKeyboardActionController.onMenuOrKeyboardAction(
                              R.id.open_history_menu_id, false);
 diff --git a/chrome/browser/flags/android/chrome_feature_list.cc b/chrome/browser/flags/android/chrome_feature_list.cc
-index aacd23bb17100..9062cf3ed22ef 100644
+index d24a4207e6242..ba6cf2a754264 100644
 --- a/chrome/browser/flags/android/chrome_feature_list.cc
 +++ b/chrome/browser/flags/android/chrome_feature_list.cc
-@@ -226,6 +226,7 @@ const base::Feature* const kFeaturesExposedToJava[] = {
+@@ -222,6 +222,7 @@ const base::Feature* const kFeaturesExposedToJava[] = {
      &features::kMigrateManagementPageToWebUIOnMobile,
      &features::kNetworkServiceInProcess,
      &features::kPushMessagingDisallowSenderIDs,
 +    &features::kThoriumKeyboardShortcuts,
-     &features::kPwaUpdateDialogForIcon,
      &features::kQuietNotificationPrompts,
      &features::kRFHHiddenWhenHiddenButPainting,
+     &features::kSafetyHubDisruptiveNotificationRevocation,
 diff --git a/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java b/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java
-index d5d8cc64fba2f..dc314ca664042 100644
+index 18d6bdb2e2405..06b2f362e92d5 100644
 --- a/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java
 +++ b/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java
-@@ -927,6 +927,7 @@ public abstract class ChromeFeatureList {
+@@ -921,6 +921,7 @@ public abstract class ChromeFeatureList {
      public static final String TOOLBAR_PHONE_ANIMATION_REFACTOR = "ToolbarPhoneAnimationRefactor";
      public static final String TOOLBAR_PROGRESS_BAR_REFACTOR = "ToolbarProgressBarRefactor";
      public static final String TOOLBAR_SCROLL_ABLATION = "AndroidToolbarScrollAblation";
 +    public static final String THORIUM_KEYBOARD_SHORTCUTS = "ThoriumKeyboardShortcuts";
      public static final String TOOLBAR_SNAPSHOT_REFACTOR = "ToolbarSnapshotRefactor";
      public static final String TOOLBAR_TABLET_RESIZE_REFACTOR = "ToolbarTabletResizeRefactor";
-     public static final String TOUCH_TO_SEARCH_CALLOUT = "TouchToSearchCallout";
+     public static final String TOP_TOOLBAR_SCENE_LAYER_SKIP_UPDATE_ON_PROGRESS =
 diff --git a/chrome/browser/resources/print_preview/ui/app.ts b/chrome/browser/resources/print_preview/ui/app.ts
-index 29e6c99e1a793..2b23ba32756dd 100644
+index 30af8e28f5739..8852b115be715 100644
 --- a/chrome/browser/resources/print_preview/ui/app.ts
 +++ b/chrome/browser/resources/print_preview/ui/app.ts
 @@ -207,9 +207,12 @@ export class PrintPreviewAppElement extends PrintPreviewAppElementBase {
@@ -231,10 +233,10 @@ index 29e6c99e1a793..2b23ba32756dd 100644
          if (!this.$.sidebar.systemDialogLinkAvailable()) {
            return;
 diff --git a/chrome/browser/ui/accelerator_table.cc b/chrome/browser/ui/accelerator_table.cc
-index 894876ec16ae6..fa8473b91372b 100644
+index dc3c34de6e00c..1b4174dc29d03 100644
 --- a/chrome/browser/ui/accelerator_table.cc
 +++ b/chrome/browser/ui/accelerator_table.cc
-@@ -364,6 +364,53 @@ std::vector<AcceleratorMapping>* GetAcceleratorsPointer() {
+@@ -369,6 +369,53 @@ std::vector<AcceleratorMapping>* GetAcceleratorsPointer() {
    return accelerators.get();
  }
  
@@ -288,7 +290,7 @@ index 894876ec16ae6..fa8473b91372b 100644
  }  // namespace
  
  std::vector<AcceleratorMapping> GetAcceleratorList() {
-@@ -418,6 +465,13 @@ std::vector<AcceleratorMapping> GetAcceleratorList() {
+@@ -423,6 +470,13 @@ std::vector<AcceleratorMapping> GetAcceleratorList() {
      }
  #endif
  
@@ -303,7 +305,7 @@ index 894876ec16ae6..fa8473b91372b 100644
      if (base::FeatureList::IsEnabled(features::kUIDebugTools)) {
        accelerators->insert(accelerators->begin(),
 diff --git a/chrome/browser/ui/cocoa/accelerators_cocoa.mm b/chrome/browser/ui/cocoa/accelerators_cocoa.mm
-index 7182077016dc6..d7af1e31686c3 100644
+index f097095ce62f9..06234c39948f2 100644
 --- a/chrome/browser/ui/cocoa/accelerators_cocoa.mm
 +++ b/chrome/browser/ui/cocoa/accelerators_cocoa.mm
 @@ -17,6 +17,7 @@
@@ -314,7 +316,7 @@ index 7182077016dc6..d7af1e31686c3 100644
  #import "ui/events/cocoa/cocoa_event_utils.h"
  #import "ui/events/keycodes/keyboard_code_conversion_mac.h"
  
-@@ -145,6 +146,20 @@ AcceleratorsCocoa::AcceleratorsCocoa() {
+@@ -144,6 +145,20 @@ AcceleratorsCocoa::AcceleratorsCocoa() {
      CHECK(result.second, base::NotFatalUntil::M162);
    }
  
@@ -373,11 +375,38 @@ index 9416a9ef70393..927054727e891 100644
    source->AddString("systemDialogOption",
                      l10n_util::GetStringFUTF16(
                          IDS_PRINT_PREVIEW_SYSTEM_DIALOG_OPTION, shortcut_text));
+diff --git a/tools/metrics/histograms/metadata/accessibility/enums.xml b/tools/metrics/histograms/metadata/accessibility/enums.xml
+index 8e5e0804e7df2..c69c83632bd68 100644
+--- a/tools/metrics/histograms/metadata/accessibility/enums.xml
++++ b/tools/metrics/histograms/metadata/accessibility/enums.xml
+@@ -1816,6 +1816,9 @@ Unknown properties are collapsed to zero. -->
+   <int value="67" label="Keyboard focus switch row of top elements reverse"/>
+   <int value="68" label="Open file"/>
+   <int value="69" label="Toggle vertical tabs collapse state"/>
++  <int value="70" label="Duplicate tab"/>
++  <int value="71" label="Move tab to other window"/>
++  <int value="72" label="Open new tab to the right"/>
+ </enum>
+ 
+ <!-- LINT.ThenChange(//chrome/android/java/src/org/chromium/chrome/browser/KeyboardShortcuts.java:KeyboardShortcutsSemanticMeaning) -->
+diff --git a/tools/metrics/histograms/metadata/accessibility/histograms.xml b/tools/metrics/histograms/metadata/accessibility/histograms.xml
+index effa72df6946a..cc9d26b8e66c7 100644
+--- a/tools/metrics/histograms/metadata/accessibility/histograms.xml
++++ b/tools/metrics/histograms/metadata/accessibility/histograms.xml
+@@ -258,6 +258,8 @@ chromium-metrics-reviews@google.com.
+   <summary>
+     When a keyboard shortcut is used on Android, tracks the action of the
+     shortcut, and splits based on whether or not a screen reader is running.
++    Includes Thorium shortcuts for duplicating a tab, moving it to another
++    window, and opening a new tab to its right.
+   </summary>
+   <token key="ScreenReaderState">
+     <variant name="NoScreenReader" summary="User is not using a screen reader"/>
 diff --git a/ui/base/ui_base_features.cc b/ui/base/ui_base_features.cc
-index 62f1929618e05..bf5c9ae369d7e 100644
+index ad6de8a379049..44f74c6d6f481 100644
 --- a/ui/base/ui_base_features.cc
 +++ b/ui/base/ui_base_features.cc
-@@ -182,6 +182,13 @@ bool ShouldUseCursorEventHook() {
+@@ -180,6 +180,13 @@ bool ShouldUseCursorEventHook() {
  // Allows system keyboard event capture via the keyboard lock API.
  BASE_FEATURE(kSystemKeyboardLock, base::FEATURE_ENABLED_BY_DEFAULT);
  
@@ -392,12 +421,12 @@ index 62f1929618e05..bf5c9ae369d7e 100644
  BASE_FEATURE(kUiGpuRasterization, base::FEATURE_ENABLED_BY_DEFAULT);
  
 diff --git a/ui/base/ui_base_features.h b/ui/base/ui_base_features.h
-index 92ccbb86fa12e..083ed1f212319 100644
+index df90c5ec7c657..c4af3f49ea816 100644
 --- a/ui/base/ui_base_features.h
 +++ b/ui/base/ui_base_features.h
-@@ -39,6 +39,12 @@ COMPONENT_EXPORT(UI_BASE_FEATURES)
- BASE_DECLARE_FEATURE(kSettingsShowsPerKeyboardSettings);
- #endif  // BUILDFLAG(IS_CHROMEOS)
+@@ -38,6 +38,12 @@ COMPONENT_EXPORT(UI_BASE_FEATURES)
+ BASE_DECLARE_FEATURE(kDarkModeTranslucentDisabledControls);
+ 
  COMPONENT_EXPORT(UI_BASE_FEATURES) BASE_DECLARE_FEATURE(kSystemKeyboardLock);
 +
 +// Thorium's keyboard shortcuts: duplicate tab, move tab to a new window, new

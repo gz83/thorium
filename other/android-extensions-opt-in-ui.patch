@@ -1,8 +1,8 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
-index b0121bd4617e4..69ddbf6671c87 100644
+index db5267c50c2d2..6e9659d02bb89 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
-@@ -4523,6 +4523,13 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -4592,6 +4592,13 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
              @Nullable MotionEventInfo triggeringMotion) {
          final Tab currentTab = getActivityTab();
          boolean currentTabIsNtp = isTabNtp(currentTab);
@@ -17,7 +17,7 @@ index b0121bd4617e4..69ddbf6671c87 100644
              if (!mTabModelSelector.isTabStateInitialized()) {
                  RecordUserAction.record("MobileMenuNewTab.BeforeTabRestore");
 diff --git a/chrome/app/extensions_strings.grdp b/chrome/app/extensions_strings.grdp
-index 3edaa5eb52848..2a57a8d67322f 100644
+index 8a8ec5b56368f..7205e7645aa28 100644
 --- a/chrome/app/extensions_strings.grdp
 +++ b/chrome/app/extensions_strings.grdp
 @@ -1,6 +1,12 @@
@@ -34,22 +34,22 @@ index 3edaa5eb52848..2a57a8d67322f 100644
      Allow access to file URLs
    </message>
 diff --git a/chrome/browser/flags/android/chrome_feature_list.cc b/chrome/browser/flags/android/chrome_feature_list.cc
-index 068b806d013f5..d4d72178a8349 100644
+index 8ea2df3d504a4..fbd5c4cbd1b73 100644
 --- a/chrome/browser/flags/android/chrome_feature_list.cc
 +++ b/chrome/browser/flags/android/chrome_feature_list.cc
-@@ -199,6 +199,7 @@ const base::Feature* const kFeaturesExposedToJava[] = {
+@@ -194,6 +194,7 @@ const base::Feature* const kFeaturesExposedToJava[] = {
+     &download::features::kShowBlockedSensitiveDownload,
      &download::features::kShowDownloadScanningState,
      &download::features::kSmartSuggestionForLargeDownloads,
-     &enterprise_data_protection::kEnableAndroidEnterpriseScreenshotProtection,
 +    &extensions_features::kEnableExtensionsAndroid,
      &feature_engagement::kIPHBookmarkBarVisibilityFeature,
      &feature_engagement::kIPHTabSwitcherButtonFeature,
      &features::kAAPMBlocksWebGPU,
 diff --git a/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java b/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java
-index 1a43a2fc1ad39..a3b2ccaf5769e 100644
+index e86948e6cae53..964e2e9ade14b 100644
 --- a/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java
 +++ b/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java
-@@ -639,6 +639,7 @@ public abstract class ChromeFeatureList {
+@@ -635,6 +635,7 @@ public abstract class ChromeFeatureList {
              "EnableDownloadSaveAsContextMenu";
      public static final String ENABLE_DOWNLOAD_SAVE_AS_SYSTEM_FILE_DIALOG =
              "EnableDownloadSaveAsSystemFileDialog";
@@ -58,7 +58,7 @@ index 1a43a2fc1ad39..a3b2ccaf5769e 100644
              "EnableFullscreenToAnyScreenAndroid";
      public static final String ENABLE_PIX_ACCOUNT_LINKING_NATIVE = "EnablePixAccountLinkingNative";
 diff --git a/chrome/browser/resources/extensions/BUILD.gn b/chrome/browser/resources/extensions/BUILD.gn
-index 2a7fa645db32b..d4a4c62096567 100644
+index 4020e0f9be305..fdea165d9569b 100644
 --- a/chrome/browser/resources/extensions/BUILD.gn
 +++ b/chrome/browser/resources/extensions/BUILD.gn
 @@ -23,6 +23,8 @@ build_webui("build") {
@@ -67,10 +67,10 @@ index 2a7fa645db32b..d4a4c62096567 100644
      "activity_log/activity_log_stream_item.ts",
 +    "app.html.ts",
 +    "app.ts",
-     "async_map_directive.ts",
      "code_section.html.ts",
      "code_section.ts",
-@@ -102,6 +104,7 @@ build_webui("build") {
+     "detail_view.html.ts",
+@@ -101,6 +103,7 @@ build_webui("build") {
      "activity_log/activity_log_history_item.css",
      "activity_log/activity_log_stream.css",
      "activity_log/activity_log_stream_item.css",
@@ -251,7 +251,7 @@ index f3959dd26bd25..0e2b35f0b5120 100644
  </body>
  </html>
 diff --git a/chrome/browser/resources/extensions/extensions.ts b/chrome/browser/resources/extensions/extensions.ts
-index 12032e33269db..cd75100e3b063 100644
+index c448cd76564a4..88ef8f4c2fa4a 100644
 --- a/chrome/browser/resources/extensions/extensions.ts
 +++ b/chrome/browser/resources/extensions/extensions.ts
 @@ -2,7 +2,7 @@
@@ -264,7 +264,7 @@ index 12032e33269db..cd75100e3b063 100644
  export {COLORS_CSS_SELECTOR} from 'chrome://resources/cr_components/color_change_listener/colors_css_updater.js';
  export {CrCheckboxElement} from 'chrome://resources/cr_elements/cr_checkbox/cr_checkbox.js';
 diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionsMenuCoordinator.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionsMenuCoordinator.java
-index d82be7ab5ef6d..fde7b9fb7728a 100644
+index 8fd4e0eebbcef..3c2c49f88fb34 100644
 --- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionsMenuCoordinator.java
 +++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionsMenuCoordinator.java
 @@ -25,8 +25,10 @@ import org.chromium.base.supplier.NullableObservableSupplier;
@@ -291,7 +291,7 @@ index d82be7ab5ef6d..fde7b9fb7728a 100644
  import org.chromium.ui.base.WindowAndroid;
  import org.chromium.ui.hierarchicalmenu.FlyoutController;
  import org.chromium.ui.listmenu.ListMenu;
-@@ -274,6 +279,15 @@ public class ExtensionsMenuCoordinator
+@@ -281,6 +286,15 @@ public class ExtensionsMenuCoordinator
       * <p>This should only be called when the menu is about to be shown.
       */
      private void createMediator() {

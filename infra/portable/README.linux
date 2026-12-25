@@ -16,6 +16,11 @@ Supported launcher options:
 --help          Show launcher help.
 ```
 
+`--temp-profile` requires Python 3.8 or newer. Keep `thorium_temp_profile.py`
+beside the launcher. The temporary profile survives browser restarts and is
+removed after the browser and all its child processes exit. Normal startup
+does not require Python.
+
 Additional arguments and URLs are passed to Thorium. Optional flags can be
 placed one per line in `.config/thorium-flags.conf`; blank lines and lines that
 start with `#` are ignored.

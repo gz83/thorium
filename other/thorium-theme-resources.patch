@@ -1,8 +1,8 @@
 diff --git a/chrome/app/theme/theme_resources.grd b/chrome/app/theme/theme_resources.grd
-index 31f8965ce7601..26c3a282aa7f8 100644
+index a75d662ed8f7a..dbcb2eefc800f 100644
 --- a/chrome/app/theme/theme_resources.grd
 +++ b/chrome/app/theme/theme_resources.grd
-@@ -148,7 +148,6 @@
+@@ -150,7 +150,6 @@
        </if>
        <structure type="chrome_scaled_image" name="IDR_PLUGINS_FAVICON" file="common/favicon_plugins.png" />
        <structure type="chrome_scaled_image" name="IDR_PRERENDER" file="common/prerender_succeed_icon.png" />
@@ -10,7 +10,7 @@ index 31f8965ce7601..26c3a282aa7f8 100644
        <if expr="not is_android">
            <structure type="chrome_scaled_image" name="IDR_PRICE_TRACKING_ON_IOS_ICON" file="common/price_tracking_on_ios.png" />
        </if>
-@@ -157,11 +156,13 @@
+@@ -159,11 +158,13 @@
            <if expr="is_linux">
              <then>
                <structure type="chrome_scaled_image" name="IDR_PRODUCT_LOGO_16" file="${branding_path_component}/linux/product_logo_16.png" />
@@ -24,7 +24,7 @@ index 31f8965ce7601..26c3a282aa7f8 100644
                <structure type="chrome_scaled_image" name="IDR_PRODUCT_LOGO_32_BETA" file="${branding_path_component}/product_logo_32_beta.png" />
                <structure type="chrome_scaled_image" name="IDR_PRODUCT_LOGO_32_DEV" file="${branding_path_component}/product_logo_32_dev.png" />
              </else>
-@@ -178,9 +179,11 @@
+@@ -180,9 +181,11 @@
            <if expr="is_linux">
              <then>
                <structure type="chrome_scaled_image" name="IDR_PRODUCT_LOGO_16" file="${branding_path_component}/linux/product_logo_16.png" />
@@ -37,7 +37,7 @@ index 31f8965ce7601..26c3a282aa7f8 100644
            </if> <!-- is_linux -->
            <if expr="_is_chrome_for_testing_branded">
 diff --git a/chrome/app/theme/webui_theme_resources.grd b/chrome/app/theme/webui_theme_resources.grd
-index 7444f3f98a562..942eb8bd87ed7 100644
+index fef4d87916cbb..dcef1a7031030 100644
 --- a/chrome/app/theme/webui_theme_resources.grd
 +++ b/chrome/app/theme/webui_theme_resources.grd
 @@ -30,6 +30,16 @@
@@ -54,14 +54,14 @@ index 7444f3f98a562..942eb8bd87ed7 100644
 +        <structure type="chrome_scaled_image" name="IDR_PRODUCT_THORIUM_ELEMENT" file="chromium/thorium_element.png" />
 +        <structure type="chrome_scaled_image" name="IDR_PRODUCT_THORIUM_GUY" file="chromium/thorium_guy.png" />
 +      </if>
-       <if expr="not is_android">
-         <structure type="chrome_scaled_image" name="IDR_PROFILE_AVATAR_0" file="common/profile_avatar_generic.png" />
-         <structure type="chrome_scaled_image" name="IDR_PROFILE_AVATAR_1" file="common/profile_avatar_generic_aqua.png" />
+       <structure type="chrome_scaled_image" name="IDR_PROFILE_AVATAR_26" file="common/profile_avatar_placeholder.png" />
+       <if expr="not is_android and not is_chromeos">
+         <structure type="chrome_scaled_image" name="IDR_PROFILE_AVATAR_27" file="common/modern_avatars/origami/avatar_cat.png" />
 diff --git a/chrome/browser/resources/settings/about_page/about_page.css b/chrome/browser/resources/settings/about_page/about_page.css
-index 2987e61a89e98..dbf17949acd38 100644
+index 36b3ca2648062..b835468edc006 100644
 --- a/chrome/browser/resources/settings/about_page/about_page.css
 +++ b/chrome/browser/resources/settings/about_page/about_page.css
-@@ -29,7 +29,9 @@
+@@ -67,7 +67,9 @@
  }
  
  #productLogo {

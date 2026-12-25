@@ -1,5 +1,5 @@
 diff --git a/ui/base/x/x11_util.cc b/ui/base/x/x11_util.cc
-index b0bc639c2382d..a7637677587ce 100644
+index 3c83b5daadeaa..782c3ffef3fc4 100644
 --- a/ui/base/x/x11_util.cc
 +++ b/ui/base/x/x11_util.cc
 @@ -1,4 +1,4 @@
@@ -8,7 +8,7 @@ index b0bc639c2382d..a7637677587ce 100644
  // Use of this source code is governed by a BSD-style license that can be
  // found in the LICENSE file.
  
-@@ -375,14 +375,9 @@ bool GetCustomFramePrefDefault() {
+@@ -390,14 +390,9 @@ bool GetCustomFramePrefDefault() {
      return false;
    }
  
@@ -27,10 +27,10 @@ index b0bc639c2382d..a7637677587ce 100644
  
  bool IsWmTiling(WindowManagerName window_manager) {
 diff --git a/ui/ozone/platform/wayland/ozone_platform_wayland.cc b/ui/ozone/platform/wayland/ozone_platform_wayland.cc
-index a9a7921e5665b..3d9357d8da871 100644
+index 9c2b5703c6c66..93a79fdff93b4 100644
 --- a/ui/ozone/platform/wayland/ozone_platform_wayland.cc
 +++ b/ui/ozone/platform/wayland/ozone_platform_wayland.cc
-@@ -344,11 +344,10 @@ class OzonePlatformWayland : public OzonePlatform,
+@@ -354,11 +354,10 @@ class OzonePlatformWayland : public OzonePlatform,
      static bool initialised = false;
      if (!initialised) {
        // Server-side decorations on Wayland require support of xdg-decoration or

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/about_flags.cc b/chrome/browser/about_flags.cc
-index 75e704125331c..747315101da2d 100644
+index e1da0e3ddcc29..d8ea05c28ee99 100644
 --- a/chrome/browser/about_flags.cc
 +++ b/chrome/browser/about_flags.cc
-@@ -8534,6 +8534,12 @@ const FeatureEntry kFeatureEntries[] = {
+@@ -8286,6 +8286,12 @@ const FeatureEntry kFeatureEntries[] = {
       flag_descriptions::kForceHighPerformanceGPUDescription, kOsWin,
       SINGLE_VALUE_TYPE(switches::kForceHighPerformanceGPU)},
  
@@ -16,10 +16,10 @@ index 75e704125331c..747315101da2d 100644
       flag_descriptions::kWebGpuDeveloperFeaturesName,
       flag_descriptions::kWebGpuDeveloperFeaturesDescription, kOsAll,
 diff --git a/chrome/browser/chrome_browser_main_win.cc b/chrome/browser/chrome_browser_main_win.cc
-index 04619a6fdccc7..a3c85bcaa7ac6 100644
+index 8d24e9a11854f..83b5143262949 100644
 --- a/chrome/browser/chrome_browser_main_win.cc
 +++ b/chrome/browser/chrome_browser_main_win.cc
-@@ -436,9 +436,15 @@ void MaybeBlockDynamicCodeForBrowserProcess() {
+@@ -437,9 +437,15 @@ void MaybeBlockDynamicCodeForBrowserProcess() {
  
    bool block_dynamic_code =
        base::FeatureList::IsEnabled(features::kBrowserDynamicCodeDisabled);
@@ -37,10 +37,10 @@ index 04619a6fdccc7..a3c85bcaa7ac6 100644
        local_state->GetInteger(prefs::kDynamicCodeSettings) ==
            /*EnabledForBrowser=*/1) {
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
-index 18a68bbada2ba..cfd87c0bb47d9 100644
+index 727bbf32a5bc5..188d1ab7aedd3 100644
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
-@@ -5565,7 +5565,10 @@ bool ChromeContentBrowserClient::PreSpawnChild(
+@@ -5666,7 +5666,10 @@ bool ChromeContentBrowserClient::PreSpawnChild(
  
    switch (sandbox_type) {
      case sandbox::mojom::Sandbox::kRenderer:
@@ -53,10 +53,10 @@ index 18a68bbada2ba..cfd87c0bb47d9 100644
      case sandbox::mojom::Sandbox::kNetwork:
        enforce_code_integrity = base::FeatureList::IsEnabled(
 diff --git a/chrome/browser/flag-metadata.json b/chrome/browser/flag-metadata.json
-index e8ed4adb86f73..53f5886fc60c8 100644
+index 2bf69a9a6d235..7a6ee44983062 100644
 --- a/chrome/browser/flag-metadata.json
 +++ b/chrome/browser/flag-metadata.json
-@@ -5402,6 +5402,11 @@
+@@ -5356,6 +5356,11 @@
      "owners": [ "zmin@chromium.org", "krakhotin@google.com" ],
      "expiry_milestone": 161
    },
@@ -69,10 +69,10 @@ index e8ed4adb86f73..53f5886fc60c8 100644
      "name": "force-high-performance-gpu",
      "owners": [ "petermcneeley@google.com", "fbeaufort@google.com"],
 diff --git a/chrome/browser/flag_descriptions.h b/chrome/browser/flag_descriptions.h
-index 5f43cdd693e05..4262ef7230ae5 100644
+index b109918ebad56..f0027e5055d30 100644
 --- a/chrome/browser/flag_descriptions.h
 +++ b/chrome/browser/flag_descriptions.h
-@@ -4981,6 +4981,13 @@ inline constexpr char kForceHighPerformanceGPUDescription[] =
+@@ -4903,6 +4903,13 @@ inline constexpr char kForceHighPerformanceGPUDescription[] =
      "Forces use of high performance GPU if available. Warning: this flag may "
      "increase power consumption leading to shorter battery time.";
  
@@ -87,10 +87,10 @@ index 5f43cdd693e05..4262ef7230ae5 100644
  inline constexpr char kUiPartialSwapDescription[] =
      "Sets partial swap behavior.";
 diff --git a/content/browser/renderer_host/render_process_host_impl.cc b/content/browser/renderer_host/render_process_host_impl.cc
-index 723f671cbe347..98c5e90dff54b 100644
+index 699c652fd9b6e..681d5a3922342 100644
 --- a/content/browser/renderer_host/render_process_host_impl.cc
 +++ b/content/browser/renderer_host/render_process_host_impl.cc
-@@ -3869,6 +3869,16 @@ void RenderProcessHostImpl::AppendRendererCommandLine(
+@@ -3870,6 +3870,16 @@ void RenderProcessHostImpl::AppendRendererCommandLine(
        *base::CommandLine::ForCurrentProcess();
    PropagateBrowserCommandLineToRenderer(browser_command_line, command_line);
  
@@ -108,7 +108,7 @@ index 723f671cbe347..98c5e90dff54b 100644
    const base::i18n::LanguageTag locale =
        GetContentClient()->browser()->GetApplicationLocale();
 diff --git a/content/browser/renderer_host/renderer_sandboxed_process_launcher_delegate.cc b/content/browser/renderer_host/renderer_sandboxed_process_launcher_delegate.cc
-index abbae93de0a9f..24beecd221ee3 100644
+index b21b30d0df1ba..0af1152e45a00 100644
 --- a/content/browser/renderer_host/renderer_sandboxed_process_launcher_delegate.cc
 +++ b/content/browser/renderer_host/renderer_sandboxed_process_launcher_delegate.cc
 @@ -21,6 +21,7 @@
@@ -173,10 +173,10 @@ index 99a9fda1bc8c3..0fcd492ae68a2 100644
    bool dynamic_code_can_be_disabled_ = false;
    // The sandbox policy extension captured on the UI thread at construction.
 diff --git a/content/public/browser/content_browser_client.h b/content/public/browser/content_browser_client.h
-index 41e8367731088..b755cffbeff69 100644
+index 2fa1be288622e..6d91b556eb206 100644
 --- a/content/public/browser/content_browser_client.h
 +++ b/content/public/browser/content_browser_client.h
-@@ -1704,6 +1704,9 @@ class CONTENT_EXPORT ContentBrowserClient {
+@@ -1688,6 +1688,9 @@ class CONTENT_EXPORT ContentBrowserClient {
    // Defines flags that can be passed to PreSpawnChild.
    enum ChildSpawnFlags {
      kChildSpawnFlagNone = 0,
@@ -187,10 +187,10 @@ index 41e8367731088..b755cffbeff69 100644
  
    // Defines flags that can be passed to GetAppContainerSidForSandboxType.
 diff --git a/content/renderer/BUILD.gn b/content/renderer/BUILD.gn
-index cf78814644054..b098638b42023 100644
+index 59cebec9f9f8f..5aac774ef5ef6 100644
 --- a/content/renderer/BUILD.gn
 +++ b/content/renderer/BUILD.gn
-@@ -207,7 +207,11 @@ target(link_target_type, "renderer") {
+@@ -203,7 +203,11 @@ target(link_target_type, "renderer") {
    }
  
    if (is_win) {
@@ -317,7 +317,7 @@ index 0000000000000..bba710a04cf82
 +
 +#endif  // CONTENT_RENDERER_GDI_FONT_MANAGER_WIN_H_
 diff --git a/content/renderer/renderer_blink_platform_impl.cc b/content/renderer/renderer_blink_platform_impl.cc
-index a5041175f17b8..b63f448be68bb 100644
+index 517afd5fe9a5f..80431323950ff 100644
 --- a/content/renderer/renderer_blink_platform_impl.cc
 +++ b/content/renderer/renderer_blink_platform_impl.cc
 @@ -121,6 +121,8 @@
@@ -402,7 +402,7 @@ index 50b1850c566ed..aad0116d9c499 100644
  #if BUILDFLAG(IS_MAC)
  SANDBOX_POLICY_EXPORT extern const char kEnableSandboxLogging[];
 diff --git a/sandbox/policy/win/sandbox_win.cc b/sandbox/policy/win/sandbox_win.cc
-index 04ef0a43c0c6a..72032e1cc792a 100644
+index 8f28bcef6b7f3..9cfa5da6309c2 100644
 --- a/sandbox/policy/win/sandbox_win.cc
 +++ b/sandbox/policy/win/sandbox_win.cc
 @@ -209,6 +209,14 @@ ResultCode AddGenericConfig(sandbox::TargetConfig* config) {
@@ -420,7 +420,7 @@ index 04ef0a43c0c6a..72032e1cc792a 100644
  ResultCode AddDefaultConfigForSandboxedProcess(TargetConfig* config) {
    // Prevents the renderers from manipulating low-integrity processes.
    config->SetDelayedIntegrityLevel(INTEGRITY_LEVEL_UNTRUSTED);
-@@ -484,6 +492,10 @@ ResultCode GenerateConfigForSandboxedProcess(const base::CommandLine& cmd_line,
+@@ -482,6 +490,10 @@ ResultCode GenerateConfigForSandboxedProcess(const base::CommandLine& cmd_line,
          MITIGATION_RESTRICT_INDIRECT_BRANCH_PREDICTION |
          MITIGATION_KTM_COMPONENT | MITIGATION_FSCTL_DISABLED;
  
@@ -431,7 +431,7 @@ index 04ef0a43c0c6a..72032e1cc792a 100644
      // CET is enabled with the CETCOMPAT bit on chrome.exe so must be
      // disabled for processes we know are not compatible.
      if (!delegate->CetCompatible()) {
-@@ -546,9 +558,11 @@ ResultCode GenerateConfigForSandboxedProcess(const base::CommandLine& cmd_line,
+@@ -544,9 +556,11 @@ ResultCode GenerateConfigForSandboxedProcess(const base::CommandLine& cmd_line,
      // TODO(crbug.com/40088338) Remove if we can reliably not load
      // cryptbase.dll.
      config->AddKernelObjectToClose(HandleToClose::kKsecDD);
@@ -447,10 +447,10 @@ index 04ef0a43c0c6a..72032e1cc792a 100644
    }
  
 diff --git a/skia/BUILD.gn b/skia/BUILD.gn
-index 773cc9ced225a..61d08772f96bb 100644
+index 5650652415f6b..5983360954729 100644
 --- a/skia/BUILD.gn
 +++ b/skia/BUILD.gn
-@@ -452,6 +452,10 @@ component("skia") {
+@@ -456,6 +456,10 @@ component("skia") {
      # See SK_TYPEFACE_FACTORY_DIRECTWRITE
      sources += skia_ports_windows_fonts_sources
      sources += skia_ports_windows_sources
@@ -514,10 +514,10 @@ index 554009046a674..4c87ad7741240 100644
  
  }  // namespace blink
 diff --git a/third_party/blink/renderer/platform/fonts/font_cache.cc b/third_party/blink/renderer/platform/fonts/font_cache.cc
-index 36cc5f5ab5467..fe8604523e8c4 100644
+index 908557718ec8c..f2686373017c2 100644
 --- a/third_party/blink/renderer/platform/fonts/font_cache.cc
 +++ b/third_party/blink/renderer/platform/fonts/font_cache.cc
-@@ -94,6 +94,7 @@ float FontCache::device_scale_factor_ = 1.0;
+@@ -95,6 +95,7 @@ float FontCache::device_scale_factor_ = 1.0;
  #if BUILDFLAG(IS_WIN)
  bool FontCache::antialiased_text_enabled_ = false;
  bool FontCache::lcd_text_enabled_ = false;
@@ -526,10 +526,10 @@ index 36cc5f5ab5467..fe8604523e8c4 100644
  
  #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_ANDROID)
 diff --git a/third_party/blink/renderer/platform/fonts/font_cache.h b/third_party/blink/renderer/platform/fonts/font_cache.h
-index a93983864b69c..313619485bb83 100644
+index 3d9d8cc68dcf5..7830de350291d 100644
 --- a/third_party/blink/renderer/platform/fonts/font_cache.h
 +++ b/third_party/blink/renderer/platform/fonts/font_cache.h
-@@ -181,6 +181,10 @@ class PLATFORM_EXPORT FontCache final {
+@@ -187,6 +187,10 @@ class PLATFORM_EXPORT FontCache final {
      antialiased_text_enabled_ = enabled;
    }
    static void SetLcdTextEnabled(bool enabled) { lcd_text_enabled_ = enabled; }
@@ -540,7 +540,7 @@ index a93983864b69c..313619485bb83 100644
    // Functions to cache and retrieve the system font metrics.
    static void SetMenuFontMetrics(const AtomicString& family_name,
                                   int32_t font_height);
-@@ -319,6 +323,7 @@ class PLATFORM_EXPORT FontCache final {
+@@ -325,6 +329,7 @@ class PLATFORM_EXPORT FontCache final {
  #if BUILDFLAG(IS_WIN)
    static bool antialiased_text_enabled_;
    static bool lcd_text_enabled_;
@@ -601,10 +601,10 @@ index db0a6ee64b1be..635030821fce7 100644
    }
  #endif
 diff --git a/third_party/blink/renderer/platform/fonts/win/font_cache_skia_win.cc b/third_party/blink/renderer/platform/fonts/win/font_cache_skia_win.cc
-index c1a11e47f3c2d..6e8f21d5c8a88 100644
+index 6a032172fff01..58281cb4c81c9 100644
 --- a/third_party/blink/renderer/platform/fonts/win/font_cache_skia_win.cc
 +++ b/third_party/blink/renderer/platform/fonts/win/font_cache_skia_win.cc
-@@ -244,6 +244,26 @@ const SimpleFontData* FontCache::GetDWriteFallbackFamily(
+@@ -243,6 +243,26 @@ const SimpleFontData* FontCache::GetDWriteFallbackFamily(
  
    SkString skia_family;
    typeface->getFamilyName(&skia_family);
@@ -632,10 +632,10 @@ index c1a11e47f3c2d..6e8f21d5c8a88 100644
    fallback_updated_font_description.UpdateFromSkiaFontStyle(
        typeface->fontStyle());
 diff --git a/third_party/harfbuzz/BUILD.gn b/third_party/harfbuzz/BUILD.gn
-index 9c69abb5c767b..30c7948a38f5d 100644
+index b14d3981939c3..86a85a8fb6057 100644
 --- a/third_party/harfbuzz/BUILD.gn
 +++ b/third_party/harfbuzz/BUILD.gn
-@@ -487,8 +487,8 @@ if (use_system_harfbuzz) {
+@@ -485,8 +485,8 @@ if (use_system_harfbuzz) {
        # Size reductions by disabling parts that we do not currently require:
  
        # SkPDF needs subsetting but does not require subsetting of layout or CFF
@@ -647,10 +647,10 @@ index 9c69abb5c767b..30c7948a38f5d 100644
  
        # Fallback shaper not required, we only use the HarfBuzz internal OT
 diff --git a/ui/gfx/BUILD.gn b/ui/gfx/BUILD.gn
-index 6275eea2ee96f..8f3f7a6b96b44 100644
+index dc5094897ca98..104765efd9fd9 100644
 --- a/ui/gfx/BUILD.gn
 +++ b/ui/gfx/BUILD.gn
-@@ -328,6 +328,8 @@ component("gfx") {
+@@ -345,6 +345,8 @@ component("gfx") {
        "win/d3d_shared_fence.h",
        "win/direct_write.cc",
        "win/direct_write.h",
@@ -711,7 +711,7 @@ index 56a0032611a79..67c752327b71d 100644
    // We'd like to avoid SkFontMgr::matchFamilyStyle(), which opens a font
    // download dialog for available-but-not-installed fonts.
 diff --git a/ui/gfx/font_util.cc b/ui/gfx/font_util.cc
-index 064d888165db7..60080f7e608f5 100644
+index e2e8e90e11586..29dfd6667479a 100644
 --- a/ui/gfx/font_util.cc
 +++ b/ui/gfx/font_util.cc
 @@ -6,6 +6,7 @@
@@ -721,8 +721,8 @@ index 064d888165db7..60080f7e608f5 100644
 +#include "third_party/skia/include/core/SkFontMgr.h"
  
  #if BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_CHROMEOS)
- #include <fontconfig/fontconfig.h>
-@@ -48,4 +49,13 @@ void InitializeFonts() {
+ #include "ui/gfx/linux/fontconfig_util.h"
+@@ -35,4 +36,13 @@ void InitializeFonts() {
    skia::InitializeFontRendering();
  }
  
@@ -761,7 +761,7 @@ index 2083907573ff5..73a6b01fd16ec 100644
  
  #endif  // UI_GFX_FONT_UTIL_H_
 diff --git a/ui/gfx/platform_font_skia.cc b/ui/gfx/platform_font_skia.cc
-index 43f6329347514..3e68f2ad47350 100644
+index 15d5377241207..6bc67791404b0 100644
 --- a/ui/gfx/platform_font_skia.cc
 +++ b/ui/gfx/platform_font_skia.cc
 @@ -16,6 +16,7 @@
@@ -822,7 +822,7 @@ index 43f6329347514..3e68f2ad47350 100644
  }  // namespace
  
  std::string* PlatformFontSkia::default_font_description_ = NULL;
-@@ -348,7 +363,8 @@ const FontRenderParams& PlatformFontSkia::GetFontRenderParams() {
+@@ -355,7 +370,8 @@ const FontRenderParams& PlatformFontSkia::GetFontRenderParams() {
      query.style = style_;
      query.weight = weight_;
      query.device_scale_factor = current_scale_factor;
@@ -832,7 +832,7 @@ index 43f6329347514..3e68f2ad47350 100644
      device_scale_factor_ = current_scale_factor;
  #if BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_CHROMEOS)
      subpixel_rendering_enabled_ = current_subpixel_rendering_enabled;
-@@ -407,7 +423,7 @@ void PlatformFontSkia::InitFromDetails(sk_sp<SkTypeface> typeface,
+@@ -414,7 +430,7 @@ void PlatformFontSkia::InitFromDetails(sk_sp<SkTypeface> typeface,
    subpixel_rendering_enabled_ =
        gfx::GetFontRenderParamsSubpixelRenderingEnabled();
  #endif
@@ -841,7 +841,7 @@ index 43f6329347514..3e68f2ad47350 100644
  }
  
  void PlatformFontSkia::InitFromPlatformFont(const PlatformFontSkia* other) {
-@@ -450,6 +466,13 @@ void PlatformFontSkia::ComputeMetricsIfNecessary() {
+@@ -457,6 +473,13 @@ void PlatformFontSkia::ComputeMetricsIfNecessary() {
        font.setEdging(SkFont::Edging::kSubpixelAntiAlias);
      }
  
@@ -856,7 +856,7 @@ index 43f6329347514..3e68f2ad47350 100644
      font.setSkewX((Font::ITALIC & style_) && !typeface_->isItalic()
                        ? -SK_Scalar1 / 4
 diff --git a/ui/gfx/render_text.cc b/ui/gfx/render_text.cc
-index d32ac1de8e703..38eb180a21c48 100644
+index efe3a2179c89c..47b44d01c18f2 100644
 --- a/ui/gfx/render_text.cc
 +++ b/ui/gfx/render_text.cc
 @@ -47,6 +47,11 @@
@@ -871,7 +871,7 @@ index d32ac1de8e703..38eb180a21c48 100644
  namespace gfx {
  
  namespace {
-@@ -507,6 +512,15 @@ void ApplyRenderParams(const FontRenderParams& params,
+@@ -527,6 +532,15 @@ void ApplyRenderParams(const FontRenderParams& params,
    font->setSubpixel(params.subpixel_positioning);
    font->setForceAutoHinting(params.autohinter);
    font->setHinting(FontRenderParamsHintingToSkFontHinting(params.hinting));
@@ -888,10 +888,10 @@ index d32ac1de8e703..38eb180a21c48 100644
  
  }  // namespace internal
 diff --git a/ui/gfx/render_text_harfbuzz.cc b/ui/gfx/render_text_harfbuzz.cc
-index a8bf7bcf7430c..356b463749b3f 100644
+index 2b0b4b6805950..601e52136c54d 100644
 --- a/ui/gfx/render_text_harfbuzz.cc
 +++ b/ui/gfx/render_text_harfbuzz.cc
-@@ -42,6 +42,7 @@
+@@ -45,6 +45,7 @@
  #include "third_party/icu/source/common/unicode/utf16.h"
  #include "third_party/skia/include/core/SkColor.h"
  #include "third_party/skia/include/core/SkFontMetrics.h"
@@ -899,7 +899,7 @@ index a8bf7bcf7430c..356b463749b3f 100644
  #include "third_party/skia/include/core/SkString.h"
  #include "third_party/skia/include/core/SkTypeface.h"
  #include "ui/gfx/bidi_line_iterator.h"
-@@ -50,6 +51,7 @@
+@@ -54,6 +55,7 @@
  #include "ui/gfx/font.h"
  #include "ui/gfx/font_fallback.h"
  #include "ui/gfx/font_render_params.h"
@@ -907,7 +907,7 @@ index a8bf7bcf7430c..356b463749b3f 100644
  #include "ui/gfx/harfbuzz_font_skia.h"
  #include "ui/gfx/platform_font.h"
  #include "ui/gfx/range/range_f.h"
-@@ -68,6 +70,10 @@
+@@ -72,6 +74,10 @@
  #include "base/i18n/android_locale.h"
  #endif  // BUILDFLAG(IS_ANDROID)
  
@@ -915,10 +915,10 @@ index a8bf7bcf7430c..356b463749b3f 100644
 +#include "ui/gfx/win/direct_write.h"
 +#endif
 +
- #include <hb.h>
- 
- namespace gfx {
-@@ -983,7 +989,8 @@ sk_sp<SkTypeface> CreateSkiaTypeface(const Font& font,
+ #if BUILDFLAG(USE_HARFRUST_GFX)
+ #include <hr-hb.h>
+ #else
+@@ -1096,7 +1102,8 @@ sk_sp<SkTypeface> CreateSkiaTypeface(const Font& font,
    SkFontStyle skia_style(
        static_cast<int>(weight), SkFontStyle::kNormal_Width,
        italic ? SkFontStyle::kItalic_Slant : SkFontStyle::kUpright_Slant);
@@ -928,7 +928,7 @@ index a8bf7bcf7430c..356b463749b3f 100644
  #endif
  }
  
-@@ -1495,6 +1502,15 @@ void ShapeRunWithFont(const ShapeRunWithFontInput& in,
+@@ -1608,6 +1615,15 @@ void ShapeRunWithFont(const ShapeRunWithFontInput& in,
    out->positions.resize(out->glyph_count);
    out->width = 0.0f;
  
@@ -944,7 +944,7 @@ index a8bf7bcf7430c..356b463749b3f 100644
    // Font on MAC like ".SF NS Text" may have a negative x_offset. Positive
    // x_offset are also found on Windows (e.g. "Segoe UI"). It requires tests
    // relying on the behavior of |glyph_width_for_test_| to also be given a zero
-@@ -1532,14 +1548,10 @@ void ShapeRunWithFont(const ShapeRunWithFontInput& in,
+@@ -1645,14 +1661,10 @@ void ShapeRunWithFont(const ShapeRunWithFontInput& in,
      if (in.obscured)
        out->width += in.obscured_glyph_spacing;
  
@@ -963,7 +963,7 @@ index a8bf7bcf7430c..356b463749b3f 100644
    }
  
 diff --git a/ui/gfx/switches.cc b/ui/gfx/switches.cc
-index d5b75df72307a..39a024b34b26a 100644
+index 6f9613f185876..e84b330694ce4 100644
 --- a/ui/gfx/switches.cc
 +++ b/ui/gfx/switches.cc
 @@ -44,6 +44,13 @@ const char kX11Display[] = "display";
@@ -981,7 +981,7 @@ index d5b75df72307a..39a024b34b26a 100644
  
  namespace features {
 diff --git a/ui/gfx/switches.h b/ui/gfx/switches.h
-index 83460ba044612..07f193dbd4c3e 100644
+index 5b30ddfdd4977..ae53e345bd281 100644
 --- a/ui/gfx/switches.h
 +++ b/ui/gfx/switches.h
 @@ -24,6 +24,10 @@ GFX_SWITCHES_EXPORT extern const char kX11Display[];

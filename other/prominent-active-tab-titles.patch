@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/tabs/tab.cc b/chrome/browser/ui/views/tabs/tab.cc
-index 1d35c9331c6b2..ad9d3e333ed19 100644
+index fc5b840a11935..f405bb3169517 100644
 --- a/chrome/browser/ui/views/tabs/tab.cc
 +++ b/chrome/browser/ui/views/tabs/tab.cc
 @@ -369,6 +369,7 @@ Tab::Tab(tabs::TabHandle handle, TabSlotController* controller)
@@ -10,7 +10,7 @@ index 1d35c9331c6b2..ad9d3e333ed19 100644
  
    SetEventTargeter(std::make_unique<views::ViewTargeter>(this));
  
-@@ -1089,6 +1090,7 @@ void Tab::ActiveStateChanged() {
+@@ -1088,6 +1089,7 @@ void Tab::ActiveStateChanged() {
    icon_->SetActiveState(IsActive());
    alert_indicator_button_->OnParentTabButtonColorChanged();
    alert_indicator_button_->UpdateEnabledForMuteToggle();

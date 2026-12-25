@@ -200,7 +200,7 @@ index 22b5dcd5ee0c3..f19c78ddd725c 100644
  
    base::WeakPtrFactory<BaseFile> weak_factory_{this};
 diff --git a/content/browser/BUILD.gn b/content/browser/BUILD.gn
-index 0666c02290887..afa61de3a7331 100644
+index ff9bdd1d9aa5b..46b722c60fd52 100644
 --- a/content/browser/BUILD.gn
 +++ b/content/browser/BUILD.gn
 @@ -1,4 +1,4 @@
@@ -209,7 +209,7 @@ index 0666c02290887..afa61de3a7331 100644
  # Use of this source code is governed by a BSD-style license that can be
  # found in the LICENSE file.
  
-@@ -190,7 +190,6 @@ source_set("browser") {
+@@ -188,7 +188,6 @@ source_set("browser") {
      "//components/power_monitor",
      "//components/schema_org/common:mojom",
      "//components/services/filesystem:lib",

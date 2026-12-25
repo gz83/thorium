@@ -1,5 +1,5 @@
 diff --git a/components/BUILD.gn b/components/BUILD.gn
-index 65bc2d6d0025a..5ba7068eda529 100644
+index 5bb8e756a35a9..3cb57c1bae5ba 100644
 --- a/components/BUILD.gn
 +++ b/components/BUILD.gn
 @@ -1,4 +1,4 @@
@@ -8,7 +8,7 @@ index 65bc2d6d0025a..5ba7068eda529 100644
  # Use of this source code is governed by a BSD-style license that can be
  # found in the LICENSE file.
  
-@@ -1244,8 +1244,8 @@ if (use_blink) {
+@@ -1269,8 +1269,8 @@ if (use_blink) {
      ]
  
      if (is_mac) {
@@ -20,7 +20,7 @@ index 65bc2d6d0025a..5ba7068eda529 100644
  
      if (toolkit_views && !is_mac && !is_castos) {
 diff --git a/content/shell/BUILD.gn b/content/shell/BUILD.gn
-index 1afecb8edd1db..aa0d0889669a3 100644
+index 534a47c42641a..29923f6eb9715 100644
 --- a/content/shell/BUILD.gn
 +++ b/content/shell/BUILD.gn
 @@ -1,4 +1,4 @@
@@ -40,7 +40,7 @@ index 1afecb8edd1db..aa0d0889669a3 100644
    content_shell_major_version = "999"
  }
  
-@@ -616,7 +616,7 @@ repack("pak") {
+@@ -613,7 +613,7 @@ repack("pak") {
  }
  
  if (is_android) {
@@ -49,7 +49,7 @@ index 1afecb8edd1db..aa0d0889669a3 100644
      testonly = true
      deps = [ "//content/shell/android:content_shell_apk" ]
    }
-@@ -631,7 +631,7 @@ if (is_android) {
+@@ -628,7 +628,7 @@ if (is_android) {
      ]
    }
  
@@ -58,7 +58,7 @@ index 1afecb8edd1db..aa0d0889669a3 100644
      testonly = true
      output_name = content_shell_product_name
      sources = [ "app/shell_main_mac.cc" ]
-@@ -752,7 +752,7 @@ if (is_android) {
+@@ -749,7 +749,7 @@ if (is_android) {
      }
    }
  } else {
@@ -67,7 +67,7 @@ index 1afecb8edd1db..aa0d0889669a3 100644
      testonly = true
  
      sources = [ "app/shell_main.cc" ]
-@@ -814,7 +814,7 @@ if (is_android) {
+@@ -811,7 +811,7 @@ if (is_android) {
      fuchsia_component("content_shell_component") {
        testonly = true
        manifest = "fuchsia/content_shell.cml"
@@ -76,7 +76,7 @@ index 1afecb8edd1db..aa0d0889669a3 100644
        visibility = [ ":*" ]
      }
  
-@@ -1112,7 +1112,7 @@ if (is_android) {
+@@ -1106,7 +1106,7 @@ if (is_android) {
        "//content/test/data/media/",
      ]
      data_deps = [
@@ -85,7 +85,7 @@ index 1afecb8edd1db..aa0d0889669a3 100644
        "//build/android:devil_chromium_py",
        "//build/android:test_runner_py",
        "//testing:test_scripts_shared",
-@@ -1124,7 +1124,7 @@ if (is_android) {
+@@ -1118,7 +1118,7 @@ if (is_android) {
  group("content_shell_crash_test") {
    testonly = true
    data_deps = [
@@ -130,7 +130,7 @@ index 534a5a5fb79cf..dc4c43c3625f9 100644
    android_manifest_dep = ":content_shell_test_manifest"
    shared_libraries = [ ":libcontent_native_test" ]
 diff --git a/content/shell/android/shell_apk/AndroidManifest.xml.jinja2 b/content/shell/android/shell_apk/AndroidManifest.xml.jinja2
-index e70918216c8dd..7eb1f1dd3099f 100644
+index 4671c2f27d3fe..04b670a66848f 100644
 --- a/content/shell/android/shell_apk/AndroidManifest.xml.jinja2
 +++ b/content/shell/android/shell_apk/AndroidManifest.xml.jinja2
 @@ -1,7 +1,7 @@
@@ -206,7 +206,7 @@ index 0c52b54f11aaa..02b15082cd391 100644
    shell_data.window_widget->Init(std::move(params));
  #endif  // BUILDFLAG(IS_CHROMEOS)
 diff --git a/content/test/BUILD.gn b/content/test/BUILD.gn
-index c26af3af07d07..a75931d4a9975 100644
+index 780b1c8a2fe84..105a68de39afc 100644
 --- a/content/test/BUILD.gn
 +++ b/content/test/BUILD.gn
 @@ -1,4 +1,4 @@
@@ -215,7 +215,7 @@ index c26af3af07d07..a75931d4a9975 100644
  # Use of this source code is governed by a BSD-style license that can be
  # found in the LICENSE file.
  
-@@ -2404,8 +2404,8 @@ test("content_browsertests") {
+@@ -2421,8 +2421,8 @@ test("content_browsertests") {
        "//components/remote_cocoa/app_shim",
        "//third_party/ocmock",
      ]

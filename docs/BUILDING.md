@@ -139,6 +139,11 @@ python3 setup.py --cros
 
 Run `python3 setup.py --help` for the full profile list. SIMD compatibility is
 documented in [the release guide](ABOUT_RELEASES.md).
+All Linux setup profiles use the shared launcher maintained by
+[`thorium-linux-installer-packaging.patch`](../other/thorium-linux-installer-packaging.patch).
+Linux package filenames and launcher SIMD labels follow the actual
+`thorium_x86_profile` GN setting. ARM64 builds receive an `arm64` launcher label
+from the target architecture.
 
 Repeating `setup.py` with the same profile is supported. Before switching to a
 different profile, run `version.py` to restore the pinned clean Chromium tree;

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/toolbar/reload_button.cc b/chrome/browser/ui/views/toolbar/reload_button.cc
-index c5505b33624f5..171271da30bc1 100644
+index 7d507ed48f635..301896c26ca39 100644
 --- a/chrome/browser/ui/views/toolbar/reload_button.cc
 +++ b/chrome/browser/ui/views/toolbar/reload_button.cc
 @@ -176,7 +176,7 @@ void ReloadButton::UpdateCachedTooltipText() {

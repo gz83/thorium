@@ -1,8 +1,8 @@
 diff --git a/chrome/app/chromium_strings.grd b/chrome/app/chromium_strings.grd
-index 1cbf3e728d748..fec094765be64 100644
+index c0e84af68c2df..72a41eaf9ab92 100644
 --- a/chrome/app/chromium_strings.grd
 +++ b/chrome/app/chromium_strings.grd
-@@ -751,6 +751,27 @@ Chromium is unable to recover your settings.
+@@ -725,6 +725,27 @@ Chromium is unable to recover your settings.
          <message name="IDS_INSTALL_OS_NOT_SUPPORTED" desc="Error displayed if OS is not supported">
            Chromium requires Windows 10 version 1809 or higher.
          </message>
@@ -1675,7 +1675,7 @@ index a1e330eba1253..fd6c34390e216 100644
  
    SetCurrentVersionCrashKey(current_version);
 diff --git a/chrome/installer/setup/install_worker.cc b/chrome/installer/setup/install_worker.cc
-index a8e1e6e39477d..a36440723ab53 100644
+index 4a8159d754862..e93738b78cb18 100644
 --- a/chrome/installer/setup/install_worker.cc
 +++ b/chrome/installer/setup/install_worker.cc
 @@ -1,4 +1,4 @@
@@ -2115,7 +2115,7 @@ index 858eb502f635d..9e66bedad5566 100644
    }
    DCHECK_NE(ret, static_cast<int>(STILL_ACTIVE));
 diff --git a/chrome/installer/setup/setup_main.cc b/chrome/installer/setup/setup_main.cc
-index 9249a5b526ca9..a64425e1b2344 100644
+index eff88d9a603c7..1ef82c31db44a 100644
 --- a/chrome/installer/setup/setup_main.cc
 +++ b/chrome/installer/setup/setup_main.cc
 @@ -1398,7 +1398,11 @@ InstallStatus InstallProductsHelper(InstallationState& original_state,
@@ -2132,7 +2132,7 @@ index 9249a5b526ca9..a64425e1b2344 100644
        } else if (install_status != INSTALL_FAILED) {
          if (installer_state.target_path().empty()) {
 diff --git a/chrome/installer/setup/setup_util.cc b/chrome/installer/setup/setup_util.cc
-index 13b692a160560..dccce0e1fd55d 100644
+index c317032082ca7..3629f504940ae 100644
 --- a/chrome/installer/setup/setup_util.cc
 +++ b/chrome/installer/setup/setup_util.cc
 @@ -1,4 +1,4 @@
@@ -2503,7 +2503,7 @@ index 0000000000000..fb3d431b6a02e
 +
 +#endif  // CHROME_INSTALLER_UTIL_THORIUM_CPU_FEATURES_H_
 diff --git a/chrome/installer/util/util_constants.h b/chrome/installer/util/util_constants.h
-index 825aba2569510..218a69b32d466 100644
+index 812a305f4094e..c1ea90d1d6b65 100644
 --- a/chrome/installer/util/util_constants.h
 +++ b/chrome/installer/util/util_constants.h
 @@ -1,4 +1,4 @@

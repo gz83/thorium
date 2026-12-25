@@ -1,16 +1,15 @@
 diff --git a/chrome/browser/ui/views/toolbar/avatar_toolbar_button_interface.cc b/chrome/browser/ui/views/toolbar/avatar_toolbar_button_interface.cc
-index 0275722115aac..502558c256244 100644
+index 314c06969702d..7ad1aa02a2b78 100644
 --- a/chrome/browser/ui/views/toolbar/avatar_toolbar_button_interface.cc
 +++ b/chrome/browser/ui/views/toolbar/avatar_toolbar_button_interface.cc
-@@ -4,6 +4,7 @@
+@@ -4,12 +4,26 @@
  
  #include "chrome/browser/ui/views/toolbar/avatar_toolbar_button_interface.h"
  
 +#include "base/command_line.h"
  #include "base/time/time.h"
  #include "chrome/browser/profiles/profile.h"
- #include "chrome/browser/ui/browser_element_identifiers.h"
-@@ -15,6 +16,19 @@
+ #include "chrome/browser/ui/views/profiles/avatar_toolbar_button_state_manager.h"
  
  // static
  bool AvatarToolbarButtonInterface::CanShowForProfile(Profile* profile) {
@@ -31,10 +30,10 @@ index 0275722115aac..502558c256244 100644
    // ChromeOS only badges Incognito, Guest, Enterprise Isolated and captive
    // portal signin icons in the browser window.
 diff --git a/chrome/browser/ui/views/toolbar/webui_toolbar_web_view.cc b/chrome/browser/ui/views/toolbar/webui_toolbar_web_view.cc
-index ea5116c7fcf97..488203fe4f45e 100644
+index 451b00db1008d..b673ba77ab72c 100644
 --- a/chrome/browser/ui/views/toolbar/webui_toolbar_web_view.cc
 +++ b/chrome/browser/ui/views/toolbar/webui_toolbar_web_view.cc
-@@ -900,6 +900,8 @@ void WebUIToolbarWebView::MaybeInitializePageDependentControls() {
+@@ -1008,6 +1008,8 @@ void WebUIToolbarWebView::MaybeInitializePageDependentControls() {
      reload_control_.Init();
    }
    if (features::IsWebUIAvatarButtonEnabled() &&

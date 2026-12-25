@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/renderer_preferences_util.cc b/chrome/browser/renderer_preferences_util.cc
-index e1586bef2b8fe..797f738accac1 100644
+index 1bfbfa0f10aef..a91d88a6eb7f7 100644
 --- a/chrome/browser/renderer_preferences_util.cc
 +++ b/chrome/browser/renderer_preferences_util.cc
-@@ -50,6 +50,7 @@
+@@ -47,6 +47,7 @@
  #if BUILDFLAG(IS_LINUX)
  #include "base/environment.h"
  #include "base/nix/xdg_util.h"
@@ -10,7 +10,7 @@ index e1586bef2b8fe..797f738accac1 100644
  #include "ui/linux/linux_ui.h"
  #endif
  
-@@ -148,9 +149,7 @@ void UpdateFromSystemSettings(blink::RendererPreferences* prefs,
+@@ -146,9 +147,7 @@ void UpdateFromSystemSettings(blink::RendererPreferences* prefs,
  #endif  // BUILDFLAG(USE_AURA)
  
  #if BUILDFLAG(IS_LINUX)
@@ -177,7 +177,7 @@ index 212eb0a0b437d..25e2ad3f43ee0 100644
  
    bool is_fullscreen_ = false;
 diff --git a/third_party/blink/renderer/core/exported/web_settings_impl.cc b/third_party/blink/renderer/core/exported/web_settings_impl.cc
-index 5d6f429c9adb0..ba87b98d8e633 100644
+index 0430d1f6fc818..79aa8297f9bd4 100644
 --- a/third_party/blink/renderer/core/exported/web_settings_impl.cc
 +++ b/third_party/blink/renderer/core/exported/web_settings_impl.cc
 @@ -32,11 +32,13 @@
@@ -194,7 +194,7 @@ index 5d6f429c9adb0..ba87b98d8e633 100644
  #include "third_party/blink/renderer/platform/weborigin/kurl.h"
  
  namespace blink {
-@@ -803,6 +805,10 @@ void WebSettingsImpl::SetSelectionClipboardBufferAvailable(bool available) {
+@@ -807,6 +809,10 @@ void WebSettingsImpl::SetSelectionClipboardBufferAvailable(bool available) {
  }
  
  void WebSettingsImpl::SetMiddleClickPasteAllowed(bool allowed) {
@@ -206,10 +206,10 @@ index 5d6f429c9adb0..ba87b98d8e633 100644
  }
  
 diff --git a/third_party/blink/renderer/core/exported/web_view_impl.cc b/third_party/blink/renderer/core/exported/web_view_impl.cc
-index 8f1bbc293b607..81a496d747b34 100644
+index b197d6d346980..5851ed39a2d21 100644
 --- a/third_party/blink/renderer/core/exported/web_view_impl.cc
 +++ b/third_party/blink/renderer/core/exported/web_view_impl.cc
-@@ -1997,10 +1997,6 @@ void WebView::ApplyWebPreferences(const web_pref::WebPreferences& prefs,
+@@ -2002,10 +2002,6 @@ void WebView::ApplyWebPreferences(const web_pref::WebPreferences& prefs,
  
  #if BUILDFLAG(IS_WIN)
    RuntimeEnabledFeatures::SetMiddleClickAutoscrollEnabled(true);
@@ -221,7 +221,7 @@ index 8f1bbc293b607..81a496d747b34 100644
  
    RuntimeEnabledFeatures::SetTranslateServiceEnabled(
 diff --git a/ui/base/clipboard/clipboard.cc b/ui/base/clipboard/clipboard.cc
-index f7e94725b9243..b7294a5575da7 100644
+index 04757da83bc77..2c8de9eb659bd 100644
 --- a/ui/base/clipboard/clipboard.cc
 +++ b/ui/base/clipboard/clipboard.cc
 @@ -5,6 +5,7 @@
@@ -232,7 +232,7 @@ index f7e94725b9243..b7294a5575da7 100644
  #include <iterator>
  #include <limits>
  #include <memory>
-@@ -36,6 +37,10 @@ namespace ui {
+@@ -38,6 +39,10 @@ namespace ui {
  
  namespace {
  
@@ -243,7 +243,7 @@ index f7e94725b9243..b7294a5575da7 100644
  void OnCustomFormatDataRead(
      Clipboard::ExtractCustomPlatformNamesCallback callback,
      std::string custom_format_json) {
-@@ -113,9 +118,19 @@ bool Clipboard::IsSupportedClipboardBuffer(ClipboardBuffer buffer) {
+@@ -115,9 +120,19 @@ bool Clipboard::IsSupportedClipboardBuffer(ClipboardBuffer buffer) {
    NOTREACHED();
  }
  
@@ -264,10 +264,10 @@ index f7e94725b9243..b7294a5575da7 100644
      return linux_ui->PrimaryPasteEnabled();
    }
 diff --git a/ui/base/clipboard/clipboard.h b/ui/base/clipboard/clipboard.h
-index 75ba2d073f406..4134593276a61 100644
+index b94ebd3166ec0..0e5fb282c195f 100644
 --- a/ui/base/clipboard/clipboard.h
 +++ b/ui/base/clipboard/clipboard.h
-@@ -115,6 +115,11 @@ class COMPONENT_EXPORT(UI_BASE_CLIPBOARD) Clipboard
+@@ -117,6 +117,11 @@ class COMPONENT_EXPORT(UI_BASE_CLIPBOARD) Clipboard
    // Whether to allow pasting on middle click mouse events.
    static bool IsMiddleClickPasteEnabled();
  

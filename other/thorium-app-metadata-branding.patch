@@ -60,10 +60,10 @@ index b8d7585cfc25c..9925359202ca6 100644
    "permissions": [
 diff --git a/chrome/installer/linux/common/thorium/manpage.1.in b/chrome/installer/linux/common/thorium/manpage.1.in
 new file mode 100644
-index 0000000000000..fbb5bbd913886
+index 0000000000000..608e0eb8ec090
 --- /dev/null
 +++ b/chrome/installer/linux/common/thorium/manpage.1.in
-@@ -0,0 +1,165 @@
+@@ -0,0 +1,174 @@
 +.\" This file is processed to generate manpages in the
 +.\" build diretory.
 +.TH @@PACKAGE@@ 1 "" "" "USER COMMANDS"
@@ -90,10 +90,19 @@ index 0000000000000..fbb5bbd913886
 +\fB\-\-user\-data\-dir\fR=\fIDIR\fR
 +Specifies the directory that user data (your "profile") is kept in.
 +Defaults to
-+.I $HOME/.config/@@PACKAGE@@ .
++.I $XDG_CONFIG_HOME/@@PROGNAME@@
++or
++.I $HOME/.config/@@PROGNAME@@
++when XDG_CONFIG_HOME is unset or empty.
 +Separate instances of @@MENUNAME@@ must use separate user data directories;
 +repeated invocations of @@PACKAGE@@ will reuse an existing process for
 +a given user data directory.
++
++.TP
++\fB\-\-temp-profile\fR
++Use a new temporary profile and cache. They survive browser restarts and are
++removed after the browser and its child processes exit. Requires Python 3.8
++or newer.
 +
 +.TP
 +\fB\-\-incognito\fR
@@ -211,12 +220,12 @@ index 0000000000000..fbb5bbd913886
 +
 +.SH FILES
 +.TP
-+.I $HOME/.config/@@PACKAGE@@
-+Default directory for configuration data.
++.I $HOME/.config/@@PROGNAME@@
++Default directory for configuration data; XDG_CONFIG_HOME overrides its parent.
 +
 +.TP
-+.I $HOME/.cache/@@PACKAGE@@
-+Default directory for cache data.  (Why?  See
++.I $HOME/.cache/@@PROGNAME@@
++Default directory for cache data; XDG_CACHE_HOME overrides its parent. (See
 +<http://standards.freedesktop.org/basedir-spec/latest/> .)
 +
 +.SH BUGS
@@ -230,7 +239,7 @@ index 0000000000000..fbb5bbd913886
 +.SH AUTHOR
 +The Chromium team and Alex313031 \- <http://www.chromium.org>
 diff --git a/chrome/tools/build/linux/chrome-wrapper b/chrome/tools/build/linux/chrome-wrapper
-index 6f7736d46fa3e..84c14a9241bdd 100755
+index 09a2e49e79999..e664dd70f99d8 100755
 --- a/chrome/tools/build/linux/chrome-wrapper
 +++ b/chrome/tools/build/linux/chrome-wrapper
 @@ -142,7 +142,7 @@ while [ "$#" -gt 0 ]; do

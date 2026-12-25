@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/bookmarks/bookmark_utils.cc b/chrome/browser/ui/bookmarks/bookmark_utils.cc
-index e22886a51a3b9..b9feca6098cf7 100644
+index 2d3e062daf8a1..ba4aeca77947f 100644
 --- a/chrome/browser/ui/bookmarks/bookmark_utils.cc
 +++ b/chrome/browser/ui/bookmarks/bookmark_utils.cc
 @@ -295,15 +295,36 @@ bool CanAllBeEditedByUser(
@@ -46,10 +46,10 @@ index e22886a51a3b9..b9feca6098cf7 100644
    return ui::ImageModel::FromVectorIcon(*icon_id, color);
  }
 diff --git a/chrome/browser/ui/color/chrome_color_mixer.cc b/chrome/browser/ui/color/chrome_color_mixer.cc
-index eaa12ebe7fd8b..423d9aa1d8e62 100644
+index f87b5de82bfb1..73f6a548bce5b 100644
 --- a/chrome/browser/ui/color/chrome_color_mixer.cc
 +++ b/chrome/browser/ui/color/chrome_color_mixer.cc
-@@ -423,8 +423,12 @@ void AddChromeColorMixer(ui::ColorProvider* provider,
+@@ -339,8 +339,12 @@ void AddChromeColorMixer(ui::ColorProvider* provider,
        gfx::kGoogleGrey500, kColorBookmarkBarBackground, 6.0f);
    mixer[kColorBookmarkFolderIcon] = {ui::kColorIcon};
    mixer[kColorBookmarkBarSeparator] = {kColorToolbarSeparator};
@@ -64,7 +64,7 @@ index eaa12ebe7fd8b..423d9aa1d8e62 100644
    mixer[kColorBookmarkDragImageBackground] = {ui::kColorAccent};
    mixer[kColorBookmarkDragImageCountBackground] = {ui::kColorAlertHighSeverity};
    mixer[kColorBookmarkDragImageCountForeground] =
-@@ -872,8 +876,12 @@ void AddChromeColorMixer(ui::ColorProvider* provider,
+@@ -789,8 +793,12 @@ void AddChromeColorMixer(ui::ColorProvider* provider,
    mixer[kColorAppMenuZoomSeparator] = {ui::kColorSysNeutralOutline};
    mixer[kColorToolbarCloseButtonBackgroundDefault] = {
        ui::kColorSysBaseContainer};
@@ -425,10 +425,10 @@ index 3aeefe9bc5567..183069710c369 100644
    kTabSeparatorHeight,
  
 diff --git a/chrome/browser/ui/omnibox/omnibox_pedal_implementations.cc b/chrome/browser/ui/omnibox/omnibox_pedal_implementations.cc
-index 0e9606af4ba37..924af4e7735d0 100644
+index 534ddef3138bc..d729553a1043a 100644
 --- a/chrome/browser/ui/omnibox/omnibox_pedal_implementations.cc
 +++ b/chrome/browser/ui/omnibox/omnibox_pedal_implementations.cc
-@@ -2024,10 +2024,16 @@ const gfx::VectorIcon& GetSharingHubVectorIcon() {
+@@ -2001,10 +2001,16 @@ const gfx::VectorIcon& GetSharingHubVectorIcon() {
               ? omnibox::kIosShareIcon
               : omnibox::kShareMacChromeRefreshOldIcon;
  #elif BUILDFLAG(IS_WIN)
@@ -530,60 +530,67 @@ index 52d26ae7db69e..7c84d20cd8950 100644
        GetLayoutConstant(LayoutConstant::kTabVerticalPadding) +
            GetLayoutConstant(LayoutConstant::kTabStripPadding),
 diff --git a/chrome/browser/ui/ui_features.cc b/chrome/browser/ui/ui_features.cc
-index 3956b9f466936..9ce50a51e504a 100644
+index 02afcf24ad5e6..48182028f38ae 100644
 --- a/chrome/browser/ui/ui_features.cc
 +++ b/chrome/browser/ui/ui_features.cc
-@@ -156,12 +156,12 @@ BASE_FEATURE_PARAM(std::string,
- BASE_FEATURE(kHistoryPageRefresh, base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -184,13 +184,17 @@ BASE_FEATURE_PARAM(double,
+                    0.60);
  
  bool IsTabStripDeclutterEnabled() {
 -  return base::FeatureList::IsEnabled(kDesktopGlowUp) ||
-+  return IsDesktopGlowUpEnabled() ||
-          base::FeatureList::IsEnabled(kTabStripDeclutter);
+-         base::FeatureList::IsEnabled(kTabStripDeclutter);
++  // Glow Up subfeatures now have their own enabled-by-default settings.
++  // Keep them from overriding the Thorium 2024 layout and styling.
++  return !IsThorium2024() &&
++         (IsDesktopGlowUpEnabled() ||
++          base::FeatureList::IsEnabled(kTabStripDeclutter));
  }
  
  bool IsToolbarGlowUpEnabled() {
 -  return base::FeatureList::IsEnabled(kDesktopGlowUp) ||
-+  return IsDesktopGlowUpEnabled() ||
-          base::FeatureList::IsEnabled(kToolbarGlowUp);
+-         base::FeatureList::IsEnabled(kToolbarGlowUp);
++  return !IsThorium2024() &&
++         (IsDesktopGlowUpEnabled() ||
++          base::FeatureList::IsEnabled(kToolbarGlowUp));
  }
  
-@@ -178,22 +178,22 @@ bool IsToolbarGlowUpBookmarkEnabled() {
+ bool IsToolbarGlowUpReloadEnabled() {
+@@ -206,18 +210,19 @@ bool IsToolbarGlowUpBookmarkEnabled() {
  }
  
  bool IsMenuSimplificationEnabled() {
 -  return base::FeatureList::IsEnabled(kDesktopGlowUp) ||
-+  return IsDesktopGlowUpEnabled() ||
-          base::FeatureList::IsEnabled(kMenuSimplification);
- }
- 
- bool IsTabGroupColorRefreshEnabled() {
--  return base::FeatureList::IsEnabled(kDesktopGlowUp) ||
-+  return IsDesktopGlowUpEnabled() ||
-          base::FeatureList::IsEnabled(kTabGroupColorRefresh);
+-         base::FeatureList::IsEnabled(kMenuSimplification);
++  return !IsThorium2024() &&
++         (IsDesktopGlowUpEnabled() ||
++          base::FeatureList::IsEnabled(kMenuSimplification));
  }
  
  bool IsWebuiRefresh2026Enabled() {
 -  return base::FeatureList::IsEnabled(kDesktopGlowUp) ||
-+  return IsDesktopGlowUpEnabled() ||
-          base::FeatureList::IsEnabled(kWebuiRefresh2026);
+-         base::FeatureList::IsEnabled(kWebuiRefresh2026);
++  return !IsThorium2024() &&
++         (IsDesktopGlowUpEnabled() ||
++          base::FeatureList::IsEnabled(kWebuiRefresh2026));
  }
  
  bool IsSettingsRefresh2026Enabled() {
 -  return (base::FeatureList::IsEnabled(kDesktopGlowUp) ||
-+  return (IsDesktopGlowUpEnabled() ||
-           base::FeatureList::IsEnabled(kWebuiRefresh2026)) &&
+-          base::FeatureList::IsEnabled(kWebuiRefresh2026)) &&
++  return IsWebuiRefresh2026Enabled() &&
           base::FeatureList::IsEnabled(kSettingsRefresh2026);
  }
-@@ -204,7 +204,7 @@ bool IsSettingsSearch2026Enabled() {
+ 
+@@ -227,8 +232,7 @@ bool IsSettingsSearch2026Enabled() {
  }
  
  bool IsHistoryPageRefreshEnabled() {
 -  return (base::FeatureList::IsEnabled(kDesktopGlowUp) ||
-+  return (IsDesktopGlowUpEnabled() ||
-           base::FeatureList::IsEnabled(kWebuiRefresh2026)) &&
+-          base::FeatureList::IsEnabled(kWebuiRefresh2026)) &&
++  return IsWebuiRefresh2026Enabled() &&
           base::FeatureList::IsEnabled(kHistoryPageRefresh);
  }
+ 
 diff --git a/chrome/browser/ui/views/bookmarks/bookmark_bar_view.cc b/chrome/browser/ui/views/bookmarks/bookmark_bar_view.cc
 index 515e31ba90eb3..c3cd73d4ec5b8 100644
 --- a/chrome/browser/ui/views/bookmarks/bookmark_bar_view.cc
@@ -632,7 +639,7 @@ index 515e31ba90eb3..c3cd73d4ec5b8 100644
    overflow_button_->SetVisible(show_bookmarks_overflow);
    x += overflow_pref.width();
 diff --git a/chrome/browser/ui/views/chrome_layout_provider.cc b/chrome/browser/ui/views/chrome_layout_provider.cc
-index a87175f6a1f96..48d85c14c4a94 100644
+index 0bd385cf84bbd..a1872badc0e67 100644
 --- a/chrome/browser/ui/views/chrome_layout_provider.cc
 +++ b/chrome/browser/ui/views/chrome_layout_provider.cc
 @@ -12,6 +12,7 @@
@@ -712,7 +719,7 @@ index a87175f6a1f96..48d85c14c4a94 100644
      case DISTANCE_TASK_MANAGER_SEARCH_BAR_ICON_AND_BUTTON_HORIZONTAL_SPACING:
        return 4;
      case DISTANCE_TASK_MANAGER_SEARCH_ICON_SIZE:
-@@ -358,6 +365,18 @@ int ChromeLayoutProvider::GetCornerRadiusMetric(views::ShapeContextToken token,
+@@ -363,6 +370,18 @@ int ChromeLayoutProvider::GetCornerRadiusMetric(views::ShapeContextToken token,
      return LayoutProvider::GetCornerRadiusMetric(token, size);
    }
  
@@ -848,10 +855,10 @@ index 8bcc77c6b9a6e..fe1651d13f8c6 100644
    caption_button_container_->SetBounds(width() - preferred_size.width(),
                                         WindowTopY(), preferred_size.width(),
 diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/views/frame/browser_view.cc
-index 0dabb77645946..d10859c29927a 100644
+index 27d263869758b..25008f9564801 100644
 --- a/chrome/browser/ui/views/frame/browser_view.cc
 +++ b/chrome/browser/ui/views/frame/browser_view.cc
-@@ -1452,6 +1452,19 @@ bool BrowserView::ShouldDrawTabStrokes() const {
+@@ -1212,6 +1212,19 @@ bool BrowserView::ShouldDrawTabStrokes() const {
  #endif  // !BUILDFLAG(IS_CHROMEOS)
  }
  
@@ -872,10 +879,10 @@ index 0dabb77645946..d10859c29927a 100644
    // Return false if this window does not normally display a tabstrip or if the
    // tabstrip is currently hidden, e.g. because we're in fullscreen.
 diff --git a/chrome/browser/ui/views/frame/browser_view.h b/chrome/browser/ui/views/frame/browser_view.h
-index 39f1b1c4311ea..1cfff3ffab7c8 100644
+index 4145694c0e7cd..95b24903ca24f 100644
 --- a/chrome/browser/ui/views/frame/browser_view.h
 +++ b/chrome/browser/ui/views/frame/browser_view.h
-@@ -344,6 +344,15 @@ class BrowserView : public BrowserWindow,
+@@ -336,6 +336,15 @@ class BrowserView : public BrowserWindow,
    // On macOS, it is possible that the top UI is drawn but hidden.
    bool ShouldDrawTabStrip() const;
  
@@ -892,7 +899,7 @@ index 39f1b1c4311ea..1cfff3ffab7c8 100644
    bool ShouldDrawVerticalTabStrip() const;
  
 diff --git a/chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.cc b/chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.cc
-index 2710e554cb9e6..7c61b7cd72344 100644
+index 93fdd3188d678..43a0b8a63e12b 100644
 --- a/chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.cc
 +++ b/chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.cc
 @@ -9,6 +9,7 @@
@@ -903,7 +910,7 @@ index 2710e554cb9e6..7c61b7cd72344 100644
  #include "chrome/browser/glic/public/glic_enabling.h"
  #include "chrome/browser/ui/actions/chrome_action_id.h"
  #include "chrome/browser/ui/browser_actions.h"
-@@ -195,6 +196,13 @@ HorizontalTabStripRegionViewOld::HorizontalTabStripRegionViewOld(
+@@ -196,6 +197,13 @@ HorizontalTabStripRegionViewOld::HorizontalTabStripRegionViewOld(
      // Trailing buttons participate in FlexLayout normally.
      combo_button->SetProperty(views::kViewIgnoredByLayoutKey,
                                render_combo_button_before_tab_strip_);
@@ -917,7 +924,7 @@ index 2710e554cb9e6..7c61b7cd72344 100644
    }
  
    if (combo_button && render_combo_button_before_tab_strip_) {
-@@ -234,7 +242,8 @@ HorizontalTabStripRegionViewOld::HorizontalTabStripRegionViewOld(
+@@ -235,7 +243,8 @@ HorizontalTabStripRegionViewOld::HorizontalTabStripRegionViewOld(
          std::make_unique<NewTabButton>(
              base::BindRepeating(&TabStrip::NewTabButtonPressed,
                                  base::Unretained(tab_strip_)),
@@ -927,7 +934,7 @@ index 2710e554cb9e6..7c61b7cd72344 100644
                  ? vector_icons::kAddWeight500CustomIcon
                  : vector_icons::kAddOldIcon,
              Edge::kNone, Edge::kNone, browser);
-@@ -269,8 +278,11 @@ HorizontalTabStripRegionViewOld::HorizontalTabStripRegionViewOld(
+@@ -270,8 +279,11 @@ HorizontalTabStripRegionViewOld::HorizontalTabStripRegionViewOld(
      combo_button_ = AddChildView(std::move(combo_button));
      combo_button_->SetProperty(
          views::kMarginsKey,
@@ -941,7 +948,7 @@ index 2710e554cb9e6..7c61b7cd72344 100644
    }
    if (tab_strip_action_container) {
      tab_strip_action_container_ =
-@@ -378,14 +390,20 @@ void HorizontalTabStripRegionViewOld::Layout(PassKey) {
+@@ -379,14 +391,20 @@ void HorizontalTabStripRegionViewOld::Layout(PassKey) {
      // negative margins.
      gfx::Size button_size = button_to_paint_to_layer->GetPreferredSize();
  
@@ -965,7 +972,7 @@ index 2710e554cb9e6..7c61b7cd72344 100644
      gfx::Rect button_new_bounds = gfx::Rect(button_new_position, button_size);
  
      // If the tabsearch button is before the tabstrip container, then manually
-@@ -599,10 +617,14 @@ bool HorizontalTabStripRegionViewOld::HasLeadingButtons() const {
+@@ -600,10 +618,14 @@ bool HorizontalTabStripRegionViewOld::HasLeadingButtons() const {
  }
  
  void HorizontalTabStripRegionViewOld::UpdateButtonBorders() {
@@ -981,7 +988,7 @@ index 2710e554cb9e6..7c61b7cd72344 100644
    const int top_inset = extra_vertical_space / 2;
    const int bottom_inset =
        extra_vertical_space - top_inset +
-@@ -658,7 +680,9 @@ void HorizontalTabStripRegionViewOld::UpdateTabStripMargin() {
+@@ -659,7 +681,9 @@ void HorizontalTabStripRegionViewOld::UpdateTabStripMargin() {
  
      tab_strip_right_margin =
          button_to_paint_to_layer->GetPreferredSize().width() +
@@ -992,7 +999,7 @@ index 2710e554cb9e6..7c61b7cd72344 100644
    }
  
    // If the tab search button is before the tab strip, it also overlaps the
-@@ -675,12 +699,17 @@ void HorizontalTabStripRegionViewOld::UpdateTabStripMargin() {
+@@ -676,12 +700,17 @@ void HorizontalTabStripRegionViewOld::UpdateTabStripMargin() {
      combo_button_->layer()->SetFillsBoundsOpaquely(false);
      current_leading_width +=
          combo_button_->GetPreferredSize().width() +
@@ -1013,7 +1020,7 @@ index 2710e554cb9e6..7c61b7cd72344 100644
    }
  
    bool subtract_radius = current_leading_width > 0;
-@@ -714,10 +743,14 @@ void HorizontalTabStripRegionViewOld::AdjustViewBoundsRect(View* view,
+@@ -715,10 +744,14 @@ void HorizontalTabStripRegionViewOld::AdjustViewBoundsRect(View* view,
                                                             int offset) {
    const gfx::Size view_size = view->GetPreferredSize();
    const int x = tab_strip_->x() + TabStyle::Get()->GetBottomExtensionWidth() -
@@ -1031,7 +1038,7 @@ index 2710e554cb9e6..7c61b7cd72344 100644
    view->SetBoundsRect(new_bounds);
  }
  
-@@ -766,8 +799,11 @@ HorizontalTabStripRegionViewNew::HorizontalTabStripRegionViewNew(
+@@ -767,8 +800,11 @@ HorizontalTabStripRegionViewNew::HorizontalTabStripRegionViewNew(
      if (!tabs::IsTabStripComboButtonBeforeTabStrip()) {
        combo_button_->SetProperty(
            views::kMarginsKey,
@@ -1046,7 +1053,7 @@ index 2710e554cb9e6..7c61b7cd72344 100644
  
      if (glic::GlicEnabling::IsProfileEligible(browser_view->GetProfile())) {
 diff --git a/chrome/browser/ui/views/frame/immersive_mode_controller_mac.mm b/chrome/browser/ui/views/frame/immersive_mode_controller_mac.mm
-index 34b52a6fd0401..b71f6ca7b0cd2 100644
+index 9ebb334c429b6..dc9e853678b53 100644
 --- a/chrome/browser/ui/views/frame/immersive_mode_controller_mac.mm
 +++ b/chrome/browser/ui/views/frame/immersive_mode_controller_mac.mm
 @@ -19,6 +19,7 @@
@@ -1065,7 +1072,7 @@ index 34b52a6fd0401..b71f6ca7b0cd2 100644
  #include "ui/gfx/geometry/insets.h"
  #include "ui/gfx/geometry/rect.h"
  #include "ui/gfx/geometry/size.h"
-@@ -104,11 +106,20 @@ void ImmersiveModeControllerMac::SetEnabled(bool enabled) {
+@@ -108,11 +110,20 @@ void ImmersiveModeControllerMac::SetEnabled(bool enabled) {
      // Vertical tab strip should stay visible and will not be reparented to the
      // tab overlay.
      if (separate_tab_strip_ && !browser_view_->ShouldDrawVerticalTabStrip()) {
@@ -1086,7 +1093,7 @@ index 34b52a6fd0401..b71f6ca7b0cd2 100644
        browser_view_->tab_overlay_widget()->SetSize(gfx::Size(
            browser_view_->top_container()->size().width(), tab_widget_height_));
        browser_view_->tab_overlay_widget()->Show();
-@@ -127,7 +138,13 @@ void ImmersiveModeControllerMac::SetEnabled(bool enabled) {
+@@ -131,7 +142,13 @@ void ImmersiveModeControllerMac::SetEnabled(bool enabled) {
        // new window enters fullscreen before it becomes visible).
        browser_view_->tab_strip_view()->SetPosition(gfx::Point());
        browser_view_->tab_strip_view()->SetBorder(
@@ -1102,7 +1109,7 @@ index 34b52a6fd0401..b71f6ca7b0cd2 100644
        views::NativeWidgetMacNSWindowHost* tab_overlay_host =
            views::NativeWidgetMacNSWindowHost::GetFromNativeWindow(
 diff --git a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
-index 87b2cca2a37cf..947c438a175ee 100644
+index 9a3cbaabc1fc2..f34c29553954a 100644
 --- a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
 +++ b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
 @@ -389,6 +389,39 @@ int BrowserViewTabbedLayoutImpl::GetHorizontalTabStripLeadingMargin(
@@ -1183,7 +1190,7 @@ index 462a89218b72f..e35ae35a3d849 100644
    // area to prevent subpixel seams on fractional displays.
    int GetVerticalTabStripContentOverlap() const;
 diff --git a/chrome/browser/ui/views/frame/opaque_browser_frame_view.cc b/chrome/browser/ui/views/frame/opaque_browser_frame_view.cc
-index f826f627b2719..fe8452b57c5b7 100644
+index 774233ee32020..dc3ba0a902678 100644
 --- a/chrome/browser/ui/views/frame/opaque_browser_frame_view.cc
 +++ b/chrome/browser/ui/views/frame/opaque_browser_frame_view.cc
 @@ -295,7 +295,9 @@ void OpaqueBrowserFrameView::MaybeAddAppIconToLayoutParams(
@@ -1223,7 +1230,7 @@ index f826f627b2719..fe8452b57c5b7 100644
        frame_height + info.toolbar_minimum_height,
        top_height + info.tabstrip_preferred_height -
 diff --git a/chrome/browser/ui/views/frame/opaque_browser_frame_view_layout.cc b/chrome/browser/ui/views/frame/opaque_browser_frame_view_layout.cc
-index 56d1635045536..1b5d854992591 100644
+index d408be3897bc9..b6cbffd6c621f 100644
 --- a/chrome/browser/ui/views/frame/opaque_browser_frame_view_layout.cc
 +++ b/chrome/browser/ui/views/frame/opaque_browser_frame_view_layout.cc
 @@ -12,6 +12,7 @@
@@ -1232,9 +1239,9 @@ index 56d1635045536..1b5d854992591 100644
  #include "chrome/browser/ui/views/frame/caption_button_placeholder_container.h"
 +#include "ui/base/ui_base_features.h"
  #include "ui/compositor/layer.h"
+ #include "ui/views/border.h"
  #include "ui/views/controls/button/image_button.h"
- #include "ui/views/controls/label.h"
-@@ -96,14 +97,14 @@ gfx::Size OpaqueBrowserFrameViewLayout::GetMinimumSize(
+@@ -97,14 +98,14 @@ gfx::Size OpaqueBrowserFrameViewLayout::GetMinimumSize(
    // Account for the frame.
    const auto border_insets = FrameBorderInsets(false);
    min_size.Enlarge(border_insets.width(),
@@ -1251,7 +1258,7 @@ index 56d1635045536..1b5d854992591 100644
    auto border_insets = FrameBorderInsets(false);
    return gfx::Rect(
        std::max(0, client_bounds.x() - border_insets.left()),
-@@ -150,6 +151,23 @@ int OpaqueBrowserFrameViewLayout::NonClientTopHeight(bool restored) const {
+@@ -151,6 +152,23 @@ int OpaqueBrowserFrameViewLayout::NonClientTopHeight(bool restored) const {
           kContentEdgeShadowThickness;
  }
  
@@ -1275,7 +1282,7 @@ index 56d1635045536..1b5d854992591 100644
  gfx::Insets OpaqueBrowserFrameViewLayout::FrameEdgeInsets(bool restored) const {
    return IsFrameEdgeVisible(restored) ? RestoredFrameEdgeInsets()
                                        : gfx::Insets();
-@@ -159,7 +177,10 @@ int OpaqueBrowserFrameViewLayout::DefaultCaptionButtonY(bool restored) const {
+@@ -160,7 +178,10 @@ int OpaqueBrowserFrameViewLayout::DefaultCaptionButtonY(bool restored) const {
    // Maximized buttons start at window top, since the window has no border. This
    // offset is for the image (the actual clickable bounds extend all the way to
    // the top to take Fitts' Law into account).
@@ -1287,7 +1294,7 @@ index 56d1635045536..1b5d854992591 100644
  }
  
  int OpaqueBrowserFrameViewLayout::CaptionButtonY(views::FrameButton button_id,
-@@ -179,7 +200,7 @@ gfx::Rect OpaqueBrowserFrameViewLayout::CalculateClientAreaBounds(
+@@ -180,7 +201,7 @@ gfx::Rect OpaqueBrowserFrameViewLayout::CalculateClientAreaBounds(
        (is_window_controls_overlay_enabled_ || is_unframed_mode_enabled_ ||
         delegate_->WebAppButtonHeight() > 0)
            ? border_thickness.top()
@@ -1297,12 +1304,12 @@ index 56d1635045536..1b5d854992591 100644
        border_thickness.left(), top_height,
        std::max(0, width - border_thickness.width()),
 diff --git a/chrome/browser/ui/views/frame/opaque_browser_frame_view_layout.h b/chrome/browser/ui/views/frame/opaque_browser_frame_view_layout.h
-index 4a92fd22a44b2..e4e690f02864f 100644
+index 05c3d3e4be48f..56e97cb69e536 100644
 --- a/chrome/browser/ui/views/frame/opaque_browser_frame_view_layout.h
 +++ b/chrome/browser/ui/views/frame/opaque_browser_frame_view_layout.h
 @@ -86,6 +86,8 @@ class OpaqueBrowserFrameViewLayout : public views::LayoutManager {
    // if the window was restored, regardless of its current state.
-   int NonClientTopHeight(bool restored) const;
+   virtual int NonClientTopHeight(bool restored) const;
  
 +  int GetTabStripInsetsTop(bool restored) const;
 +
@@ -1310,7 +1317,7 @@ index 4a92fd22a44b2..e4e690f02864f 100644
    // are disabled.  If |restored| is true, acts as if the window is restored
    // regardless of the real mode.
 diff --git a/chrome/browser/ui/views/frame/top_container_view.cc b/chrome/browser/ui/views/frame/top_container_view.cc
-index bb6460de5b316..9e342e9f2de37 100644
+index c36e71e08f1a3..5b65b0925da84 100644
 --- a/chrome/browser/ui/views/frame/top_container_view.cc
 +++ b/chrome/browser/ui/views/frame/top_container_view.cc
 @@ -64,7 +64,10 @@ bool TopContainerView::IsPositionInWindowCaption(
@@ -1326,10 +1333,10 @@ index bb6460de5b316..9e342e9f2de37 100644
      return false;
    }
 diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.cc b/chrome/browser/ui/views/location_bar/location_bar_view.cc
-index a6921243f5286..90478d729c9fb 100644
+index 0bf5b0e521edb..f30fcc93b8247 100644
 --- a/chrome/browser/ui/views/location_bar/location_bar_view.cc
 +++ b/chrome/browser/ui/views/location_bar/location_bar_view.cc
-@@ -183,6 +183,7 @@ int IncrementalMinimumWidth(const views::View* view) {
+@@ -182,6 +182,7 @@ int IncrementalMinimumWidth(const views::View* view) {
  
  // The padding between the content setting icons and other trailing decorations.
  constexpr int kContentSettingIntraItemPadding = 8;
@@ -1337,7 +1344,7 @@ index a6921243f5286..90478d729c9fb 100644
  
  // Capsule dimensions and padding for the elevated page action toolbar.
  constexpr int kPageActionCapsuleEdgePadding = 2;
-@@ -240,38 +241,45 @@ LocationBarView::LocationBarView(BrowserWindowInterface* browser,
+@@ -239,38 +240,45 @@ LocationBarView::LocationBarView(BrowserWindowInterface* browser,
        });
    set_suppress_default_focus_handling();
    if (!is_popup_mode_) {
@@ -1415,7 +1422,7 @@ index a6921243f5286..90478d729c9fb 100644
      views::InstallPillHighlightPathGenerator(this);
  
  #if BUILDFLAG(OS_LEVEL_GEOLOCATION_PERMISSION_SUPPORTED)
-@@ -341,10 +349,16 @@ void LocationBarView::Init() {
+@@ -340,10 +348,16 @@ void LocationBarView::Init() {
    const gfx::FontList& font_list = typography_provider.GetFont(
        CONTEXT_OMNIBOX_PRIMARY, views::style::STYLE_PRIMARY);
  
@@ -1436,7 +1443,7 @@ index a6921243f5286..90478d729c9fb 100644
  
    auto location_icon_view =
        std::make_unique<LocationIconView>(omnibox_chip_font_list, this, this);
-@@ -519,7 +533,7 @@ void LocationBarView::Init() {
+@@ -515,7 +529,7 @@ void LocationBarView::Init() {
      page_action_items = page_actions::GetActivePageActionItems(*browser_);
    }
  
@@ -1445,7 +1452,7 @@ index a6921243f5286..90478d729c9fb 100644
    const page_actions::PageActionViewParams page_action_params{
        .icon_size =
            GetLayoutConstant(LayoutConstant::kLocationBarTrailingIconSize),
-@@ -891,7 +905,10 @@ void LocationBarView::Layout(PassKey) {
+@@ -886,7 +900,10 @@ void LocationBarView::Layout(PassKey) {
  
    const bool show_overriding_permission_chip =
        permission_dashboard_view_->GetVisible() && !ShouldShowKeywordBubble();
@@ -1456,7 +1463,7 @@ index a6921243f5286..90478d729c9fb 100644
      leading_decorations.AddDecoration(vertical_padding, location_height, false,
                                        0, /*intra_item_padding=*/0, icon_left,
                                        permission_dashboard_view_);
-@@ -961,7 +978,9 @@ void LocationBarView::Layout(PassKey) {
+@@ -956,7 +973,9 @@ void LocationBarView::Layout(PassKey) {
                            /*edge_padding=*/trailing_decorations_edge_padding);
    for (ContentSettingImageView* view :
         std::views::reverse(content_setting_views_)) {
@@ -1467,7 +1474,7 @@ index a6921243f5286..90478d729c9fb 100644
      add_trailing_decoration(view, intra_item_padding,
                              /*edge_padding=*/trailing_decorations_edge_padding);
    }
-@@ -1242,13 +1261,21 @@ SkColor LocationBarView::GetIconLabelBubbleSurroundingForegroundColor() const {
+@@ -1236,13 +1255,21 @@ SkColor LocationBarView::GetIconLabelBubbleSurroundingForegroundColor() const {
    // fall back to the usual omnibox text color to ensure UI consistency.
    // In either case, all IconLabelBubbleViews situated within the location bar
    // will inherit the selected "surrounding foreground color".
@@ -1492,7 +1499,7 @@ index a6921243f5286..90478d729c9fb 100644
    return 0xFF;
  }
  
-@@ -1530,7 +1557,8 @@ void LocationBarView::RefreshBackground() {
+@@ -1524,7 +1551,8 @@ void LocationBarView::RefreshBackground() {
      // focused.
      background_color_ =
          color_provider->GetColor(kColorOmniboxResultsBackground);
@@ -1502,7 +1509,7 @@ index a6921243f5286..90478d729c9fb 100644
      // Under CR23 guidelines, if the Omnibox is unfocused, but still contains
      // in-progress user input, the background color matches the popup (unless
      // high-contrast mode is enabled).
-@@ -1540,6 +1568,16 @@ void LocationBarView::RefreshBackground() {
+@@ -1534,6 +1562,16 @@ void LocationBarView::RefreshBackground() {
    }
  
    SkColor border_color = SK_ColorTRANSPARENT;
@@ -1786,10 +1793,10 @@ index 6f6ba99aa3d02..7dd5be7217d5f 100644
            : vector_icons::kSubmenuArrowChromeRefreshOldIcon,
        ui::kColorIcon, kIconSize);
 diff --git a/chrome/browser/ui/views/side_panel/side_panel.cc b/chrome/browser/ui/views/side_panel/side_panel.cc
-index 006aa6a795e69..f907b5d13c7ef 100644
+index 47c0674daf815..bc55b7e95f9bf 100644
 --- a/chrome/browser/ui/views/side_panel/side_panel.cc
 +++ b/chrome/browser/ui/views/side_panel/side_panel.cc
-@@ -73,7 +73,7 @@ constexpr BrowserAnimationGroup kAnimationGroup =
+@@ -76,7 +76,7 @@ constexpr BrowserAnimationGroup kAnimationGroup =
  // This thickness includes the solid-color background and the inner round-rect
  // border-color stroke. It does not include the outer-color separator.
  int GetBorderThickness() {
@@ -1830,7 +1837,7 @@ index bb32b3f6b8acf..5990140377a40 100644
    const int resize_handle_left_margin = 2;
    SetProperty(views::kMarginsKey,
 diff --git a/chrome/browser/ui/views/tabs/common/horizontal_tab_style_views.cc b/chrome/browser/ui/views/tabs/common/horizontal_tab_style_views.cc
-index eb4c423198c59..60729ab0f3c72 100644
+index 9cff104454b65..a801d73e0b4b6 100644
 --- a/chrome/browser/ui/views/tabs/common/horizontal_tab_style_views.cc
 +++ b/chrome/browser/ui/views/tabs/common/horizontal_tab_style_views.cc
 @@ -29,6 +29,7 @@
@@ -1868,7 +1875,7 @@ index eb4c423198c59..60729ab0f3c72 100644
        // Don't round the top corners to avoid creating dead space between tabs.
        top_left_corner_radius = 0;
        top_right_corner_radius = 0;
-@@ -782,6 +783,10 @@ void HorizontalTabStyleViews::PaintTabBackgroundFill(
+@@ -799,6 +800,10 @@ void HorizontalTabStyleViews::PaintTabBackgroundFill(
      flags.setAntiAlias(true);
  
      flags.setColor(GetCurrentTabBackgroundColor(selection_state, false));
@@ -1879,7 +1886,7 @@ index eb4c423198c59..60729ab0f3c72 100644
      canvas->DrawRect(gfx::ScaleToEnclosingRect(
                           delegate_->GetView()->GetLocalBounds(), scale),
                       flags);
-@@ -961,13 +966,13 @@ std::optional<SkPath> HorizontalTabStyleViews::GetPinnedPath(
+@@ -989,13 +994,13 @@ std::optional<SkPath> HorizontalTabStyleViews::GetPinnedPath(
    float bottom_right_corner_radius = content_corner_radius;
    float tab_height = GetLayoutConstant(LayoutConstant::kTabHeight) * scale;
  
@@ -1928,10 +1935,10 @@ index 7c2888d98d1c2..bf8515547f518 100644
                     : vector_icons::kExpandMoreOldIcon)));
    }
 diff --git a/chrome/browser/ui/views/tabs/shared/tab_strip_flat_edge_button.cc b/chrome/browser/ui/views/tabs/shared/tab_strip_flat_edge_button.cc
-index 688dc40aba00e..1b00b4b8a7daf 100644
+index 62ec2c05ad293..45c805c3d0e7a 100644
 --- a/chrome/browser/ui/views/tabs/shared/tab_strip_flat_edge_button.cc
 +++ b/chrome/browser/ui/views/tabs/shared/tab_strip_flat_edge_button.cc
-@@ -131,6 +131,28 @@ void TabStripFlatEdgeButton::SetIconOpacity(float opacity) {
+@@ -162,6 +162,25 @@ void TabStripFlatEdgeButton::SetIconOpacity(float opacity) {
    image_container_view()->layer()->SetOpacity(opacity);
  }
  
@@ -1941,10 +1948,7 @@ index 688dc40aba00e..1b00b4b8a7daf 100644
 +    return;
 +  }
 +  use_thorium_2024_style_ = use_thorium_2024_style;
-+  SetProperty(views::kHighlightPathGeneratorKey,
-+              std::make_unique<views::RoundRectHighlightPathGenerator>(
-+                  gfx::Insets(), GetButtonCornerRadii()));
-+  views::InkDrop::Get(this)->GetInkDrop()->HostSizeChanged(size());
++  UpdateHighlightPathAndInkDrop();
 +
 +  const std::optional<ui::ImageModel>& model =
 +      GetImageModel(views::Button::STATE_NORMAL);
@@ -1960,7 +1964,7 @@ index 688dc40aba00e..1b00b4b8a7daf 100644
  void TabStripFlatEdgeButton::SetExpansionFactor(float factor) {
    if (expansion_factor_ == factor) {
      return;
-@@ -290,20 +312,31 @@ void TabStripFlatEdgeButton::RemovedFromWidget() {
+@@ -350,20 +369,31 @@ void TabStripFlatEdgeButton::SetForegroundFrameInactiveColorId(
  }
  
  ui::ColorId TabStripFlatEdgeButton::GetForegroundColor() const {
@@ -1970,8 +1974,8 @@ index 688dc40aba00e..1b00b4b8a7daf 100644
 +               : kColorNewTabButtonCRForegroundFrameInactive;
 +  }
    return GetWidget() && GetWidget()->ShouldPaintAsActive()
-              ? kColorTabSearchButtonCRForegroundFrameActive
-              : kColorTabSearchButtonCRForegroundFrameInactive;
+              ? foreground_frame_active_color_id_
+              : foreground_frame_inactive_color_id_;
  }
  
  ui::ColorId TabStripFlatEdgeButton::GetBackgroundColor() const {
@@ -1995,27 +1999,27 @@ index 688dc40aba00e..1b00b4b8a7daf 100644
                                       (1.0f - flat_edge_factor_));
  
 diff --git a/chrome/browser/ui/views/tabs/shared/tab_strip_flat_edge_button.h b/chrome/browser/ui/views/tabs/shared/tab_strip_flat_edge_button.h
-index c2271152f440a..d9b8f2def16bb 100644
+index 536c7a0b9f578..0bca448bf4fc6 100644
 --- a/chrome/browser/ui/views/tabs/shared/tab_strip_flat_edge_button.h
 +++ b/chrome/browser/ui/views/tabs/shared/tab_strip_flat_edge_button.h
-@@ -42,6 +42,7 @@ class TabStripFlatEdgeButton : public views::LabelButton,
-   void UpdateIcon(const ui::ImageModel& icon_image);
-   void SetInsets(const gfx::Insets& insets);
+@@ -45,6 +45,7 @@ class TabStripFlatEdgeButton : public views::LabelButton,
+   void SetOuterInsets(const gfx::Insets& outer_insets);
+   void SetExtendHitTestToTop(bool extend_hit_test_to_top);
    void SetIconOpacity(float opacity);
 +  void SetUseThorium2024Style(bool use_thorium_2024_style);
    void SetPaintTransparent(bool paint_transparent);
  
-   void SetExpansionFactor(float factor);
-@@ -96,6 +97,7 @@ class TabStripFlatEdgeButton : public views::LabelButton,
-   std::optional<float> corner_radius_;
-   bool paint_transparent_ = false;
+   void SetForegroundFrameActiveColorId(ui::ColorId color_id);
+@@ -121,6 +122,7 @@ class TabStripFlatEdgeButton : public views::LabelButton,
+   ui::ColorId foreground_frame_active_color_id_;
+   ui::ColorId foreground_frame_inactive_color_id_;
    base::CallbackListSubscription paint_as_active_subscription_;
 +  bool use_thorium_2024_style_ = false;
  
    base::RepeatingClosureList will_invoke_action_callback_list_;
  };
 diff --git a/chrome/browser/ui/views/tabs/tab.cc b/chrome/browser/ui/views/tabs/tab.cc
-index ab27182daab34..1d35c9331c6b2 100644
+index 85352d10bf703..fc5b840a11935 100644
 --- a/chrome/browser/ui/views/tabs/tab.cc
 +++ b/chrome/browser/ui/views/tabs/tab.cc
 @@ -1,4 +1,4 @@
@@ -2079,7 +2083,7 @@ index ab27182daab34..1d35c9331c6b2 100644
        }
      }
      const gfx::Size image_size = alert_indicator_button_->GetPreferredSize();
-@@ -1303,6 +1318,9 @@ void Tab::UpdateIconVisibility() {
+@@ -1302,6 +1317,9 @@ void Tab::UpdateIconVisibility() {
    // a non-narrow tab.
    if (!closing_) {
      center_icon_ = false;
@@ -2089,7 +2093,7 @@ index ab27182daab34..1d35c9331c6b2 100644
    }
  
    showing_icon_ = showing_alert_indicator_ = false;
-@@ -1341,6 +1359,9 @@ void Tab::UpdateIconVisibility() {
+@@ -1340,6 +1358,9 @@ void Tab::UpdateIconVisibility() {
      // While animating to or from the pinned state, pinned tabs are rendered as
      // normal tabs. Force the extra padding on so the favicon doesn't jitter
      // left and then back right again as it resizes through layout regimes.
@@ -2099,7 +2103,7 @@ index ab27182daab34..1d35c9331c6b2 100644
      extra_alert_indicator_padding_ = true;
      return;
    }
-@@ -1454,6 +1475,16 @@ void Tab::UpdateIconVisibility() {
+@@ -1453,6 +1474,16 @@ void Tab::UpdateIconVisibility() {
      }
    }
  
@@ -2153,7 +2157,7 @@ index 5b68946051efe..61138fceaba50 100644
        gfx::Insets(extra_height / 2) + *GetProperty(views::kInternalPaddingKey);
  
 diff --git a/chrome/browser/ui/webui/webui_toolbar/webui_toolbar_layout_css_helper.cc b/chrome/browser/ui/webui/webui_toolbar/webui_toolbar_layout_css_helper.cc
-index 24b2e9f52f845..08c241168265a 100644
+index 7f0365c053f5a..70ff5bedfe0c3 100644
 --- a/chrome/browser/ui/webui/webui_toolbar/webui_toolbar_layout_css_helper.cc
 +++ b/chrome/browser/ui/webui/webui_toolbar/webui_toolbar_layout_css_helper.cc
 @@ -125,6 +125,14 @@ std::string_view LayoutConstantToCssVarName(LayoutConstant layout_constant) {
@@ -2172,7 +2176,7 @@ index 24b2e9f52f845..08c241168265a 100644
        return "--tab-separator-height";
      case kTabPreTitlePadding:
 diff --git a/content/browser/webui/web_ui_url_loader_factory.cc b/content/browser/webui/web_ui_url_loader_factory.cc
-index ad442ac70ed66..c51d610bede43 100644
+index c39f083e9d2da..662f21977939c 100644
 --- a/content/browser/webui/web_ui_url_loader_factory.cc
 +++ b/content/browser/webui/web_ui_url_loader_factory.cc
 @@ -19,6 +19,7 @@
@@ -2237,10 +2241,10 @@ index ad442ac70ed66..c51d610bede43 100644
    // time metrics.
    if (!webui::SendData(std::move(headers), std::move(client_remote),
 diff --git a/ui/base/ui_base_features.cc b/ui/base/ui_base_features.cc
-index 5e5579c18f35a..cadba6f44ee2a 100644
+index beb929426064b..ea821c2a8ca68 100644
 --- a/ui/base/ui_base_features.cc
 +++ b/ui/base/ui_base_features.cc
-@@ -425,6 +425,14 @@ bool IsVariableRefreshRateAlwaysOn() {
+@@ -431,6 +431,14 @@ bool IsVariableRefreshRateAlwaysOn() {
    return base::FeatureList::IsEnabled(kEnableVariableRefreshRateAlwaysOn);
  }
  
@@ -2255,7 +2259,7 @@ index 5e5579c18f35a..cadba6f44ee2a 100644
  BASE_FEATURE(kBubbleMetricsApi, base::FEATURE_DISABLED_BY_DEFAULT);
  
  #if BUILDFLAG(IS_WIN)
-@@ -512,6 +520,13 @@ BASE_FEATURE_PARAM(int,
+@@ -518,6 +526,13 @@ BASE_FEATURE_PARAM(int,
  
  BASE_FEATURE(kDesktopGlowUp, base::FEATURE_DISABLED_BY_DEFAULT);
  
@@ -2269,7 +2273,7 @@ index 5e5579c18f35a..cadba6f44ee2a 100644
  BASE_FEATURE(kGlassFrame, base::FEATURE_DISABLED_BY_DEFAULT);
  BASE_FEATURE_PARAM(bool, kGlassExpandOnHoverEnabled, &kGlassFrame, true);
  BASE_FEATURE_PARAM(bool, kGlassFrameEnabledByDefault, &kGlassFrame, true);
-@@ -553,12 +568,17 @@ bool IsGlassFrameEnabled() {
+@@ -570,12 +585,17 @@ bool IsGlassFrameEnabled() {
  }
  
  bool IsRoundedIconsEnabled() {
@@ -2290,10 +2294,10 @@ index 5e5579c18f35a..cadba6f44ee2a 100644
  
  bool IsColorIdCssStyleSheetOptimizationEnabled() {
 diff --git a/ui/base/ui_base_features.h b/ui/base/ui_base_features.h
-index f592bd2f106fe..6d7a66009dac5 100644
+index 0d263b283078c..5924159a09622 100644
 --- a/ui/base/ui_base_features.h
 +++ b/ui/base/ui_base_features.h
-@@ -248,6 +248,10 @@ COMPONENT_EXPORT(UI_BASE_FEATURES)
+@@ -250,6 +250,10 @@ COMPONENT_EXPORT(UI_BASE_FEATURES)
  BASE_DECLARE_FEATURE(kEnableVariableRefreshRateAlwaysOn);
  COMPONENT_EXPORT(UI_BASE_FEATURES) bool IsVariableRefreshRateAlwaysOn();
  
@@ -2304,7 +2308,7 @@ index f592bd2f106fe..6d7a66009dac5 100644
  COMPONENT_EXPORT(UI_BASE_FEATURES)
  BASE_DECLARE_FEATURE(kBubbleMetricsApi);
  
-@@ -331,6 +335,10 @@ BASE_DECLARE_FEATURE_PARAM(int, kCompensationAcceptableLatencyMs);
+@@ -333,6 +337,10 @@ BASE_DECLARE_FEATURE_PARAM(int, kCompensationAcceptableLatencyMs);
  // All feature flags associated with Glow Up, apart from those in ui_features.h
  COMPONENT_EXPORT(UI_BASE_FEATURES)
  BASE_DECLARE_FEATURE(kDesktopGlowUp);
@@ -2316,7 +2320,7 @@ index f592bd2f106fe..6d7a66009dac5 100644
  BASE_DECLARE_FEATURE(kGlassFrame);
  COMPONENT_EXPORT(UI_BASE_FEATURES)
 diff --git a/ui/color/color_mixers.cc b/ui/color/color_mixers.cc
-index 582a733e38453..9af3d374e9908 100644
+index 2c201cf798124..6bdf710062791 100644
 --- a/ui/color/color_mixers.cc
 +++ b/ui/color/color_mixers.cc
 @@ -5,6 +5,11 @@
@@ -2331,8 +2335,8 @@ index 582a733e38453..9af3d374e9908 100644
  #include "ui/color/core_default_color_mixer.h"
  #include "ui/color/css_system_color_mixer.h"
  #include "ui/color/fluent_ui_color_mixer.h"
-@@ -30,8 +35,25 @@ void AddColorMixers(ColorProvider* provider, const ColorProviderKey& key) {
- #endif
+@@ -23,8 +28,25 @@ void AddColorMixers(ColorProvider* provider, const ColorProviderKey& key) {
+   AddSysColorMixer(provider, key);
    AddCoreDefaultColorMixer(provider, key);
    AddNativeCoreColorMixer(provider, key);
 -  AddUiColorMixer(provider, key);
@@ -2674,10 +2678,10 @@ index 6adf6820549eb..fccccfcc317fe 100644
  }
  
 diff --git a/ui/views/controls/menu/menu_config.cc b/ui/views/controls/menu/menu_config.cc
-index c0bb621bd44e6..235f02903915f 100644
+index d4caeefc5d435..3a8c720d839e9 100644
 --- a/ui/views/controls/menu/menu_config.cc
 +++ b/ui/views/controls/menu/menu_config.cc
-@@ -88,17 +88,18 @@ bool MenuConfig::ShouldUseBubbleBorderForMenu(
+@@ -97,17 +97,18 @@ bool MenuConfig::ShouldUseBubbleBorderForMenu(
  }
  
  void MenuConfig::InitCommon() {
@@ -2889,10 +2893,10 @@ index a2dae078ccbd3..0ecd33a3af66e 100644
    use_bubble_border = corner_radius > 0;
  }
 diff --git a/ui/views/controls/menu/menu_item_view.cc b/ui/views/controls/menu/menu_item_view.cc
-index 2d366c27bd6b2..cc9d10df0c21d 100644
+index b437b04ba1cae..e656286d85de7 100644
 --- a/ui/views/controls/menu/menu_item_view.cc
 +++ b/ui/views/controls/menu/menu_item_view.cc
-@@ -1896,11 +1896,13 @@ void MenuItemView::UpdateSelectionBasedState(bool paint_as_selected) {
+@@ -2010,11 +2010,13 @@ void MenuItemView::UpdateSelectionBasedState(bool paint_as_selected) {
                                     ? *submenu_arrow_color_id_
                                     : ui::kColorMenuIconDisabled)
              : ui::ColorVariant(colors.icon_color);
@@ -2911,7 +2915,7 @@ index 2d366c27bd6b2..cc9d10df0c21d 100644
    MenuDelegate* delegate = GetDelegate();
    if (type_ == Type::kCheckbox && delegate &&
 diff --git a/ui/views/controls/tree/tree_view.cc b/ui/views/controls/tree/tree_view.cc
-index 2737eea4d9df5..0717ccd938566 100644
+index 161bade0e95e9..b601c16c702ca 100644
 --- a/ui/views/controls/tree/tree_view.cc
 +++ b/ui/views/controls/tree/tree_view.cc
 @@ -110,14 +110,28 @@ TreeView::TreeView()
@@ -2951,7 +2955,7 @@ index 2737eea4d9df5..0717ccd938566 100644
  
    SetInitialAccessibilityAttributes();
  }
-@@ -1270,10 +1284,14 @@ void TreeView::PaintNodeIcon(gfx::Canvas* canvas,
+@@ -1268,10 +1282,14 @@ void TreeView::PaintNodeIcon(gfx::Canvas* canvas,
                               InternalNode* node,
                               const gfx::Rect& bounds) {
    int icon_x = kArrowRegionSize + kImagePadding;
@@ -3046,7 +3050,7 @@ index d7de55490564c..4806ad37bb2a1 100644
    DCHECK_NE(token, ShapeSysTokens::kDefault)
        << "kDefault token means there is a missing mapping between shape tokens";
 diff --git a/ui/webui/resources/cr_elements/cr_button/cr_button.css b/ui/webui/resources/cr_elements/cr_button/cr_button.css
-index fac023087a87a..64e5b686b2f0e 100644
+index 08dbfeb5f3442..e48cf6550a6e1 100644
 --- a/ui/webui/resources/cr_elements/cr_button/cr_button.css
 +++ b/ui/webui/resources/cr_elements/cr_button/cr_button.css
 @@ -48,6 +48,10 @@
@@ -3057,7 +3061,7 @@ index fac023087a87a..64e5b686b2f0e 100644
 +  border-radius: 4px;
 +}
 +
- :host(.action-button) {
+ :host(.action-button:not(.tonal-button)) {
    --cr-button-background-color: var(--color-button-background-prominent,
        var(--cr-fallback-color-primary));
 @@ -97,6 +101,10 @@
