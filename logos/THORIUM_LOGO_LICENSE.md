@@ -22,6 +22,9 @@ This license applies to the Thorium logo artwork contained in:
   `logos/NEW/x2/`;
 - the layered Thorium application-icon sources under
   `src/chrome/app/theme/chromium/mac/AppIcon.icon/`;
+- the monochrome Thorium roundel in Android's
+  `chrome/android/java/res_chromium_base/drawable/themed_app_icon.xml`, maintained
+  in [`android-thorium-branding.patch`](../other/android-thorium-branding.patch);
 - copies and generated format or resolution variants of the covered Thorium
   logo artwork under Thorium's `src/` overlay and release packaging resources.
 

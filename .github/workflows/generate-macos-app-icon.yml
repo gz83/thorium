@@ -34,9 +34,15 @@ jobs:
           mkdir macos-app-icon
           cp src/chrome/app/theme/chromium/mac/Assets.car macos-app-icon/
           cp src/chrome/app/theme/chromium/mac/app.icns macos-app-icon/
-          cp -R \
-            src/chrome/app/theme/chromium/mac/Assets.xcassets/Icon.iconset \
-            macos-app-icon/DocumentBadge.iconset
+          python3 - <<'PY'
+          from pathlib import Path
+          from infra.resource_aliases import copy_resource_tree
+          copy_resource_tree(
+              Path.cwd(),
+              "chrome/app/theme/chromium/mac/Assets.xcassets/Icon.iconset",
+              Path("macos-app-icon/DocumentBadge.iconset"),
+          )
+          PY
           iconutil -c iconset \
             src/chrome/app/theme/chromium/mac/app.icns \
             -o macos-app-icon/Thorium.iconset

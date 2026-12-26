@@ -263,6 +263,135 @@ index cab082f98af7d..bd74b18133840 100644
                kArrowSize, color_provider->GetColor(kColorAshButtonIconColor)),
            static_cast<int>(arrow_x), static_cast<int>(arrow_y));
      }
+diff --git a/chrome/android/chrome_java_resources.gni b/chrome/android/chrome_java_resources.gni
+index fdc41e5bd28e2..03f2b2666c97d 100644
+--- a/chrome/android/chrome_java_resources.gni
++++ b/chrome/android/chrome_java_resources.gni
+@@ -70,6 +70,7 @@ chrome_java_resources = [
+   "java/res/drawable-hdpi/ic_place_googblue_36dp.png",
+   "java/res/drawable-hdpi/ic_spark_4c_16dp.png",
+   "java/res/drawable-hdpi/incognito_splash.png",
++  "java/res/drawable-hdpi/incognito_splash_thorium.png",
+   "java/res/drawable-hdpi/menu_update.png",
+   "java/res/drawable-hdpi/offline_pin.png",
+   "java/res/drawable-hdpi/open_in_new_tab.png",
+@@ -106,6 +107,7 @@ chrome_java_resources = [
+   "java/res/drawable-mdpi/ic_place_googblue_36dp.png",
+   "java/res/drawable-mdpi/ic_spark_4c_16dp.png",
+   "java/res/drawable-mdpi/incognito_splash.png",
++  "java/res/drawable-mdpi/incognito_splash_thorium.png",
+   "java/res/drawable-mdpi/menu_update.png",
+   "java/res/drawable-mdpi/offline_pin.png",
+   "java/res/drawable-mdpi/open_in_new_tab.png",
+@@ -144,6 +146,7 @@ chrome_java_resources = [
+   "java/res/drawable-xhdpi/ic_place_googblue_36dp.png",
+   "java/res/drawable-xhdpi/ic_spark_4c_16dp.png",
+   "java/res/drawable-xhdpi/incognito_splash.png",
++  "java/res/drawable-xhdpi/incognito_splash_thorium.png",
+   "java/res/drawable-xhdpi/menu_update.png",
+   "java/res/drawable-xhdpi/offline_pin.png",
+   "java/res/drawable-xhdpi/open_in_new_tab.png",
+@@ -179,6 +182,7 @@ chrome_java_resources = [
+   "java/res/drawable-xxhdpi/ic_place_googblue_36dp.png",
+   "java/res/drawable-xxhdpi/ic_spark_4c_16dp.png",
+   "java/res/drawable-xxhdpi/incognito_splash.png",
++  "java/res/drawable-xxhdpi/incognito_splash_thorium.png",
+   "java/res/drawable-xxhdpi/menu_update.png",
+   "java/res/drawable-xxhdpi/offline_pin.png",
+   "java/res/drawable-xxhdpi/open_in_new_tab.png",
+@@ -212,6 +216,7 @@ chrome_java_resources = [
+   "java/res/drawable-xxxhdpi/ic_place_googblue_36dp.png",
+   "java/res/drawable-xxxhdpi/ic_spark_4c_16dp.png",
+   "java/res/drawable-xxxhdpi/incognito_splash.png",
++  "java/res/drawable-xxxhdpi/incognito_splash_thorium.png",
+   "java/res/drawable-xxxhdpi/menu_update.png",
+   "java/res/drawable-xxxhdpi/offline_pin.png",
+   "java/res/drawable-xxxhdpi/open_in_new_tab.png",
+diff --git a/chrome/android/java/res/values/colors.xml b/chrome/android/java/res/values/colors.xml
+index fa678a4366bff..11a42861c70b2 100644
+--- a/chrome/android/java/res/values/colors.xml
++++ b/chrome/android/java/res/values/colors.xml
+@@ -102,4 +102,7 @@ found in the LICENSE file.
+     <color name="settings_icon_on_orange_container">@color/settings_icon_orange_30</color>
+     <color name="settings_icon_cyan_container">@color/tab_group_card_primary_color_cyan_light_gm3</color>
+     <color name="settings_icon_on_cyan_container">@color/settings_icon_cyan_30</color>
++
++    <!-- Custom icon colors, used unless disable-thorium-icons is enabled. -->
++    <color name="thorium_warning_icon_color">#FBBC04</color>
+ </resources>
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ntp/IncognitoDescriptionView.java b/chrome/android/java/src/org/chromium/chrome/browser/ntp/IncognitoDescriptionView.java
+index 9b3f3fb254232..d7b202d1adffa 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/ntp/IncognitoDescriptionView.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/ntp/IncognitoDescriptionView.java
+@@ -22,6 +22,7 @@ import androidx.annotation.IdRes;
+ import androidx.annotation.StringRes;
+ 
+ import org.chromium.base.Callback;
++import org.chromium.base.CommandLine;
+ import org.chromium.base.ContextUtils;
+ import org.chromium.build.annotations.NullMarked;
+ import org.chromium.build.annotations.Nullable;
+@@ -130,6 +131,17 @@ public class IncognitoDescriptionView extends LinearLayout {
+ 
+         mContainer = findViewById(R.id.new_tab_incognito_container);
+         mIcon = findViewById(R.id.new_tab_incognito_icon);
++        boolean disableThoriumIcons =
++                CommandLine.getInstance().hasSwitch("disable-thorium-icons");
++        mIcon.setImageResource(
++                disableThoriumIcons
++                        ? R.drawable.incognito_splash
++                        : R.drawable.incognito_splash_thorium);
++        // Preserve the custom artwork's colors instead of applying the XML tint.
++        mIcon.setImageTintList(
++                disableThoriumIcons
++                        ? getContext().getColorStateList(R.color.ntp_incognito_icon_color)
++                        : null);
+         mHeader = findViewById(R.id.new_tab_incognito_title);
+         mSubtitle = findViewById(R.id.new_tab_incognito_subtitle);
+         mLearnMore = findViewById(R.id.learn_more);
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/payments/ui/PaymentRequestSection.java b/chrome/android/java/src/org/chromium/chrome/browser/payments/ui/PaymentRequestSection.java
+index be83975d36457..aea513a66142f 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/payments/ui/PaymentRequestSection.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/payments/ui/PaymentRequestSection.java
+@@ -36,6 +36,7 @@ import androidx.annotation.VisibleForTesting;
+ import androidx.core.view.MarginLayoutParamsCompat;
+ import androidx.gridlayout.widget.GridLayout;
+ 
++import org.chromium.base.CommandLine;
+ import org.chromium.build.annotations.EnsuresNonNullIf;
+ import org.chromium.build.annotations.Initializer;
+ import org.chromium.build.annotations.NullMarked;
+@@ -961,7 +962,11 @@ public abstract class PaymentRequestSection extends LinearLayout implements View
+                     int drawableTint;
+                     if (mRowType == OPTION_ROW_TYPE_WARNING) {
+                         drawableId = R.drawable.ic_warning_white_24dp;
+-                        drawableTint = R.color.default_text_color_error;
++                        // Apply the custom warning color here; the drawable's fill is tinted.
++                        drawableTint =
++                                CommandLine.getInstance().hasSwitch("disable-thorium-icons")
++                                        ? R.color.default_text_color_error
++                                        : R.color.thorium_warning_icon_color;
+                     } else {
+                         drawableId = R.drawable.plus;
+                         drawableTint = R.color.default_icon_color_accent1_tint_list;
+diff --git a/chrome/app/theme/theme_resources.grd b/chrome/app/theme/theme_resources.grd
+index dbcb2eefc800f..8786084aed390 100644
+--- a/chrome/app/theme/theme_resources.grd
++++ b/chrome/app/theme/theme_resources.grd
+@@ -102,10 +102,13 @@
+       </if>
+       <if expr="not is_android">
+         <structure type="chrome_scaled_image" name="IDR_INCOGNITO_DATA_NOT_SAVED_HEADER_DARK" file="common/incognito_data_not_saved_header_dark.png" />
++        <structure type="chrome_scaled_image" name="IDR_INCOGNITO_DATA_NOT_SAVED_HEADER_DARK_THORIUM" file="common/incognito_data_not_saved_header_dark_thorium.png" />
+         <structure type="chrome_scaled_image" name="IDR_INCOGNITO_DATA_NOT_SAVED_HEADER_LIGHT" file="common/incognito_data_not_saved_header_light.png" />
++        <structure type="chrome_scaled_image" name="IDR_INCOGNITO_DATA_NOT_SAVED_HEADER_LIGHT_THORIUM" file="common/incognito_data_not_saved_header_light_thorium.png" />
+         <structure type="chrome_scaled_image" name="IDR_ISOLATED_DATA_NOT_SAVED_HEADER" file="common/isolated_data_not_saved_header.png" />
+       </if>
+       <structure type="chrome_scaled_image" name="IDR_INCOGNITO_WHITE_CIRCLE" file="common/incognito_white_circle.png" />
++      <structure type="chrome_scaled_image" name="IDR_INCOGNITO_WHITE_CIRCLE_THORIUM" file="common/incognito_white_circle_thorium.png" />
+       <structure type="chrome_scaled_image" name="IDR_MANAGEMENT_FAVICON" file="common/favicon_management.png" />
+       <if expr="not is_android">
+         <structure type="chrome_scaled_image" name="IDR_IWA_DEV_ICON" file="common/iwa_dev_icon.png" />
 diff --git a/chrome/browser/ash/app_list/app_context_menu.cc b/chrome/browser/ash/app_list/app_context_menu.cc
 index f3333aaaedb73..4dd1084b1ba43 100644
 --- a/chrome/browser/ash/app_list/app_context_menu.cc
@@ -508,6 +637,31 @@ index 84bb332754c40..bb51e07fb1627 100644
    AddSeparator(ui::NORMAL_SEPARATOR);
    AddItemWithStringIdAndIcon(
        kIndigoOpenSettingsCommand, IDS_INDIGO_ANCHORED_MESSAGE_MENU_SETTINGS,
+diff --git a/chrome/browser/media/chrome_media_session_client.cc b/chrome/browser/media/chrome_media_session_client.cc
+index 8ccf1bc44cfea..2cd19689f64ba 100644
+--- a/chrome/browser/media/chrome_media_session_client.cc
++++ b/chrome/browser/media/chrome_media_session_client.cc
+@@ -4,6 +4,7 @@
+ 
+ #include "chrome_media_session_client.h"
+ 
++#include "base/command_line.h"
+ #include "chrome/browser/profiles/profile.h"
+ #include "chrome/grit/generated_resources.h"
+ #include "chrome/grit/theme_resources.h"
+@@ -41,7 +42,11 @@ std::u16string ChromeMediaSessionClient::GetAlbumPlaceholder() const {
+ }
+ 
+ SkBitmap ChromeMediaSessionClient::GetThumbnailPlaceholder() const {
++  const int resource_id =
++      base::CommandLine::ForCurrentProcess()->HasSwitch("disable-thorium-icons")
++          ? IDR_INCOGNITO_WHITE_CIRCLE
++          : IDR_INCOGNITO_WHITE_CIRCLE_THORIUM;
+   return *ui::ResourceBundle::GetSharedInstance()
+-              .GetImageSkiaNamed(IDR_INCOGNITO_WHITE_CIRCLE)
++              .GetImageSkiaNamed(resource_id)
+               ->bitmap();
+ }
 diff --git a/chrome/browser/resources/inspect/inspect.css b/chrome/browser/resources/inspect/inspect.css
 index 6c1e1061cd56c..42c21c506d175 100644
 --- a/chrome/browser/resources/inspect/inspect.css
@@ -682,6 +836,63 @@ index ccd6226c1eda3..770b30d4331ff 100644
      case ash::USE_LAUNCH_TYPE_REGULAR:
      case ash::USE_LAUNCH_TYPE_WINDOW:
      case ash::USE_LAUNCH_TYPE_TABBED_WINDOW:
+diff --git a/chrome/browser/ui/bookmarks/bookmark_utils.cc b/chrome/browser/ui/bookmarks/bookmark_utils.cc
+index ba4aeca77947f..bf3d8daf73a03 100644
+--- a/chrome/browser/ui/bookmarks/bookmark_utils.cc
++++ b/chrome/browser/ui/bookmarks/bookmark_utils.cc
+@@ -7,6 +7,7 @@
+ #include <stddef.h>
+ 
+ #include "base/check.h"
++#include "base/command_line.h"
+ #include "base/memory/raw_ptr.h"
+ #include "base/strings/utf_string_conversions.h"
+ #include "chrome/browser/bookmarks/bookmark_merged_surface_service.h"
+@@ -295,10 +296,13 @@ bool CanAllBeEditedByUser(
+ 
+ ui::ImageModel GetBookmarkFolderIcon(BookmarkFolderIconType icon_type,
+                                      ui::ColorVariant color) {
+-  const bool thorium_2024 = features::IsThorium2024();
++  const bool use_thorium_folder_icons =
++      features::IsThorium2024() &&
++      !base::CommandLine::ForCurrentProcess()->HasSwitch(
++          "disable-thorium-icons");
+ 
+ #if BUILDFLAG(IS_WIN)
+-  if (thorium_2024) {
++  if (use_thorium_folder_icons) {
+     const int default_id = (icon_type == BookmarkFolderIconType::kNormal)
+                                ? IDR_THORIUM_FOLDER_CLOSED
+                                : IDR_BOOKMARK_BAR_FOLDER_MANAGED;
+@@ -306,7 +310,8 @@ ui::ImageModel GetBookmarkFolderIcon(BookmarkFolderIconType icon_type,
+         *ui::ResourceBundle::GetSharedInstance().GetImageSkiaNamed(default_id));
+   }
+ #elif BUILDFLAG(IS_LINUX)
+-  if (thorium_2024 && icon_type == BookmarkFolderIconType::kNormal) {
++  if (use_thorium_folder_icons &&
++      icon_type == BookmarkFolderIconType::kNormal) {
+     return ui::ImageModel::FromImageSkia(
+         *ui::ResourceBundle::GetSharedInstance().GetImageSkiaNamed(
+             IDR_THORIUM_FOLDER_CLOSED));
+@@ -315,12 +320,13 @@ ui::ImageModel GetBookmarkFolderIcon(BookmarkFolderIconType icon_type,
+ 
+   const gfx::VectorIcon* icon_id;
+   if (icon_type == BookmarkFolderIconType::kNormal) {
+-    icon_id = thorium_2024 ? &vector_icons::kBookmarkFolderIcon
+-                           : &(features::IsRoundedIconsEnabled()
+-                                   ? vector_icons::kFolderFlippableIcon
+-                                   : vector_icons::kFolderChromeRefreshOldIcon);
++    icon_id = use_thorium_folder_icons
++                  ? &vector_icons::kBookmarkFolderIcon
++                  : &(features::IsRoundedIconsEnabled()
++                          ? vector_icons::kFolderFlippableIcon
++                          : vector_icons::kFolderChromeRefreshOldIcon);
+   } else {
+-    icon_id = thorium_2024
++    icon_id = use_thorium_folder_icons
+                   ? &vector_icons::kFolderManagedIcon
+                   : &(features::IsRoundedIconsEnabled()
+                           ? vector_icons::kFolderManagedFlippableIcon
 diff --git a/chrome/browser/ui/browser_actions.cc b/chrome/browser/ui/browser_actions.cc
 index d8cb77a6da7b8..0f92e0df87b6a 100644
 --- a/chrome/browser/ui/browser_actions.cc
@@ -1453,7 +1664,7 @@ index 170fb7a7c5ab8..698f1b1fedf54 100644
      toast_registry_->RegisterToast(
          ToastId::kDictationNoMicrophoneError,
 diff --git a/chrome/browser/ui/toolbar/app_menu_model.cc b/chrome/browser/ui/toolbar/app_menu_model.cc
-index eb28551dc6f1f..da789ca48e3b9 100644
+index eb28551dc6f1f..f9dc9e16742a1 100644
 --- a/chrome/browser/ui/toolbar/app_menu_model.cc
 +++ b/chrome/browser/ui/toolbar/app_menu_model.cc
 @@ -379,16 +379,24 @@ SigninSectionInfo ComputeSigninSectionInfo(Profile* profile) {
@@ -1526,7 +1737,23 @@ index eb28551dc6f1f..da789ca48e3b9 100644
                        ui::kColorMenuIcon, kDefaultIconSize));
  }
  
-@@ -1023,8 +1040,12 @@ void HelpMenuModel::Build(BrowserWindowInterface* browser) {
+@@ -993,8 +1010,13 @@ void HelpMenuModel::Build(BrowserWindowInterface* browser) {
+ #else
+   int help_string_id = IDS_HELP_PAGE;
+ #endif
+-  AddItemWithStringIdAndVectorIcon(this, IDC_ABOUT, IDS_ABOUT,
+-                                   vector_icons::kInfoRegularIcon);
++  AddItemWithStringIdAndVectorIcon(
++      this, IDC_ABOUT, IDS_ABOUT,
++      base::CommandLine::ForCurrentProcess()->HasSwitch("disable-thorium-icons")
++          ? (features::IsRoundedIconsEnabled()
++                 ? vector_icons::kInfoIcon
++                 : vector_icons::kInfoRefreshOldIcon)
++          : vector_icons::kInfoRegularIcon);
+ #if BUILDFLAG(GOOGLE_CHROME_BRANDING)
+   if (whats_new::IsEnabled()) {
+     AddItemWithStringIdAndVectorIcon(
+@@ -1023,8 +1045,12 @@ void HelpMenuModel::Build(BrowserWindowInterface* browser) {
      if (feedback::ReportUnsafeSiteDialog::IsEnabled(*browser->GetProfile())) {
        AddItemWithStringIdAndVectorIcon(
            this, IDC_REPORT_UNSAFE_SITE, IDS_REPORT_UNSAFE_SITE,
@@ -1541,7 +1768,7 @@ index eb28551dc6f1f..da789ca48e3b9 100644
        SetElementIdentifierAt(
            GetIndexOfCommandId(IDC_REPORT_UNSAFE_SITE).value(),
            HelpMenuModel::kReportUnsafeSiteMenuItem);
-@@ -1217,9 +1238,14 @@ void ExtensionsMenuModel::Build(BrowserWindowInterface* browser) {
+@@ -1217,9 +1243,14 @@ void ExtensionsMenuModel::Build(BrowserWindowInterface* browser) {
    AddItemWithStringIdAndVectorIcon(
        this, IDC_EXTENSIONS_SUBMENU_MANAGE_EXTENSIONS,
        IDS_EXTENSIONS_SUBMENU_MANAGE_EXTENSIONS_ITEM,
@@ -1559,7 +1786,7 @@ index eb28551dc6f1f..da789ca48e3b9 100644
    SetElementIdentifierAt(
        GetIndexOfCommandId(IDC_EXTENSIONS_SUBMENU_MANAGE_EXTENSIONS).value(),
        kManageExtensionsMenuItem);
-@@ -2175,6 +2201,9 @@ void AppMenuModel::Build() {
+@@ -2175,6 +2206,9 @@ void AppMenuModel::Build() {
    // Build (and, by extension, Init) should only be called once.
    CHECK_EQ(0u, GetItemCount(), base::NotFatalUntil::M162);
  
@@ -1569,7 +1796,7 @@ index eb28551dc6f1f..da789ca48e3b9 100644
    bool has_scheduled_restart_item = false;
    if (app_menu_icon_controller_ &&
        app_menu_icon_controller_->GetTypeAndSeverity().type ==
-@@ -2183,7 +2212,10 @@ void AppMenuModel::Build() {
+@@ -2183,7 +2217,10 @@ void AppMenuModel::Build() {
      const auto update_icon = ui::ImageModel::FromVectorIcon(
          features::IsRoundedIconsEnabled()
              ? kRocketLaunchIcon
@@ -1581,7 +1808,7 @@ index eb28551dc6f1f..da789ca48e3b9 100644
          ui::kColorMenuIconOnEmphasizedBackground, kDefaultIconSize);
      if (browser_defaults::kShowUpgradeMenuItem) {
        AddItemWithIcon(IDC_UPGRADE_DIALOG, GetUpgradeDialogTitleText(),
-@@ -2218,8 +2250,12 @@ void AppMenuModel::Build() {
+@@ -2218,8 +2255,12 @@ void AppMenuModel::Build() {
    if (!browser_->GetProfile()->IsGuestSession()) {
      AddItemWithStringIdAndVectorIcon(
          this, IDC_NEW_INCOGNITO_WINDOW, IDS_NEW_INCOGNITO_WINDOW,
@@ -1596,7 +1823,7 @@ index eb28551dc6f1f..da789ca48e3b9 100644
      SetElementIdentifierAt(
          GetIndexOfCommandId(IDC_NEW_INCOGNITO_WINDOW).value(),
          kIncognitoMenuItem);
-@@ -2360,9 +2396,13 @@ void AppMenuModel::Build() {
+@@ -2360,9 +2401,13 @@ void AppMenuModel::Build() {
                   browser_->GetProfile())) {
      AddItemWithStringIdAndVectorIcon(
          this, IDC_FIND_EXTENSIONS, IDS_FIND_EXTENSIONS,
@@ -1613,7 +1840,7 @@ index eb28551dc6f1f..da789ca48e3b9 100644
      SetElementIdentifierAt(GetIndexOfCommandId(IDC_FIND_EXTENSIONS).value(),
                             ExtensionsMenuModel::kVisitChromeWebStoreMenuItem);
    } else {
-@@ -2370,9 +2410,13 @@ void AppMenuModel::Build() {
+@@ -2370,9 +2415,13 @@ void AppMenuModel::Build() {
      AddSubMenuWithStringIdAndVectorIcon(
          this, kExtensionsSubmenuPlaceholder, IDS_EXTENSIONS_SUBMENU,
          sub_menus_.back().get(),
@@ -1630,7 +1857,7 @@ index eb28551dc6f1f..da789ca48e3b9 100644
      SetElementIdentifierAt(
          GetIndexOfCommandId(kExtensionsSubmenuPlaceholder).value(),
          kExtensionsMenuItem);
-@@ -2380,7 +2424,10 @@ void AppMenuModel::Build() {
+@@ -2380,7 +2429,10 @@ void AppMenuModel::Build() {
  
    AddItemWithStringIdAndVectorIcon(
        this, IDC_CLEAR_BROWSING_DATA, IDS_CLEAR_BROWSING_DATA,
@@ -1641,6 +1868,30 @@ index eb28551dc6f1f..da789ca48e3b9 100644
 +          : kTrashCanRegularIcon);
    SetElementIdentifierAt(GetIndexOfCommandId(IDC_CLEAR_BROWSING_DATA).value(),
                           kClearBrowsingDataMenuItem);
+ 
+@@ -2535,11 +2587,19 @@ void AppMenuModel::Build() {
+                          kHelpMenuItem);
+ #else
+ #if BUILDFLAG(IS_CHROMEOS)
+-  AddItemWithStringIdAndVectorIcon(this, IDC_ABOUT, IDS_ABOUT,
+-                                   vector_icons::kInfoRegularIcon);
++  if (disable_thorium_icons) {
++    AddItem(IDC_ABOUT, l10n_util::GetStringUTF16(IDS_ABOUT));
++  } else {
++    AddItemWithStringIdAndVectorIcon(this, IDC_ABOUT, IDS_ABOUT,
++                                     vector_icons::kInfoRegularIcon);
++  }
+ #else
+-  AddItemWithStringIdAndVectorIcon(this, IDC_ABOUT, IDS_ABOUT,
+-                                   vector_icons::kInfoRegularIcon);
++  AddItemWithStringIdAndVectorIcon(
++      this, IDC_ABOUT, IDS_ABOUT,
++      disable_thorium_icons ? (features::IsRoundedIconsEnabled()
++                                   ? vector_icons::kInfoIcon
++                                   : vector_icons::kInfoRefreshOldIcon)
++                            : vector_icons::kInfoRegularIcon);
+ #endif
+ #endif
  
 diff --git a/chrome/browser/ui/views/app_menu/profile_dynamic_menu.cc b/chrome/browser/ui/views/app_menu/profile_dynamic_menu.cc
 index dd8bb37a27b43..8ed6d5b7cd357 100644
@@ -2400,6 +2651,39 @@ index e246b8db03794..4058e3af5a398 100644
    SetTooltipText(
        l10n_util::GetStringUTF16(IDS_GLOBAL_MEDIA_CONTROLS_ICON_TOOLTIP_TEXT));
    GetViewAccessibility().SetHasPopup(ax::mojom::HasPopup::kDialog);
+diff --git a/chrome/browser/ui/views/incognito_clear_browsing_data_dialog.cc b/chrome/browser/ui/views/incognito_clear_browsing_data_dialog.cc
+index 4d415d8a48cef..1f063340dfa17 100644
+--- a/chrome/browser/ui/views/incognito_clear_browsing_data_dialog.cc
++++ b/chrome/browser/ui/views/incognito_clear_browsing_data_dialog.cc
+@@ -4,6 +4,7 @@
+ 
+ #include "chrome/browser/ui/views/incognito_clear_browsing_data_dialog.h"
+ 
++#include "base/command_line.h"
+ #include "base/metrics/histogram_functions.h"
+ #include "chrome/browser/lifetime/application_lifetime_desktop.h"
+ #include "chrome/browser/profiles/profile.h"
+@@ -61,9 +62,18 @@ IncognitoClearBrowsingDataDialog::IncognitoClearBrowsingDataDialog(
+         *bundle.GetImageSkiaNamed(IDR_ISOLATED_DATA_NOT_SAVED_HEADER)));
+     AddChildView(std::move(image_view));
+   } else {
++    const bool disable_thorium_icons =
++        base::CommandLine::ForCurrentProcess()->HasSwitch(
++            "disable-thorium-icons");
+     auto image_view = std::make_unique<ThemeTrackingNonAccessibleImageView>(
+-        *bundle.GetImageSkiaNamed(IDR_INCOGNITO_DATA_NOT_SAVED_HEADER_LIGHT),
+-        *bundle.GetImageSkiaNamed(IDR_INCOGNITO_DATA_NOT_SAVED_HEADER_DARK),
++        *bundle.GetImageSkiaNamed(
++            disable_thorium_icons
++                ? IDR_INCOGNITO_DATA_NOT_SAVED_HEADER_LIGHT
++                : IDR_INCOGNITO_DATA_NOT_SAVED_HEADER_LIGHT_THORIUM),
++        *bundle.GetImageSkiaNamed(
++            disable_thorium_icons
++                ? IDR_INCOGNITO_DATA_NOT_SAVED_HEADER_DARK
++                : IDR_INCOGNITO_DATA_NOT_SAVED_HEADER_DARK_THORIUM),
+         background_color());
+     AddChildView(std::move(image_view));
+   }
 diff --git a/chrome/browser/ui/views/indigo/indigo_toolbar.cc b/chrome/browser/ui/views/indigo/indigo_toolbar.cc
 index 6b266f9cf5183..b3c248147b88d 100644
 --- a/chrome/browser/ui/views/indigo/indigo_toolbar.cc
@@ -3422,6 +3706,32 @@ index 9a7c862c95e42..3565815a34680 100644
    }
  
    void ClearImage() {
+diff --git a/chrome/browser/ui/views/tabs/tab/tab_icon.cc b/chrome/browser/ui/views/tabs/tab/tab_icon.cc
+index 88f2b39155a8d..969417a26e854 100644
+--- a/chrome/browser/ui/views/tabs/tab/tab_icon.cc
++++ b/chrome/browser/ui/views/tabs/tab/tab_icon.cc
+@@ -5,6 +5,7 @@
+ #include "chrome/browser/ui/views/tabs/tab/tab_icon.h"
+ 
+ #include "base/check.h"
++#include "base/command_line.h"
+ #include "base/i18n/rtl.h"
+ #include "base/memory/raw_ptr.h"
+ #include "base/metrics/histogram_functions.h"
+@@ -358,8 +359,12 @@ gfx::ImageSkia TabIcon::GetIconToPaint() {
+     if (crashed_icon_.isNull()) {
+       // Lazily create a themed sad tab icon.
+       ui::ResourceBundle& rb = ui::ResourceBundle::GetSharedInstance();
++      const int resource_id = base::CommandLine::ForCurrentProcess()->HasSwitch(
++                                  "disable-thorium-icons")
++                                  ? IDR_CRASH_SAD_FAVICON
++                                  : IDR_CRASH_SAD_FAVICON_THORIUM;
+       crashed_icon_ = tabs::ThemeFaviconForTab(
+-          *rb.GetImageSkiaNamed(IDR_CRASH_SAD_FAVICON), *GetColorProvider());
++          *rb.GetImageSkiaNamed(resource_id), *GetColorProvider());
+     }
+     return crashed_icon_;
+   }
 diff --git a/chrome/browser/ui/views/toolbar/ai_overlay_toolbar_button.cc b/chrome/browser/ui/views/toolbar/ai_overlay_toolbar_button.cc
 index c7d7ce56e5517..4bf8876ecd2c7 100644
 --- a/chrome/browser/ui/views/toolbar/ai_overlay_toolbar_button.cc
@@ -4125,8 +4435,43 @@ index 9b1834afe85d5..6d698b9e82738 100644
      resource_name = kStarActiveIconResourceName;
    } else if (icon.name ==
               (features::IsRoundedIconsEnabled()
+diff --git a/chrome/browser/ui/webui/crashes/crashes_ui.cc b/chrome/browser/ui/webui/crashes/crashes_ui.cc
+index 95c5ea1100fb3..6d79d2dbda521 100644
+--- a/chrome/browser/ui/webui/crashes/crashes_ui.cc
++++ b/chrome/browser/ui/webui/crashes/crashes_ui.cc
+@@ -10,6 +10,7 @@
+ #include <string>
+ #include <utility>
+ 
++#include "base/command_line.h"
+ #include "base/functional/bind.h"
+ #include "base/memory/ref_counted_memory.h"
+ #include "base/memory/scoped_refptr.h"
+@@ -66,6 +67,10 @@ void CreateAndAddCrashesUIHTMLSource(Profile* profile) {
+ 
+   webui::SetupWebUIDataSource(source, kCrashesResources,
+                               IDR_CRASHES_CRASHES_HTML);
++  if (!base::CommandLine::ForCurrentProcess()->HasSwitch(
++          "disable-thorium-icons")) {
++    source->AddResourcePath("sadtab.svg", IDR_CRASHES_SADTAB_THORIUM_SVG);
++  }
+ }
+ 
+ ////////////////////////////////////////////////////////////////////////////////
+@@ -256,6 +261,10 @@ CrashesUI::CrashesUI(content::WebUI* web_ui) : WebUIController(web_ui) {
+ // static
+ scoped_refptr<base::RefCountedMemory> CrashesUI::GetFaviconResourceBytes(
+     ui::ResourceScaleFactor scale_factor) {
++  const int resource_id =
++      base::CommandLine::ForCurrentProcess()->HasSwitch("disable-thorium-icons")
++          ? IDR_CRASH_SAD_FAVICON
++          : IDR_CRASH_SAD_FAVICON_THORIUM;
+   return ui::ResourceBundle::GetSharedInstance().LoadDataResourceBytesForScale(
+-      IDR_CRASH_SAD_FAVICON, scale_factor);
++      resource_id, scale_factor);
+ }
 diff --git a/chrome/browser/ui/webui/flags/flags_ui.cc b/chrome/browser/ui/webui/flags/flags_ui.cc
-index 8a678e8b9a99b..0ad8d0f958a19 100644
+index 8a678e8b9a99b..d5a8cade14a07 100644
 --- a/chrome/browser/ui/webui/flags/flags_ui.cc
 +++ b/chrome/browser/ui/webui/flags/flags_ui.cc
 @@ -109,9 +109,13 @@ void ShowFlagsWarningInfoBar(
@@ -4146,6 +4491,18 @@ index 8a678e8b9a99b..0ad8d0f958a19 100644
    if (infobars::IsInfoBarMigrated(
            infobars::InfoBarDelegate::BAD_FLAGS_INFOBAR_DELEGATE)) {
      auto* manager = infobars::BrowserInfoBarManager::From(g_browser_process);
+@@ -247,6 +251,10 @@ FlagsUI::~FlagsUI() = default;
+ // static
+ scoped_refptr<base::RefCountedMemory> FlagsUI::GetFaviconResourceBytes(
+     ui::ResourceScaleFactor scale_factor) {
++  const int resource_id =
++      base::CommandLine::ForCurrentProcess()->HasSwitch("disable-thorium-icons")
++          ? IDR_FLAGS_FAVICON
++          : IDR_FLAGS_FAVICON_THORIUM;
+   return ui::ResourceBundle::GetSharedInstance().LoadDataResourceBytesForScale(
+-      IDR_FLAGS_FAVICON, scale_factor);
++      resource_id, scale_factor);
+ }
 diff --git a/chrome/browser/ui/webui/ntp/ntp_resource_cache.cc b/chrome/browser/ui/webui/ntp/ntp_resource_cache.cc
 index abbc790d40238..6635c1489c100 100644
 --- a/chrome/browser/ui/webui/ntp/ntp_resource_cache.cc
@@ -4324,6 +4681,76 @@ index 6f16baacccea9..cdbc23553b9ac 100644
        icon_type =
            webui_browser::mojom::SecurityIcon::NotSecureWarningChromeRefresh;
      } else if (icon == &(features::IsRoundedIconsEnabled()
+diff --git a/chrome/renderer/chrome_content_renderer_client.cc b/chrome/renderer/chrome_content_renderer_client.cc
+index 47833d707e822..6d5b738e41d2d 100644
+--- a/chrome/renderer/chrome_content_renderer_client.cc
++++ b/chrome/renderer/chrome_content_renderer_client.cc
+@@ -916,8 +916,12 @@ SkBitmap* ChromeContentRendererClient::GetSadPluginBitmap() {
+ }
+ 
+ SkBitmap* ChromeContentRendererClient::GetSadWebViewBitmap() {
++  const int resource_id =
++      base::CommandLine::ForCurrentProcess()->HasSwitch("disable-thorium-icons")
++          ? IDR_SAD_WEBVIEW
++          : IDR_SAD_WEBVIEW_THORIUM;
+   return const_cast<SkBitmap*>(ui::ResourceBundle::GetSharedInstance()
+-                                   .GetImageNamed(IDR_SAD_WEBVIEW)
++                                   .GetImageNamed(resource_id)
+                                    .ToSkBitmap());
+ }
+ 
+diff --git a/chrome/renderer/net/net_error_helper.cc b/chrome/renderer/net/net_error_helper.cc
+index 247c4b3090286..2fb7812d10d82 100644
+--- a/chrome/renderer/net/net_error_helper.cc
++++ b/chrome/renderer/net/net_error_helper.cc
+@@ -98,6 +98,17 @@ bool IsRunningInForcedAppMode() {
+       switches::kForceAppMode);
+ }
+ 
++void MaybeUseThoriumErrorIcon(LocalizedError::PageState& page_state) {
++  if (base::CommandLine::ForCurrentProcess()->HasSwitch(
++          "disable-thorium-icons")) {
++    return;
++  }
++  const std::string* icon_class = page_state.strings.FindString("iconClass");
++  if (icon_class && *icon_class == "icon-generic") {
++    page_state.strings.Set("iconClass", "icon-generic icon-generic-thorium");
++  }
++}
++
+ }  // namespace
+ 
+ NetErrorHelper::NetErrorHelper(RenderFrame* render_frame)
+@@ -226,6 +237,9 @@ LocalizedError::PageState NetErrorHelper::GenerateLocalizedErrorPage(
+         IsExtensionExtendedErrorCode(error.extended_reason()),
+         &error_page_params_);
+   }
++  if (resource_id == IDR_NET_ERROR_HTML) {
++    MaybeUseThoriumErrorIcon(page_state);
++  }
+   std::string template_html =
+       ui::ResourceBundle::GetSharedInstance().LoadDataResourceString(
+           resource_id);
+@@ -252,6 +266,7 @@ LocalizedError::PageState NetErrorHelper::UpdateErrorPage(
+       IsExtensionExtendedErrorCode(error.extended_reason()),
+       &error_page_params_);
+ 
++  MaybeUseThoriumErrorIcon(page_state);
+   std::string json = base::WriteJson(page_state.strings).value_or("");
+ 
+   std::string js = "if (window.updateForDnsProbe) "
+diff --git a/components/crash/core/browser/resources/BUILD.gn b/components/crash/core/browser/resources/BUILD.gn
+index 7a93137f6b320..022ca118268a2 100644
+--- a/components/crash/core/browser/resources/BUILD.gn
++++ b/components/crash/core/browser/resources/BUILD.gn
+@@ -11,6 +11,7 @@ build_webui("build") {
+     "crashes.css",
+     "crashes.html",
+     "sadtab.svg",
++    "sadtab_thorium.svg",
+   ]
+ 
+   ts_files = [ "crashes.ts" ]
 diff --git a/components/live_caption/views/caption_bubble.cc b/components/live_caption/views/caption_bubble.cc
 index 09df92f324ac7..d05e1ce0e2634 100644
 --- a/components/live_caption/views/caption_bubble.cc
@@ -4398,6 +4825,23 @@ index 09df92f324ac7..d05e1ce0e2634 100644
        kButtonDip, {header_color, icon_disabled_color});
    views::SetImageFromVectorIconWithColor(
        expand_button_,
+diff --git a/components/neterror/resources/neterror.css b/components/neterror/resources/neterror.css
+index dbdbeac156b50..fa497fe4c0d22 100644
+--- a/components/neterror/resources/neterror.css
++++ b/components/neterror/resources/neterror.css
+@@ -38,6 +38,12 @@ a {
+       url(../../resources/default_200_percent/neterror/error_network_generic.png) 2x);
+ }
+ 
++.icon-generic.icon-generic-thorium {
++  content: image-set(
++      url(../../resources/default_100_percent/neterror/error_network_generic_thorium.png) 1x,
++      url(../../resources/default_200_percent/neterror/error_network_generic_thorium.png) 2x);
++}
++
+ .icon-info {
+   content: image-set(
+       url(../../security_interstitials/core/browser/resources/images/1x/info.png) 1x,
 diff --git a/components/omnibox/browser/autocomplete_match.cc b/components/omnibox/browser/autocomplete_match.cc
 index ebbd2e6d09bcd..0d8051248d2ea 100644
 --- a/components/omnibox/browser/autocomplete_match.cc
@@ -4506,6 +4950,52 @@ index a5c9b3538d4cb..7a914a763ca7f 100644
      case StarterPackId::kHistory:
        return features::IsRoundedIconsEnabled()
                   ? vector_icons::kHistoryIcon
+diff --git a/components/resources/components_scaled_resources.grd b/components/resources/components_scaled_resources.grd
+index 81fbffcd4bef0..c68b215522492 100644
+--- a/components/resources/components_scaled_resources.grd
++++ b/components/resources/components_scaled_resources.grd
+@@ -25,6 +25,7 @@
+       <!-- Generic resources -->
+       <structure type="chrome_scaled_image" name="IDR_HISTORY_FAVICON" file="favicon_history.png" />
+       <structure type="chrome_scaled_image" name="IDR_SAD_WEBVIEW" file="webview-crash.png" />
++      <structure type="chrome_scaled_image" name="IDR_SAD_WEBVIEW_THORIUM" file="webview-crash_thorium.png" />
+       <structure type="chrome_scaled_image" name="IDR_SAD_PLUGIN" file="sadplugin.png" />
+       <if expr="_google_chrome">
+         <structure type="chrome_scaled_image" name="IDR_GOOGLE_AGENTSPACE_LOGO" file="google_chrome/google_agentspace_logo.png" />
+diff --git a/components/resources/crash_scaled_resources.grdp b/components/resources/crash_scaled_resources.grdp
+index a3466daa4a873..dbada20628519 100644
+--- a/components/resources/crash_scaled_resources.grdp
++++ b/components/resources/crash_scaled_resources.grdp
+@@ -1,6 +1,7 @@
+ <?xml version="1.0" encoding="UTF-8"?>
+ <grit-part>
+   <structure type="chrome_scaled_image" name="IDR_CRASH_SAD_FAVICON" file="crash/favicon_sad_tab.png" />
++  <structure type="chrome_scaled_image" name="IDR_CRASH_SAD_FAVICON_THORIUM" file="crash/favicon_sad_tab_thorium.png" />
+   <if expr="is_ios">
+     <structure type="chrome_scaled_image" name="IDR_CRASH_SAD_TAB" file="crash/legacy/sadtab.png" />
+   </if>
+diff --git a/components/resources/flags_ui_scaled_resources.grdp b/components/resources/flags_ui_scaled_resources.grdp
+index 84cc1dcea3a5c..edd4ecd44c3b7 100644
+--- a/components/resources/flags_ui_scaled_resources.grdp
++++ b/components/resources/flags_ui_scaled_resources.grdp
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <grit-part>
+   <structure type="chrome_scaled_image" name="IDR_FLAGS_FAVICON" file="flags_ui/favicon_flags.png" />
++  <structure type="chrome_scaled_image" name="IDR_FLAGS_FAVICON_THORIUM" file="flags_ui/favicon_flags_thorium.png" />
+ </grit-part>
+diff --git a/content/browser/renderer_host/render_process_host_impl.cc b/content/browser/renderer_host/render_process_host_impl.cc
+index 699c652fd9b6e..e7f082f1b2d42 100644
+--- a/content/browser/renderer_host/render_process_host_impl.cc
++++ b/content/browser/renderer_host/render_process_host_impl.cc
+@@ -3929,6 +3929,7 @@ void RenderProcessHostImpl::PropagateBrowserCommandLineToRenderer(
+   // Propagate the following switches to the renderer command line (along
+   // with any associated values) if present in the browser command line.
+   static const char* const kSwitchNames[] = {
++      "disable-thorium-icons",
+       switches::kDisableInProcessStackTraces,
+       sandbox::policy::switches::kDisableLandlockSandbox,
+       sandbox::policy::switches::kDisableSeccompFilterSandbox,
 diff --git a/content/browser/web_contents/aura/gesture_nav_simple.cc b/content/browser/web_contents/aura/gesture_nav_simple.cc
 index 8a93b7fe7b8dc..d328972fba304 100644
 --- a/content/browser/web_contents/aura/gesture_nav_simple.cc

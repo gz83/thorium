@@ -18,6 +18,8 @@ import sys
 import tempfile
 from typing import Sequence
 
+from infra.resource_aliases import ResourceAliasError, resource_alias_copies
+
 
 EXIT_FAILURE = 111
 OVERLAY_COMPONENTS = ("chrome", "components", "content", "third_party", "ui")
@@ -263,6 +265,10 @@ def base_copy_plan(
             chromium_src / "chrome/installer/linux/common/thorium/temp_profile.py",
         ),
     ]
+    try:
+        files.extend(resource_alias_copies(thorium_root, chromium_src))
+    except ResourceAliasError as error:
+        raise SetupError(str(error)) from error
     if windows_legacy:
         configured = os.environ.get("THORIUM_WINWRAP_DIR")
         prebuilt = (

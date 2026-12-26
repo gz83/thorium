@@ -103,6 +103,10 @@ gn args out/thorium --list=ARGUMENT_NAME
 
 ## Supporting files
 
+- [`resource_aliases.json`](resource_aliases.json) maps shared `src/` artwork to
+  additional Chromium paths. [`resource_aliases.py`](resource_aliases.py) expands
+  those aliases for setup and macOS icon generation. Edit the canonical source,
+  then rerun setup; see [resource ownership](../docs/REBASING.md#sources-of-truth).
 - Windows `thor_ver` and version-page text are generated from the active GN
   configuration. See [product metadata](../docs/ABOUT_GN_ARGS.md#generated-product-metadata)
   for their formats and build dependencies.

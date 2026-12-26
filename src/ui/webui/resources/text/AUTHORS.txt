@@ -2,6 +2,7 @@ List of Chromium Authors:
 
 # BEGIN individuals section.
 # keep-sorted start block=no case=no
+Aadharsh Pannirselvam <aadharsh2010@gmail.com>
 Aakash <aaka3h@gmail.com>
 Aaron Boushley <boushley@gmail.com>
 Aaron Dewes <aarondewes@gmail.com>
@@ -28,6 +29,7 @@ Adam Roben <adam@github.com>
 Adam Treat <adam.treat@samsung.com>
 Adam Yi <i@adamyi.com>
 Addanki Gandhi Kishor <kishor.ag@samsung.com>
+Ademola Omosanya <omosanyaademola@gmail.com>
 Adenilson Cavalcanti <a.cavalcanti@samsung.com>
 Adesh Attavar <adesh.attavar@gmail.com>
 Aditi Singh <a20.singh@samsung.com>
@@ -167,6 +169,7 @@ Arnaud Coomans <hello@acoomans.com>
 Arnaud Mandy <arnaud.mandy@intel.com>
 Arnaud Renevier <a.renevier@samsung.com>
 Arnaud Renevier <arnaud@switchboard.app>
+Arnt Gulbrandsen <arnt.gulbrandsen@icann.org>
 Arpita Bahuguna <a.bah@samsung.com>
 Artem Proskurnev <temap@mail.ru>
 Arthur Lussos <developer0420@gmail.com>
@@ -284,6 +287,7 @@ Chang Shu <c.shu@samsung.com>
 Changbin Shao <changbin.shao@intel.com>
 ChangFa Hu <huchangfa123@gmail.com>
 Changjun Yang <changjun.yang@intel.com>
+Changmin Lee <qypxqnyf@gmail.com>
 ChangSeok Lee <charlie.lee921@gmail.com>
 ChangSeok Oh <changseok.oh@bytedance.com>
 ChangSeok Oh <shivamidow@gmail.com>
@@ -495,6 +499,7 @@ Fabien Tassin <fta@sofaraway.org>
 Fabrice Meyer <fab.fab973@gmail.com>
 Faiz Basha <duplimail4@gmail.com>
 Fan Wen <fan.wen.dev@gmail.com>
+Fatima Aizal Khan <khanfatimaaizal@gmail.com>
 Fauzia Haque <fauzia.haque@samsung.com>
 Feifei Wang <alexswang@tencent.com>
 Felipe Erias Morandeira <felipeerias@gmail.com>
@@ -551,6 +556,7 @@ Goutham Jagannatha <wrm364@motorola.com>
 Graham Sturmy <gsturmychromium@gmail.com>
 Graham Yoakum <gyoakum@skobalt.com>
 Grandhi Sri Nikhil <g1.nikhil@samsung.com>
+Greg Benz <gbenz.gerrit@gmail.com>
 Greg Visser <gregvis@gmail.com>
 Gregory Davis <gpdavis.chromium@gmail.com>
 Grzegorz Czajkowski <g.czajkowski@samsung.com>
@@ -570,6 +576,7 @@ Haitao Feng <haitao.feng@intel.com>
 Halley Zhao <halley.zhao@intel.com>
 Halton Huo <halton.huo@gmail.com>
 Halton Huo <halton.huo@intel.com>
+Hamas A. Rahman <nexthamas95@gmail.com>
 Hamdi Gaied <hamdi.gaied.si@gmail.com>
 Hamed A. Elgizery <hamedashraf2004@gmail.com>
 Hans Hillen <hans.hillen@gmail.com>
@@ -614,6 +621,7 @@ Hojeong Park <parkhj062@gmail.com>
 Holger Kraus <kraush@amazon.com>
 Hong Zheng <hong.zheng@intel.com>
 Hongbo Min <hongbo.min@intel.com>
+Honsun Zhu <mysoftzhs@gmail.com>
 Horia Olaru <horia.olaru@gmail.com>
 Horia Olaru <olaru@adobe.com>
 Hosung You <hosung.you@samsung.com>
@@ -657,6 +665,7 @@ Ilia Demianenko <ilia.demianenko@gmail.com>
 Ilia K <ki.stfu@gmail.com>
 Ilwoo Lee <ilwoo905.lee@samsung.com>
 Ilya Konstantinov <ilya.konstantinov@gmail.com>
+imagebuilder1837 <imagebuilder1837@outlook.com>
 Imam Mohammad Bokhary <imam.bokhary@samsung.com>
 Imranur Rahman <i.rahman@samsung.com>
 Imranur Rahman <ir.shimul@gmail.com>
@@ -673,6 +682,7 @@ Ivan Pavlotskiy <ivan.pavlotskiy@lgepartner.com>
 Ivan Sham <ivansham@amazon.com>
 Ivan Sidorov <ivansid@gmail.com>
 Jacek Fedoryński <jfedor@gmail.com>
+Jacek Skiba <jacekskiba.88@gmail.com>
 Jack Bates <jack@nottheoilrig.com>
 Jack Shi <flystone2020@gmail.com>
 Jack Wang <section9lab@gmail.com>
@@ -808,6 +818,7 @@ Jisu Kim <hellojs242@gmail.com>
 Jitendra Kumar Sahoo <jitendra.ks@samsung.com>
 Jitesh Pareek <j1.pareek@samsung.com>
 Jiwoo Jeong <erase.jeong@gmail.com>
+Jo Turk <git@joturk.net>
 Joachim Bauch <jbauch@webrtc.org>
 Joachim Bauch <mail@joachim-bauch.de>
 Joanmarie Diggs <joanmarie.diggs@gmail.com>
@@ -834,6 +845,7 @@ Johnson Lin <johnson.lin@intel.com>
 Jojo R <rjiejie@gmail.com>
 Jon Jensen <jonj@netflix.com>
 Jonathan Frazer <listedegarde@gmail.com>
+Jonathan Friedman <friedmanj98@gmail.com>
 Jonathan Garbee <jonathan@garbee.me>
 Jonathan Hacker <jhacker@arcanefour.com>
 Jonathan Johnson <johnsonjonathan593@gmail.com>
@@ -943,6 +955,7 @@ Ketan Goyal <ketan.goyal@samsung.com>
 Kevin Gibbons <bakkot@gmail.com>
 Kevin Lee Helpingstine <sig11@reprehensible.net>
 Kevin M. McCormick <mckev@amazon.com>
+Kevin Tseng <k.tseng@berkeley.edu>
 Kevin Wang <wangpengqiang@bytedance.com>
 Kexy Biscuit <kexybiscuit@aosc.io>
 Kexy Biscuit <kexybiscuit@gmail.com>
@@ -1036,6 +1049,7 @@ Loay Ghreeb <loayahmed655@gmail.com>
 LongYinan <lynweklm@gmail.com>
 Loo Rong Jie <loorongjie@gmail.com>
 Lorenzo Stoakes <lstoakes@gmail.com>
+Louis Deleuil <louis.deleuil@gmail.com>
 Lu Guanqun <guanqun.lu@gmail.com>
 Lu Yahan <yahan@iscas.ac.cn>
 Luc Shi <lei.a.shi@intel.com>
@@ -1091,6 +1105,7 @@ Mariusz Mlynski <marius.mlynski@gmail.com>
 Mark Hahnenberg <mhahnenb@andrew.cmu.edu>
 Mark Seaborn <mrs@mythic-beasts.com>
 Mark Winter <wintermarkedward@gmail.com>
+Marouane Manaa <manaa.marouane.pro@gmail.com>
 Marten Richter <marten.richter@tu-berlin.de>
 Martijn Croonen <martijn@martijnc.be>
 Martin Aberer <mail@martin-aberer.at>
@@ -1153,6 +1168,7 @@ Michael Constant <mconst@gmail.com>
 Michael Forney <mforney@mforney.org>
 Michael Gilbert <floppymaster@gmail.com>
 Michael Herrmann <michael@herrmann.io>
+Michael Kohler <me@michaelkohler.info>
 Michael Kolomeytsev <michael.kolomeytsev@gmail.com>
 Michael Lopez <lopes92290@gmail.com>
 Michael Morrison <codebythepound@gmail.com>
@@ -1294,6 +1310,7 @@ Parag Radke <nrqv63@motorola.com>
 Paras Awasthi <awasthiparas6@gmail.com>
 Paritosh Kumar <paritosh.in@samsung.com>
 Parship Chowdhury <parshipchowdhury@gmail.com>
+Pasquale De Luna <codingkoala@gmail.com>
 Pasquale Riello <pas.riello@gmail.com>
 Patrasciuc Sorin Cristian <cristian.patrasciuc@gmail.com>
 Patricija Cerkaite <cer.patricija@gmail.com>
@@ -1345,6 +1362,7 @@ Philipp Hancke <fippo@andyet.net>
 Philipp Hancke <philipp.hancke@googlemail.com>
 Philippe Beauchamp <philippe.beauchamp@gmail.com>
 Philippe Beaudoin <philippe.beaudoin@gmail.com>
+Phillip Bronzel <bronzel.phillip@gmail.com>
 PhistucK <phistuck@gmail.com>
 Pierce Fortin <pierce.fortin@promenade.co>
 Pierre Neter <pierreneter@gmail.com>
@@ -1394,6 +1412,7 @@ Raphael Kubo da Costa <raphael.kubo.da.costa@intel.com>
 Rastislav Vašička <rastislav.vasicka@codetech.cc>
 Ratnesh Patel <r4.patel@samsung.com>
 Raul Tambre <raul@tambre.ee>
+Rauli Parvala <rauli.parvala@scoot.app>
 Raveendra Karu <r.karu@samsung.com>
 Ravi Nanjundappa <nravi.n@samsung.com>
 Ravi Phaneendra Kasibhatla <r.kasibhatla@samsung.com>
@@ -1452,6 +1471,7 @@ Rulong Chen <rulong.crl@alibaba-inc.com>
 Rulong Chen（陈汝龙） <rulongchen@live.com>
 Russell Davis <russell.davis@gmail.com>
 Ryan Ackley <ryanackley@gmail.com>
+Ryan Baxley <ryan.baxley1@gmail.com>
 Ryan Gonzalez <rymg19@gmail.com>
 Ryan Huen <ryanhuenprivate@gmail.com>
 Ryan Manuel <rfmanuel@gmail.com>
@@ -1526,6 +1546,7 @@ Seokju Kwon <seokju.kwon@gmail.com>
 Seonggon Cho <jmsmg1@me.com>
 Seongjin Kim <mirusu400@gmail.com>
 SeongTae Jeong <ferendevelop.gl@gmail.com>
+Serdar Ücel <s3rd4rycl@gmail.com>
 Sergei Poletaev <spylogsster@gmail.com>
 Sergei Romanov <rsv.981@gmail.com>
 Sergey Kipet <sergey.kipet@gmail.com>
@@ -1725,7 +1746,6 @@ Tomas Popela <tomas.popela@gmail.com>
 Tomasz Edward Posłuszny <tom@devpeer.net>
 Tomoaki Kobayashi <tomoaki.kobayashi.t3@alumni.tohoku.ac.jp>
 Tony Shen <legendmastertony@gmail.com>
-TopChrome UI Bug Fixer Bot <bot.gerrit.topchrome@gmail.com>
 Topi Lassila <tolassila@gmail.com>
 Torsten Kurbad <google@tk-webart.de>
 Toshiaki Tanaka <zokutyou2@gmail.com>
@@ -1742,6 +1762,7 @@ Tushar Singh <tusharsinghnx@gmail.com>
 Tuukka Toivonen <tuukka.toivonen@intel.com>
 Tyler Carson <tyler@keepersecurity.com>
 Tyler Jones <tylerjdev@github.com>
+Tzach Bonfil <tzachbonfil@gmail.com>
 U. Artie Eoff <ullysses.a.eoff@intel.com>
 Umar Hansa <umar.hansa@gmail.com>
 Upendra Gowda <upendrag.gowda@gmail.com>
@@ -1928,6 +1949,7 @@ Zhaoyang Zhang <scratch.cache@gmail.com>
 Zhaoze Zhou <zhaoze.zhou@partner.samsung.com>
 Zheda Chen <zheda.chen@intel.com>
 Zheng Chuang <zhengchuangscu@gmail.com>
+Zheng Hao <serein207533@gmail.com>
 Zheng Xu <zxu@kobo.com>
 ZhengHao <zhenghao.hh@bytedance.com>
 Zhengkun Li <zhengkli@amazon.com>
@@ -1935,6 +1957,8 @@ Zhenyu Liang <zhenyu.liang@intel.com>
 Zhenyu Shan <zhenyu.shan@intel.com>
 Zhibo Wang <zhibo1.wang@intel.com>
 Zhifei Fang <facetothefate@gmail.com>
+Zhijie Liu <w996396845@outlook.com>
+Zhilei Zhang <zhangzhilei@360.cn>
 Zhixin Tu <tuzhixin25@gmail.com>
 Zhiyuan Ye <zhiyuanye@tencent.com>
 zhizhi.dev <zhizhi.dev@gmail.com>
@@ -1956,6 +1980,7 @@ Zuyao Chen <zuyaocat@gmail.com>
 方觉 (Fang Jue) <fangjue23303@gmail.com>
 林训杰 (XunJie Lin) <wick.linxunjie@gmail.com>
 欧阳杰 (Jie Ouyang) <robotjie@icloud.com>
+范升 (Fan Sheng) <fanshengluck@gmail.com>
 赵裕 (Zhao Yu) <vimerzhao@gmail.com>
 迷渡 <justjavac@gmail.com>
 郑苏波 (Super Zheng) <superzheng@tencent.com>

@@ -1,0 +1,49 @@
+{
+  "chrome/app/theme/chromium/product_logo_128.png": [
+    "chrome/app/theme/chromium/linux/product_logo_128.png"
+  ],
+  "chrome/app/theme/chromium/product_logo_16.png": [
+    "chrome/app/theme/default_100_percent/chromium/product_logo_16.png",
+    "chrome/app/theme/default_100_percent/chromium/linux/product_logo_16.png"
+  ],
+  "chrome/app/theme/chromium/product_logo_24.png": [
+    "chrome/app/theme/chromium/linux/product_logo_24.png"
+  ],
+  "chrome/app/theme/chromium/product_logo_256.png": [
+    "chrome/app/theme/chromium/linux/product_logo_256.png",
+    "chrome/app/theme/chromium/mac/Assets.xcassets/Icon.iconset/icon_256x256.png"
+  ],
+  "chrome/app/theme/chromium/product_logo_48.png": [
+    "chrome/app/theme/chromium/linux/product_logo_48.png"
+  ],
+  "chrome/app/theme/chromium/product_logo_64.png": [
+    "chrome/app/theme/chromium/linux/product_logo_64.png",
+    "chrome/app/theme/default_200_percent/chromium/product_logo_32.png",
+    "chrome/app/theme/default_200_percent/chromium/linux/product_logo_32.png"
+  ],
+  "chrome/app/theme/chromium/win/chromium_doc.ico": [
+    "chrome/app/theme/chromium/win/chromium_pdf.ico"
+  ],
+  "chrome/app/theme/default_100_percent/chromium/product_logo_32.png": [
+    "chrome/app/theme/chromium/chromeos/chrome_app_icon_32.png",
+    "chrome/app/theme/default_100_percent/chromium/linux/product_logo_32.png",
+    "chrome/app/theme/default_200_percent/chromium/product_logo_16.png",
+    "chrome/app/theme/default_200_percent/chromium/linux/product_logo_16.png"
+  ],
+  "chrome/app/theme/default_100_percent/chromium/webstore_icon_32.png": [
+    "chrome/app/theme/default_200_percent/chromium/webstore_icon_16.png"
+  ],
+  "chrome/installer/setup/setup.ico": [
+    "chrome/installer/mini_installer/mini_installer.ico"
+  ],
+  "components/vector_icons/thorium/close_chrome_refresh_thorium.icon": [
+    "chrome/app/vector_icons/thorium/close_chrome_refresh_thorium.icon",
+    "chrome/app/vector_icons/thorium/navigate_stop_chrome_refresh_thorium.icon"
+  ],
+  "ui/webui/resources/images/arrow_down_thorium.svg": [
+    "ui/webui/resources/images/dark/arrow_down_thorium.svg"
+  ],
+  "ui/webui/resources/images/icon_delete_gray_old_thorium.svg": [
+    "ui/webui/resources/images/icon_picture_delete_old_thorium.svg"
+  ]
+}

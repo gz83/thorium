@@ -57,13 +57,23 @@ Authoritative inputs:
 ```text
 src/chrome/app/theme/chromium/mac/AppIcon.icon/
 src/chrome/app/theme/chromium/mac/Assets.xcassets/
+src/chrome/app/theme/chromium/product_logo_256.png
+infra/resource_aliases.json
 logos/NEW/product_logo_256.png
 logos/NEW/product_logo_512.png
 ```
 
-The two product-logo PNGs must remain byte-for-byte identical to the checked-in
-`Assets.xcassets/Icon.iconset` document-badge inputs. The generator rejects a
-mismatch so Chromium artwork cannot be reintroduced silently.
+The 256px document badge shares the canonical `src/.../product_logo_256.png`
+through [`resource_aliases.json`](../../../../infra/resource_aliases.json).
+The 512px badge remains in `Assets.xcassets/Icon.iconset`. The generator stages
+the catalog and layered icon in a temporary directory, expands the shared
+resource aliases, then runs `actool` on that complete input tree. Do not restore
+a duplicate 256px PNG in the overlay catalog.
+
+Both staged document badges must remain byte-for-byte identical to the two
+`logos/NEW/product_logo_*.png` exports listed above. The generator rejects a
+mismatch so Chromium artwork cannot be reintroduced silently. The CI workflow
+uses the same alias expansion when exporting `DocumentBadge.iconset`.
 
 Generated build resources, which must be reviewed and committed together:
 

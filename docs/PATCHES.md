@@ -108,7 +108,7 @@ overlay-derived, or still need separate provenance review.
 - [`angle-fallbacks.patch`](../other/angle-fallbacks.patch) — Chromium side of the above: `--use-angle=d3d9`, its `chrome://flags/#use-angle` choice, and D3D9 tried automatically after D3D11 on Windows. Also lets the GPU process keep an OpenGL ES 2.0 context when ES 3.0 is unavailable (OpenGL 2.1 drivers on Linux, D3D9 on Windows) instead of falling back to software rendering.
 - [`thorium-content-shell-branding.patch`](../other/thorium-content-shell-branding.patch)
 - [`thorium-common-branding-paths.patch`](../other/thorium-common-branding-paths.patch)
-- [`android-thorium-branding.patch`](../other/android-thorium-branding.patch)
+- [`android-thorium-branding.patch`](../other/android-thorium-branding.patch) — Includes an Android themed monochrome roundel with the same bounds and center separator as the current adaptive-icon artwork. Switchable interface artwork and payment-warning tint are owned by `disable-thorium-icons.patch`.
 - [`thorium-startup-logging.patch`](../other/thorium-startup-logging.patch)
 - [`thorium-app-metadata-branding.patch`](../other/thorium-app-metadata-branding.patch)
 - [`thorium-theme-resources.patch`](../other/thorium-theme-resources.patch) — Registers all eight Thorium WebUI images in M154’s theme resource map, retaining Android’s direct resource-ID access to the version-page mascot.
@@ -150,7 +150,7 @@ overlay-derived, or still need separate provenance review.
 - [`disable-startup-warning-infobars.patch`](../other/disable-startup-warning-infobars.patch) — Removes the startup infobars for missing Google API keys, obsolete OS, "Continue where you left off" (session restore), default browser, pin to taskbar, and default PDF viewer. Security and functional infobars (bad flags, automation, unavailable encryption) stay.
 - [`disable-default-browser-prompt.patch`](../other/disable-default-browser-prompt.patch)
 - [`thorium-chrome-urls-page.patch`](../other/thorium-chrome-urls-page.patch)
-- [`thorium-flags-registration.patch`](../other/thorium-flags-registration.patch)
+- [`thorium-flags-registration.patch`](../other/thorium-flags-registration.patch) — Owns both `thorium_flag_*.h` source files, their GN registration and their inclusion in `about_flags.cc`; setup no longer copies these headers.
 - [`thorium-internal-url-scheme-alias.patch`](../other/thorium-internal-url-scheme-alias.patch) — Resolves `thorium://` to canonical internal URLs before Chromium's normal handlers, without granting the alias additional scheme privileges.
 - [`thorium-internal-url-scheme-branding.patch`](../other/thorium-internal-url-scheme-branding.patch) — Displays `thorium://` in desktop and Android UI while retaining canonical internal URLs. Enabled by default and controlled by a flag.
 - [`thorium-flags-page-branding.patch`](../other/thorium-flags-page-branding.patch)
@@ -239,7 +239,7 @@ overlay-derived, or still need separate provenance review.
 - [`add-flag-to-clear-data-on-exit.patch`](../other/add-flag-to-clear-data-on-exit.patch)
 - [`enable-parallel-downloading-by-default.patch`](../other/enable-parallel-downloading-by-default.patch)
 - [`disable-background-mode-by-default.patch`](../other/disable-background-mode-by-default.patch)
-- [`thorium-dino-game.patch`](../other/thorium-dino-game.patch)
+- [`thorium-dino-game.patch`](../other/thorium-dino-game.patch) — Uses the maintained [network-error resource overlay](NETERROR.md).
 - [`allow-insecure-downloads.patch`](../other/allow-insecure-downloads.patch)
 - [`disable-download-quarantine.patch`](../other/disable-download-quarantine.patch)
 - [`notify-shell-after-download-complete.patch`](../other/notify-shell-after-download-complete.patch)
@@ -250,7 +250,7 @@ overlay-derived, or still need separate provenance review.
 - [`thoriumos-sample-system-web-app.patch`](../other/thoriumos-sample-system-web-app.patch) — Enables the sample system web app in official builds using M154’s `is_chromeos` guard, preserving trusted/untrusted TypeScript resource mappings.
 - [`thoriumos-disable-stats-reporting.patch`](../other/thoriumos-disable-stats-reporting.patch)
 - [`add-flag-for-auto-dark-mode.patch`](../other/add-flag-for-auto-dark-mode.patch)
-- [`disable-thorium-icons.patch`](../other/disable-thorium-icons.patch) — Uses Thorium icons by default; `--disable-thorium-icons` restores Chromium icons across native UI, WebUI and the Incognito new-tab page ([#1307](https://github.com/Alex313031/thorium/issues/1307)).
+- [`disable-thorium-icons.patch`](../other/disable-thorium-icons.patch) — Uses Thorium browser icons by default; `--disable-thorium-icons` is available on desktop and Android browsers and restores Chromium choices across native UI, including About menus, Th24 bookmark folders, incognito media-session thumbnails and clear-browsing-data dialog artwork, shared WebUI resources, the Incognito new-tab page and `chrome://crashes` ([#1307](https://github.com/Alex313031/thorium/issues/1307)). Android incognito artwork is packaged separately at all five densities, with its original colors preserved by default; payment-warning icons receive Thorium's yellow tint at the caller. Passing the switch restores both Chromium artwork and semantic tint colors. Original and Thorium crash-page SVGs, incognito PNGs, crashed-tab and flags favicons, crashed WebView bitmaps and generic network-error icons are packaged separately. The switch reaches renderer processes and applies to both initial error pages and DNS-probe updates. It requires a restart and preserves the selected UI layout, product logos, ChromeOS system branding and offline/Dino artwork.
 - [`always-enable-reload-menu.patch`](../other/always-enable-reload-menu.patch)
 
 ### 80 - Extensions, privacy, install branding, and late platform overlays.

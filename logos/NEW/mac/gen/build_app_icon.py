@@ -20,6 +20,9 @@ import sys
 import tempfile
 from typing import Sequence
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[4]))
+from infra.resource_aliases import ResourceAliasError, copy_resource_tree
+
 
 MINIMUM_PYTHON = (3, 11)
 MINIMUM_ACTOOL_VERSION = (24127,)
@@ -478,6 +481,15 @@ def publish_outputs(generated: dict[Path, Path]) -> None:
         print(f"warning: generated resources are valid, but {error}", file=sys.stderr)
 
 
+def stage_icon_sources(repo_root: Path, destination: Path) -> None:
+    """Expand shared badge artwork without recreating checked-in duplicates."""
+    for name in ("Assets.xcassets", "AppIcon.icon"):
+        copy_resource_tree(
+            repo_root, f"chrome/app/theme/chromium/mac/{name}", destination / name
+        )
+    validate_document_badges(repo_root, destination)
+
+
 def build(
     repo_root: Path, chromium_src: Path, minimum_deployment_target: str | None
 ) -> tuple[Path, Path]:
@@ -496,7 +508,6 @@ def build(
         output_icns = source_dir / "app.icns"
         icon_document = source_dir / "AppIcon.icon/icon.json"
         layer_sources = read_icon_layers(icon_document)
-        validate_document_badges(repo_root, source_dir)
         required = (
             source_dir / "Assets.xcassets/Contents.json",
             *layer_sources,
@@ -512,8 +523,10 @@ def build(
 
         with tempfile.TemporaryDirectory(prefix="thorium-mac-icon-") as temporary:
             temporary_dir = Path(temporary)
+            staged_sources = temporary_dir / "sources"
+            stage_icon_sources(repo_root, staged_sources)
             generated_car = compile_assets(
-                xcrun, source_dir, temporary_dir, deployment_target
+                xcrun, staged_sources, temporary_dir, deployment_target
             )
 
             iconset = temporary_dir / "Thorium.iconset"
@@ -574,7 +587,7 @@ def main() -> int:
             args.chromium_src.expanduser().resolve(),
             args.minimum_deployment_target,
         )
-    except (IconBuildError, OSError) as error:
+    except (IconBuildError, ResourceAliasError, OSError) as error:
         print(f"{Path(sys.argv[0]).name}: {error}", file=sys.stderr)
         return 1
     except KeyboardInterrupt:

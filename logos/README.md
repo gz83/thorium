@@ -49,7 +49,10 @@ src/chrome/app/theme/chromium/
 ```
 
 Platform setup, patch, or generation workflows determine which files are copied
-or generated. In particular, do not manually replace macOS `Assets.car` or
+or generated. Identical overlay artwork is stored once; additional platform and
+DPI paths are listed in [`resource_aliases.json`](../infra/resource_aliases.json)
+and copied during setup. Edit the source named by the manifest and rerun setup.
+In particular, do not manually replace macOS `Assets.car` or
 `app.icns`; follow [`NEW/mac/gen/README.md`](NEW/mac/gen/README.md) so both are
 generated from the same checked-in sources.
 
