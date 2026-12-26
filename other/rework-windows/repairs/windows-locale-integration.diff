@@ -112,9 +112,9 @@ diff --git a/chrome/browser/resources/settings/a11y_page/a11y_page.html.ts b/chr
 diff --git a/chrome/browser/resources/settings/a11y_page/a11y_page.ts b/chrome/browser/resources/settings/a11y_page/a11y_page.ts
 --- a/chrome/browser/resources/settings/a11y_page/a11y_page.ts
 +++ b/chrome/browser/resources/settings/a11y_page/a11y_page.ts
-@@ -253,11 +253,14 @@
-   }
+@@ -204,11 +204,14 @@
  
+   // <if expr="is_win or is_linux or is_macosx">
    protected onCaptionsClick_() {
 +    // <if expr="is_linux or is_win">
 +    if (routes.CAPTIONS) {
@@ -130,7 +130,7 @@ diff --git a/chrome/browser/resources/settings/a11y_page/a11y_page.ts b/chrome/b
      // </if>
    }
    // </if>
-@@ -311,7 +314,7 @@
+@@ -262,7 +265,7 @@
    }
    // </if>
  

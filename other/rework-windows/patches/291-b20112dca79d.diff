@@ -1,0 +1,37 @@
+diff --git a/content/browser/service_host/utility_sandbox_delegate_win.cc b/content/browser/service_host/utility_sandbox_delegate_win.cc
+--- a/content/browser/service_host/utility_sandbox_delegate_win.cc
++++ b/content/browser/service_host/utility_sandbox_delegate_win.cc
+@@ -12,6 +12,7 @@
+ #include "base/synchronization/waitable_event.h"
+ #include "base/win/scoped_handle.h"
+ #include "base/win/windows_handle_util.h"
++#include "base/win/windows_version.h"
+ #include "content/browser/sandboxed_process_launcher_delegate.h"
+ #include "content/public/browser/content_browser_client.h"
+ #include "content/public/common/content_client.h"
+@@ -55,6 +56,7 @@
+   // AppLocker and similar application whitelisting solutions are in place.
+   CHECK(!config->IsConfigured(), base::NotFatalUntil::M159);
+ 
++  if (base::win::GetVersion() >= base::win::Version::VISTA) {
+   // Custom default policy allowing audio drivers to read device properties
+   // (https://crbug.com/883326).
+   auto result = config->SetIntegrityLevel(sandbox::INTEGRITY_LEVEL_LOW);
+@@ -63,7 +65,7 @@
+   }
+   config->SetLockdownDefaultDacl();
+   config->SetDelayedIntegrityLevel(sandbox::INTEGRITY_LEVEL_LOW);
+-  result = config->SetTokenLevel(sandbox::USER_RESTRICTED_SAME_ACCESS,
++  } auto result = config->SetTokenLevel(sandbox::USER_RESTRICTED_SAME_ACCESS,
+                                  sandbox::USER_RESTRICTED_NON_ADMIN);
+   if (result != sandbox::SBOX_ALL_OK) {
+     return false;
+@@ -382,7 +384,7 @@
+     case sandbox::mojom::Sandbox::kAudio:
+       // Default policy is disabled for audio process to allow audio drivers
+       // to read device properties (https://crbug.com/883326).
+-      return true;
++      return base::win::GetVersion() >= base::win::Version::VISTA;
+     default:
+       return false;
+   }

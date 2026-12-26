@@ -20,10 +20,11 @@ RUST_CRATE_TEMPLATE = "build/rust/cargo_crate.gni"
 RUST_RULES = "build/rust/std/rules/BUILD.gn"
 # Digest of the GN input names and contents, including files outside std/src
 # reached through relative paths. Review this pin on a Rust toolchain roll.
-RUST_INPUTS_SHA256 = "dbd4f4158a4f22a5b224d65ef1312116132c45c2f197f58dc3ddaf73cd077501"
+RUST_INPUTS_SHA256 = "3f04256738c75278d7c8b379afef6565d1a9c75bf118f2fc04b9c4f8521dd26a"
 
 
-# These two hashes identify files published by the withdrawn #345 adaptation.
+# These hashes identify outputs of the withdrawn M159 #345 adaptation.
+# Recover them from the current Chromium pin before replaying the full series.
 WITHDRAWN_345 = {
     "base/process/launch_win.cc": "f6897fe8f32fbe1be98a49a3eca2c10dfd4ab28a0662f63c5625be01c6bd43aa",
     "remoting/host/win/launch_process_with_token.cc": "ae52501b4e2cea0b6e0f4d8d68b6eaaef03fba01785c8a29e36e617be0d8767b",
@@ -32,22 +33,22 @@ WITHDRAWN_345 = {
 # Both fresh donor applications and trees prepared before the localization
 # fix can reach these exact inputs to the final patch.
 LOCALIZATION_INPUTS = {
-    "chrome/browser/chrome_browser_main_win.cc": "70d6f8883bfe928c443ee5d1fab2d1f644b6feef7613bf47cfeb5918702d9921",
-    "third_party/blink/renderer/platform/text/locale_win.cc": "34978e9f5d77fe89587ab3c47ddff262ddad893e861674bc340f57fd2b633b58",
+    "chrome/browser/chrome_browser_main_win.cc": "83dfa3c4781f955cbb7ca700a9b16aea8afd21ba1433d5ec2556b7d3805fd055",
+    "third_party/blink/renderer/platform/text/locale_win.cc": "dd3101f0d03c3904ec08fcdac0dbe8816a312d7c954d6c84af480f17711d3ad1",
 }
 
 # Postimages before the installer, font and locale-consumer repair. Older
 # prepared trees can resume here without replaying donor patches.
 LOCALE_CONSUMER_INPUTS = {
-    "base/BUILD.gn": "78f57e987eb759b86761f60b801b8b60554153371f9a62422057d04c9696d0db",
+    "base/BUILD.gn": "1f577e0e698248fcfc3b36376e0bfa4e5a2078f38b92b585e9478650a333ced1",
     "base/i18n/win/preferred_languages.cc": "c36ae420d91385b5d89de382235fa6411cec480043906e050a1bd236f62ba7e0",
     "base/win/legacy_locale.h": "-",
     "chrome/installer/mini_installer/BUILD.gn": "ac80cb39c1a323a43afed332b08630e3344ab208087a69f79fd84ad34286a1c6",
     "chrome/installer/mini_installer/mini_installer.cc": "b2abe6cec24138e98dc33222ea623e5e808df359f705f8a51ac5d8e05a40d7a1",
     "chrome/installer/mini_installer/mini_installer_localization.cc": "29e7bdbb6d6a1aa2473134d1aa9888f93b6cd10976fbf6afd6e329948a0dd4bd",
     "content/browser/sandbox_support_win_impl.cc": "78c2d8e88f318eeb5f173e1e6383d83795d73dac7620d3a3b11b775945b79aa0",
-    "third_party/blink/renderer/platform/text/locale_win.cc": "6d76efdd6d5f2130e19885ca0cbbcedd16b86f898e8ccbeccb97aa17757579a4",
-    "ui/accessibility/platform/ax_platform_node_win.cc": "97458d70650ef50bd004353e5a585b705e51b63ddeae5cd6f79757d55e2f7881",
+    "third_party/blink/renderer/platform/text/locale_win.cc": "3536b2bdca7b88782484a8a67365f8890cdb81204e2aeab41f951dddb017d608",
+    "ui/accessibility/platform/ax_platform_node_win.cc": "c94a0481ed0c6bfb86e1508c40400b8d0c0533d06636a99a9163ece435f5e6ae",
     "ui/base/l10n/l10n_util_win.cc": "d68ca43f357122d1bac4cd667797a7d85c94f538f42d9e51b1b5392ed2e52eef",
     "ui/base/l10n/l10n_util_win.h": "ee48d62b0b6abd8d76ac31befdf91fe40625b86febef1278491bcd80a84b3b08",
     "ui/views/corewm/tooltip_win.cc": "618372bb19b980d9203b59d8bd18e308c0049de485e55557fc54d2a84b6cd932",
@@ -66,13 +67,13 @@ LOCALE_RUNTIME_INPUTS = {
 
 LOCALE_INTEGRATION_INPUTS = {
     "base/win/legacy_locale.h": "c98e639e36aa4217dd38572bcaa6e04f72a800dddd43cb579031a8994b1cd589",
-    "chrome/browser/resources/settings/BUILD.gn": "f1dd99d29b3f16fd538895a27e08bb50ea102e07d3a9c3ba6ad7bcd9ae8f7c06",
-    "chrome/browser/resources/settings/a11y_page/a11y_page.html.ts": "422af28370b79de6e526f5e8538f7e2572413a056620321e66f731111de28904",
-    "chrome/browser/resources/settings/a11y_page/a11y_page.ts": "b0039c67df332dce846e157d8e4bdb856e4d3ff203561cdc9fc0fba36c068d49",
+    "chrome/browser/resources/settings/BUILD.gn": "9b159fefa3c600147f634949bf0396988ab069d6b712761df18190fd0f6fc5cf",
+    "chrome/browser/resources/settings/a11y_page/a11y_page.html.ts": "82280fde8cd4ddf1b605f201cd424b7796c94f00adaf752073403bfe0cd970d9",
+    "chrome/browser/resources/settings/a11y_page/a11y_page.ts": "71842f68791ed06bb8cac652aee1be12cce1c0812c9b05ab3eab26c844ffedf9",
     "chrome/browser/resources/settings/a11y_page/a11y_page_index.html.ts": "541f304e8671cdc760eb8f0e7634d3b62a4b8797c1b00d96c7ed8ca1ed06f099",
     "chrome/browser/resources/settings/a11y_page/a11y_page_index.ts": "efc33981606e7f5ccce88ca2b5d09f7fda77f23dd64d412c0f3d9e264a1607e7",
     "components/system_cpu/cpu_probe_win.cc": "1dd3ebe61b16467b99a91810c6f6e5d3bfb7a3bfc1711005070c25589754d174",
-    "ui/shell_dialogs/execute_select_file_win.cc": "6185b18b1064d0733a190f982e8d4d79f308b8e5301dd9dca453f9ef9fe97e66",
+    "ui/shell_dialogs/execute_select_file_win.cc": "9bd80ccd191ec4688f95c9db7d4a93ef14bd04dca4f5af5e3e812abf20ea6923",
 }
 
 SANDBOX_TOKEN_INPUTS = {
@@ -81,19 +82,19 @@ SANDBOX_TOKEN_INPUTS = {
 }
 
 XP_CHILD_HANDLE_INPUTS = {
-    "base/BUILD.gn": "cc6b4709c3fa3879a8cbce2f9243fe10d6712229ecdab93fbaab6ac848941ad1",
+    "base/BUILD.gn": "11cc77587df4058493ecd0bf7d032fe48e6650ca5b6b0aadf200e5d4e2199358",
     "base/command_line.cc": "957c691eca413b824ae80b7fbba0b96d8ae55b6bd92ce7a27b89bfc312950dde",
     "base/memory/shared_memory_switch.cc": "f00cd09c7eb1dd1c8064423d90c2e08a87eac38f25d0b3d878a251a6ff934f06",
     "base/process/launch.h": "75263bf717008f128d047f8daa2091ce0da4f68b841cf8ec5983afd72d1d1ecb",
     "base/process/launch_win.cc": "49b8270ce3e7e981c8f97674593dd3aa7f839ec36d7db03403ff6bb3b2fa342a",
     "base/win/legacy_child_handles.cc": "-",
     "base/win/legacy_child_handles.h": "-",
-    "chrome/common/logging_chrome.cc": "7d07b82b468c8671a24fce0fd0ba6b5f1c4677c96412f4560d972a769d9c297b",
+    "chrome/common/logging_chrome.cc": "d0f17ecbded46567508849eb4cc65df4d64a63ebff680da9efe73bf0aa5d78ad",
     "content/shell/app/shell_main_delegate.cc": "6c0e9d6c800136310d20b78804756cb1efa52954920f3d0f5c2e24c848d1b9ec",
-    "content/utility/utility_main.cc": "34845b650a2411cdbbdd80fa0f7239669a3dfb2beaed84f54f8811ef24e47057",
+    "content/utility/utility_main.cc": "7d592cea73d9baf7dacb41d9152fd986e1199db10c5abcdc7d412e565059d98b",
     "mojo/public/cpp/platform/platform_channel_endpoint.cc": "1e55998038cc137328ecac16b9b706895ea911d4c14a3f9db607b19278178eb6",
-    "sandbox/policy/win/sandbox_win.cc": "d8bd509fbfaf044c66e5474b24c4d1b924f404040d7a6f74322b52397be05c68",
-    "sandbox/win/src/broker_services.cc": "622bb7fd7e0d2bcd44b6faa154acdc5fafb5b7b720f77b0aa82e614b5309a3e7",
+    "sandbox/policy/win/sandbox_win.cc": "84f0c0e8cf01d934286e2fc0e1d38a43a9cd085e606316de2eaed9b48bb16f9b",
+    "sandbox/win/src/broker_services.cc": "885af08d56c2bd8f410b36e74adb98e78030dc8988b9c9ba8a4110454d02ccfa",
     "sandbox/win/src/process_mitigations.cc": "b46ef99aa5b5aed0955bd42810ebcc8a55f17c3a4fe5c0406d297215a68bc396",
     "sandbox/win/src/startup_information_helper.cc": "cdebbd18124dc93244e34c935b40bc52751662c9056518e4e5194886ae5a33c1",
     "sandbox/win/src/startup_information_helper.h": "51d2c68bfc969da1c07c94c13f40ed16d4476d66381735619396a9fbc702b827",
@@ -101,16 +102,16 @@ XP_CHILD_HANDLE_INPUTS = {
 
 XP_INTEGRITY_INPUTS = {
     "content/app/sandbox_helper_win.cc": "877c187d3910e3d2a346f8f746190d1a08daaa63a384d6aa32708f530bf1b50a",
-    "content/browser/gpu/gpu_process_host.cc": "40f874a03fdb5cfb8de54f2513053253fc43bf14b9826d1285f3355196f8fb9f",
-    "content/browser/service_host/utility_sandbox_delegate_win.cc": "b6a75d00fd98b464c1fb4c303f5bb613f47c912061ad9380b5f241d87f451d5b",
+    "content/browser/gpu/gpu_process_host.cc": "f07201fc4e36c502350f2fd219a32870066ebd830f0583774e9e505aa58c8857",
+    "content/browser/service_host/utility_sandbox_delegate_win.cc": "f6fd43b916c9cd72719d2a0286aa0188669e292f4a2c5226a53d4769f527b696",
     "sandbox/features.cc": "a4460ddbdce7bfb93f93dd240ea06846f615b2d40eea2f53ad35429480379913",
     "sandbox/features.h": "1d2a62bbf9f8303e496f085ad2587c067e3ad94758baf895e52c83da5dd257f7",
-    "sandbox/policy/win/sandbox_win.cc": "6bf630b875617a0a366286053d8655277f15e01433a7b90d393cda9f2297c778",
+    "sandbox/policy/win/sandbox_win.cc": "105c9f266de771b66516801a6e10b491834ae19083506b26cee808c4168f6b93",
 }
 
 VISTA_STARTUP_ATTRIBUTE_INPUTS = {
     "sandbox/win/src/process_mitigations.cc": "e01b469c1ab136dad156e34a96c4daf6aa9b08436a95351d70e4cf07a29a3363",
-    "sandbox/win/src/sandbox_policy_base.cc": "59e74afd141402324af146b04550afe82a42aced74dfcceac4fc605fbca8e1c8",
+    "sandbox/win/src/sandbox_policy_base.cc": "c784d5b7e4782898136e7b5c6bfc6ac95852e21f02eecebce376a18462dc9dba",
     "sandbox/win/src/startup_information_helper.cc": "e48d6d68af80d38820259318ee2ca37d77e602b022e86a000d279afda67fa538",
 }
 
@@ -119,8 +120,8 @@ SERVICE_RESOLVER_INPUTS = {
 }
 
 LEGACY_JOB_INPUTS = {
-    "sandbox/policy/win/sandbox_win.cc": "4cf337c0400d25132c31a87ca7c7e08b3a94ac0683b73bf8763a3f1a973af19b",
-    "sandbox/win/src/broker_services.cc": "322fccbdec58d2b8984a7d7113d4a5e52a6eac52f5bd676eb92f002eb309b19e",
+    "sandbox/policy/win/sandbox_win.cc": "7d290ab9e7a7c6184a679a3c97cc6b468b8152eae3568146c42af8de78084927",
+    "sandbox/win/src/broker_services.cc": "933f82585081881fc013a9ef3e392f1d57a5c604cd082e9a3a9fa68fc6328852",
 }
 
 HANDLE_CLOSER_INPUTS = {
@@ -143,12 +144,12 @@ ANGLE_DXGI_INPUTS = {
 }
 
 V8_POOL_INPUTS = {
-    "gin/v8_initializer.cc": "6f347593d0020fc000e46cf28b58df15a980ababdd83eb44357ce0e8185b2b3b",
+    "gin/v8_initializer.cc": "9a3b9931aeb04b139d0c4a8c97513a95a2526da345680e84924eee848afe8348",
 }
 
 GRAPHITE_INPUTS = {
-    "content/browser/gpu/gpu_data_manager_impl_private.cc": "7bfe11914bc7b97e4c4fd352fe73204724b959d8bc4d4805a513710b7887e6e4",
-    "gpu/config/gpu_finch_features.cc": "9c3a48ef4902f2dd7273446ef7fab674c3c1ed92be1e2fa56d53e027627a3506",
+    "content/browser/gpu/gpu_data_manager_impl_private.cc": "67ccd6eced32b283f798bbc131a3d21438e690fcc7ee2f427c71e210a4a4e05d",
+    "gpu/config/gpu_finch_features.cc": "d0fd8a9c0ec2758566f405dcf80b125f6fd5a7c5f5d6b58b1cb992d03543ee22",
 }
 
 CPU_PROBE_INPUTS = {
@@ -156,14 +157,14 @@ CPU_PROBE_INPUTS = {
 }
 
 MEDIA_FOUNDATION_INPUTS = {
-    "media/base/media_switches.cc": "9ccdd36a499c08fd820c796fbbfa4233e61d2ae620434e716b53cecf26e38bc5",
+    "media/base/media_switches.cc": "09b8feaf1704baaa434f0709885a30b2d46671e0d882c98c2920e74a320f1fe6",
     "media/base/win/dxgi_device_manager.cc": "ae6b6a30ef782cb817a1848afd1869d9545fc08e30de2dedd2f006ec4d627f16",
     "media/base/win/mf_initializer.cc": "d785c22358d3f6b29280d2c65c43244b19ddb44c821e1b2b110c9fb9b678d9d2",
     "media/gpu/windows/mf_video_encoder_util.cc": "1130dd49c8ac2dfd3c23355d96e0dd8159393ee0ee937cfd2d0145bda1f3536c",
 }
 
 SWIFTSHADER_INPUTS = {
-    "ui/gl/BUILD.gn": "7d03878403802fc5a6aa17956553a02d726596f56fae11ee830cc9225bdf349d",
+    "ui/gl/BUILD.gn": "a2cec3ce2def251224418789d9b0c8dd045cf8d85805715200df6c32fe63c302",
     "ui/gl/init/gl_initializer_win.cc": "37583d85135d853c41c494744f30d1e5287a345a86e91f8bce1fdb9178f51ee7",
 }
 
@@ -181,15 +182,15 @@ SWIFTSHADER_COUNTER_INPUTS = {
 }
 
 LEGACY_UNINSTALL_INPUTS = {
-    "chrome/app/chrome_main_delegate.cc": "33b18f4afc8e90dfcf729c9c740683ef7b1efaac37fb4a467a904f9b9e3659b4",
+    "chrome/app/chrome_main_delegate.cc": "4d78aca6670ef315700a10153ab8a625d2ab7412b5a99f532a264fa41af4ad40",
 }
 
 XP_POPUP_PRESENTATION_INPUTS = {
-    "ui/views/bubble/bubble_dialog_delegate_view.cc": "66891223dc333ebe2199ee9154c97e8474889a44b270c099fbc69228b23f3383",
-    "ui/views/controls/menu/menu_config.h": "7dfd65515344dba48140fc95dacc186892fcd0afe6e0a72f36a2d7b83e2238ef",
+    "ui/views/bubble/bubble_dialog_delegate_view.cc": "b560be68a711635f0b17908922c0d39f72896de922b429ee3c51176f10fc1186",
+    "ui/views/controls/menu/menu_config.h": "dec987dffb9ba41b5164d79d57e9d3b69f38f22f251da819428be9429af3c635",
     "ui/views/controls/menu/menu_config_win.cc": "04466ba8b74ad65dc8b00bc044f712220de7c3af299f9eb899e976ff04314a8d",
     "ui/views/controls/menu/menu_host.cc": "868e205754dea978fca8bae7a87ea6f4894b738f198500ed57cb6d41ca9340b8",
-    "ui/views/controls/menu/menu_scroll_view_container.cc": "6fdd3b0731a9258469fbeadf99b81a02d7b02c074fe09723213c8cfae4b0bd9c",
+    "ui/views/controls/menu/menu_scroll_view_container.cc": "46759a369eb64f2315ffc8f40971b8a8a5fde681037a928e1df794acac47df8f",
     "ui/views/win/hwnd_util.cc": "3e59cdf4b68d134477d319ba83be0653babcb9a628b40c97ffc8e427dacc63fb",
     "ui/views/win/hwnd_util.h": "8857b334d8c90b043e632f0a69f2597a003d9807a184fcf08f81067905780a00",
 }
@@ -203,7 +204,7 @@ REPAIRS = (
     (LOCALE_CONSUMER_INPUTS, "windows-locale-consumers.diff"),
     (LOCALE_RUNTIME_INPUTS, "windows-locale-runtime.diff"),
     (LOCALE_INTEGRATION_INPUTS, "windows-locale-integration.diff"),
-    ({"build/config/BUILDCONFIG.gn": "71be51cca1d24d575cb63ca271201018cce9bc547e245734d21c1bcfad139f27"},
+    ({"build/config/BUILDCONFIG.gn": "0f902acfa63d428d53037d8b3ccb150cf33a4fc1bd469402386d2f1371d63e61"},
      "windows-winwrap.diff"),
     (SANDBOX_TOKEN_INPUTS, "windows-sandbox-token.diff"),
     (XP_CHILD_HANDLE_INPUTS, "windows-xp-child-handles.diff"),
@@ -225,7 +226,7 @@ REPAIRS = (
     (LEGACY_UNINSTALL_INPUTS, "windows-legacy-uninstall.diff"),
     (XP_POPUP_PRESENTATION_INPUTS, "windows-xp-popup-presentation.diff"),
     (INSTALLER_NAMING_INPUTS, "windows-installer-naming.diff"),
-    ({RUST_CRATE_TEMPLATE: "325c9bdea76b5ee1529611a195c50dd64b4e52fe68392d0c141e0d6aa4e397ed"},
+    ({RUST_CRATE_TEMPLATE: "80be9401990fc677bd90fea795c23e75bf18b7706e327a12a461bb08297a6ed5"},
      "windows-rust-stdlib.diff"),
 )
 
@@ -257,7 +258,7 @@ def digest(data):
 
 
 def pinned_input(path, expected):
-    # Replay known outputs of earlier patch revisions from the same M159 pin.
+    # Replay known outputs of earlier patch revisions from the current pin.
     # Look up tracked files in their owning Git repository.
     if expected == "-":
         return None
@@ -267,7 +268,7 @@ def pinned_input(path, expected):
     )
     data = normalized(result.stdout)
     if result.returncode or digest(data) != expected:
-        raise ValueError(f"{path}: cannot recover the pinned M159 input from Git")
+        raise ValueError(f"{path}: cannot recover the pinned Chromium input from Git")
     return data
 
 
@@ -454,7 +455,6 @@ def apply(source_tree, thorium_root, ordinary, conditions, write):
     print(f"Checking {len(regular)} Thorium and {len(donors)} REWORK patches", flush=True)
     inputs = {}
     first_layer = set()
-    withdrawn = set()
     resume_at = {}
     repair_inputs = {(name, sha): index for index, (hashes, _) in enumerate(REPAIRS)
                      for name, sha in hashes.items()}
@@ -466,11 +466,10 @@ def apply(source_tree, thorium_root, ordinary, conditions, write):
             actual = digest(data)
             if actual == end or actual == prepared.get(name):
                 continue
-            if actual == WITHDRAWN_345.get(name):
-                withdrawn.add(name)
-            elif (name, actual) in repair_inputs:
+            if (name, actual) in repair_inputs:
                 resume_at[name] = repair_inputs[name, actual]
-            elif (name, actual) in previous_outputs:
+            elif (actual == WITHDRAWN_345.get(name)
+                  or (name, actual) in previous_outputs):
                 data = pinned_input(path, start)
                 if start != mid:
                     first_layer.add(name)
@@ -487,10 +486,7 @@ def apply(source_tree, thorium_root, ordinary, conditions, write):
         for name in first_layer:
             if digest(normalized(file_bytes(stage / name))) != states[name][1]:
                 raise ValueError(f"{name}: unexpected intermediate Thorium output")
-        apply_layer(stage, donors, inputs.keys() - withdrawn - resume_at.keys(), states, rework=True)
-        if withdrawn:
-            repair = directory / "repairs/withdraw-345.diff"
-            apply_layer(stage, [(".", repair, repair.read_bytes())], withdrawn, states, rework=False)
+        apply_layer(stage, donors, inputs.keys() - resume_at.keys(), states, rework=True)
         for index, (hashes, filename) in enumerate(REPAIRS):
             pending = {name for name in inputs.keys() & hashes.keys() if resume_at.get(name, 0) <= index}
             if pending:

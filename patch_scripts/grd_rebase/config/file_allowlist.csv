@@ -10,7 +10,7 @@
 "chrome/app/shared_settings_strings.grdp","True","False","overlay_text_sync","Reviewed overlay-owned replacements; auto-discover plain branding replacements, with special cases in message_allowlist.csv."
 "chrome/app/theme/theme_resources.grd","True","True","structural_resource","Patch-owned resource conditions; excluded from branding text sync."
 "chrome/browser/ui/android/strings/android_chrome_strings.grd","True","True","mixed_text_and_feature_messages","Process reviewed overlay messages; keep GPC messages patch-owned. Android Dino customization remains disabled by default."
-"chromeos/chromeos_strings.grd","True","False","overlay_text_sync","Reviewed overlay-owned replacements; auto-discover plain branding replacements, with special cases in message_allowlist.csv."
+"chromeos/resources/chromeos_strings.grd","True","False","overlay_text_sync","Reviewed branding replacements in the M160 ChromeOS resource location; auto-discover plain branding replacements, with special cases in message_allowlist.csv."
 "components/autofill_payments_strings.grdp","True","False","overlay_text_sync","Reviewed overlay-owned replacements; auto-discover plain branding replacements, with special cases in message_allowlist.csv."
 "components/autofill_strings.grdp","True","False","overlay_text_sync","Reviewed overlay-owned replacements; auto-discover plain branding replacements, with special cases in message_allowlist.csv."
 "components/components_chromium_strings.grd","True","False","overlay_text_sync","Reviewed overlay-owned replacements; auto-discover plain branding replacements, with special cases in message_allowlist.csv."

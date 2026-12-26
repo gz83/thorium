@@ -1,0 +1,35 @@
+diff --git a/ui/gfx/render_text_harfbuzz.cc b/ui/gfx/render_text_harfbuzz.cc
+--- a/ui/gfx/render_text_harfbuzz.cc
++++ b/ui/gfx/render_text_harfbuzz.cc
+@@ -1077,12 +1077,6 @@
+   return font_params;
+ }
+ 
+-BASE_FEATURE(kRemoveFontLinkFallbacks, base::FEATURE_DISABLED_BY_DEFAULT);
+-
+-bool IsRemoveFontLinkFallbacks() {
+-  return base::FeatureList::IsEnabled(kRemoveFontLinkFallbacks);
+-}
+-
+ }  // namespace
+ 
+ namespace internal {
+@@ -2634,7 +2628,7 @@
+     return true;
+   }
+ 
+-  if (!IsRemoveFontLinkFallbacks()) {
++  if (true) {
+     std::vector<Font> fallback_font_list;
+     {
+       SCOPED_UMA_HISTOGRAM_LONG_TIMER(
+@@ -2659,8 +2653,7 @@
+       // font could be a raster font like System, which would not give us a
+       // reasonable fallback font list.
+       Font segoe("Segoe UI", 13);
+-      if (!FontWasAlreadyTried(segoe.platform_font()->GetNativeSkTypeface(),
+-                               fallback_fonts_already_tried)) {
++      if (true) {
+         std::vector<Font> default_fallback_families = GetFallbackFonts(segoe);
+         fallback_font_list.insert(fallback_font_list.end(),
+                                   default_fallback_families.begin(),

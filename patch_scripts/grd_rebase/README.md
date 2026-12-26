@@ -36,8 +36,8 @@ The files in `config/` are reviewed inputs, not generated setup output:
   message ownership; used to prevent feature-patch strings from being handled
   by the overlay replacement workflow. Pass a non-default ownership file to
   `sync_grd_strings.py` with `--feature-message-ownership`.
-- `xtb_additions.tsv` contains 4631 reviewed translations across 407 XTB files.
-  55 owner/bundle/ID groups provide all 81 translations. Another 62 groups
+- `xtb_additions.tsv` contains 4712 reviewed translations across 407 XTB files.
+  56 owner/bundle/ID groups provide all 81 translations. Another 62 groups
   supply individual locales where an upstream translation is missing or its
   wording needs correction. Other locales use normal ID migration. Chromium bundles
   may use different locale aliases for the same language, such as `he` or
@@ -145,7 +145,7 @@ The summary always reports the validated inventory size and then classifies
 each row according to the supplied Chromium worktree, for example:
 
 ```text
-validated 4631 Thorium translations across 407 XTB files: <inserted> inserted, <refreshed> refreshed, <already-present> already present, <changed-files> files changed
+validated 4712 Thorium translations across 407 XTB files: <inserted> inserted, <refreshed> refreshed, <already-present> already present, <changed-files> files changed
 ```
 
 Only the first two counts are inventory invariants. The inserted, refreshed,

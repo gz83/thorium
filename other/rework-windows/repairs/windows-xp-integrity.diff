@@ -67,13 +67,7 @@ diff --git a/content/browser/gpu/gpu_process_host.cc b/content/browser/gpu/gpu_p
 diff --git a/content/browser/service_host/utility_sandbox_delegate_win.cc b/content/browser/service_host/utility_sandbox_delegate_win.cc
 --- a/content/browser/service_host/utility_sandbox_delegate_win.cc
 +++ b/content/browser/service_host/utility_sandbox_delegate_win.cc
-@@ -13,12 +13,12 @@
- #include "base/win/scoped_handle.h"
- #include "base/win/windows_handle_util.h"
- #include "base/win/windows_version.h"
--#include "base/win/windows_version.h"
- #include "content/browser/sandboxed_process_launcher_delegate.h"
- #include "content/public/browser/content_browser_client.h"
+@@ -18,6 +18,7 @@
  #include "content/public/common/content_client.h"
  #include "content/public/common/content_switches.h"
  #include "content/utility/sandbox_delegate_data.mojom.h"
@@ -81,7 +75,7 @@ diff --git a/content/browser/service_host/utility_sandbox_delegate_win.cc b/cont
  #include "sandbox/policy/features.h"
  #include "sandbox/policy/mojom/sandbox.mojom.h"
  #include "sandbox/policy/win/sandbox_win.h"
-@@ -57,17 +57,18 @@
+@@ -56,17 +57,18 @@
    // AppLocker and similar application whitelisting solutions are in place.
    CHECK(!config->IsConfigured(), base::NotFatalUntil::M159);
  
@@ -111,7 +105,7 @@ diff --git a/content/browser/service_host/utility_sandbox_delegate_win.cc b/cont
    if (result != sandbox::SBOX_ALL_OK) {
      return false;
    }
-@@ -124,7 +125,9 @@
+@@ -123,7 +125,9 @@
    if (result != sandbox::SBOX_ALL_OK) {
      return false;
    }
@@ -122,7 +116,7 @@ diff --git a/content/browser/service_host/utility_sandbox_delegate_win.cc b/cont
    return true;
  }
  
-@@ -140,10 +143,12 @@
+@@ -139,10 +143,12 @@
    if (result != sandbox::SBOX_ALL_OK) {
      return false;
    }
@@ -139,7 +133,7 @@ diff --git a/content/browser/service_host/utility_sandbox_delegate_win.cc b/cont
    }
    config->SetLockdownDefaultDacl();
    config->SetDesktop(sandbox::Desktop::kAlternateWinstation);
-@@ -400,7 +405,7 @@
+@@ -384,7 +390,7 @@
      case sandbox::mojom::Sandbox::kAudio:
        // Default policy is disabled for audio process to allow audio drivers
        // to read device properties (https://crbug.com/883326).
@@ -148,7 +142,7 @@ diff --git a/content/browser/service_host/utility_sandbox_delegate_win.cc b/cont
      default:
        return false;
    }
-@@ -462,13 +467,15 @@
+@@ -446,13 +452,15 @@
    }
  
    if (sandbox_type_ == sandbox::mojom::Sandbox::kSpeechRecognition) {

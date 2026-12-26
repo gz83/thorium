@@ -39,9 +39,9 @@ diff --git a/gpu/config/gpu_finch_features.cc b/gpu/config/gpu_finch_features.cc
  
  namespace features {
  namespace {
-@@ -567,7 +571,8 @@
-   // Graphite on Windows ARM requires further research.
-   return false;
+@@ -594,7 +598,8 @@
+ #elif BUILDFLAG(IS_WIN) && defined(ARCH_CPU_ARM64)
+   return base::FeatureList::IsEnabled(kSkiaGraphiteQualcommWindows);
  #elif BUILDFLAG(IS_WIN)
 -  return true;
 +  // Dawn's D3D backend requires DXGI exports introduced in Windows 8.1.
@@ -49,7 +49,7 @@ diff --git a/gpu/config/gpu_finch_features.cc b/gpu/config/gpu_finch_features.cc
  #else
    // Disallow Graphite from being enabled via the base::Feature on
    // not-yet-supported platforms to avoid users experiencing undefined
-@@ -610,6 +615,10 @@
+@@ -637,6 +642,10 @@
  }
  
  bool IsSkiaGraphiteWinIntelEnabled() {

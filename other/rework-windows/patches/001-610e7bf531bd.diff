@@ -1,36 +1,35 @@
 diff --git a/mojo/core/BUILD.gn b/mojo/core/BUILD.gn
-index 01c332518506e..8c64e80fbd8a2 100644
 --- a/mojo/core/BUILD.gn
 +++ b/mojo/core/BUILD.gn
-@@ -127,14 +127,11 @@ source_set("impl_for_embedder") {
+@@ -135,14 +135,11 @@
    # ipcz_driver/base_shared_memory_service.cc.
    if (is_posix && !is_apple && !is_android) {
      sources += [
--      "broker_host.cc",
++      "broker.h",
+       "broker_host.cc",
 -      "broker_posix.cc",
 -    ]
 -
 -    public += [
-       "broker.h",
-+      "broker_host.cc",
+-      "broker.h",
        "broker_host.h",
        "broker_messages.h",
 +      "broker_posix.cc",
      ]
    }
  
-@@ -176,11 +173,6 @@ source_set("test_sources") {
+@@ -183,11 +180,6 @@
+     "signals_unittest.cc",
      "trap_unittest.cc",
    ]
- 
+-
 -  # Keep in sync with the condition guarding the broker sources above.
 -  if (is_posix && !is_apple && !is_android) {
 -    sources += [ "broker_unittest.cc" ]
 -  }
--
-   if (use_blink) {
-     sources += [
-       "data_pipe_unittest.cc",
+ 
+   if (mojo_use_apple_channel) {
+     sources += [ "ipcz_driver/mach_voucher_release_pool_mac_unittest.cc" ]
 diff --git a/mojo/core/broker.h b/mojo/core/broker.h
 index 79926a05a2efb..dd71e5a329bc8 100644
 --- a/mojo/core/broker.h

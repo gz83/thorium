@@ -893,10 +893,10 @@ index 596aee77f44ad..8a8ec5b56368f 100644
      No description provided
    </message>
 diff --git a/chrome/app/theme/theme_resources.grd b/chrome/app/theme/theme_resources.grd
-index dbcb2eefc800f..430be9a6c5d14 100644
+index 8786084aed390..a9d0d20be4173 100644
 --- a/chrome/app/theme/theme_resources.grd
 +++ b/chrome/app/theme/theme_resources.grd
-@@ -282,7 +282,7 @@
+@@ -285,7 +285,7 @@
          <structure type="chrome_scaled_image" name="IDR_UPLOAD_VIOLATION_DARK" file="common/upload_violation_dark.png" />
        </if>
        <if expr="not _google_chrome">
@@ -905,7 +905,7 @@ index dbcb2eefc800f..430be9a6c5d14 100644
            <!-- Desktop Android supports extensions and the web store. -->
            <structure type="chrome_scaled_image" name="IDR_WEBSTORE_ICON" file="chromium/webstore_icon.png" />
            <structure type="chrome_scaled_image" name="IDR_WEBSTORE_ICON_16" file="chromium/webstore_icon_16.png" />
-@@ -290,7 +290,7 @@
+@@ -293,7 +293,7 @@
          </if>
        </if>
        <if expr="_google_chrome">
@@ -2247,7 +2247,7 @@ index b21c05ff433cc..c11d44af357c5 100644
  // linux-chromeos-dbg is failing to destroy the profile in under 1 second
  const int64_t kTimerDelaySeconds = 2;
 diff --git a/chrome/browser/resources/BUILD.gn b/chrome/browser/resources/BUILD.gn
-index f4d3803d378ee..2bbd57c5c15fb 100644
+index b58502ace4839..06af23be68d17 100644
 --- a/chrome/browser/resources/BUILD.gn
 +++ b/chrome/browser/resources/BUILD.gn
 @@ -148,7 +148,7 @@ group("resources") {
@@ -3650,10 +3650,10 @@ index abe671dac9998..9390abf80935f 100644
  inline constexpr char kChromeUIDiscardsURL[] = "chrome://discards/";
  #endif
 diff --git a/chrome/renderer/chrome_content_renderer_client.cc b/chrome/renderer/chrome_content_renderer_client.cc
-index 47833d707e822..e4a5357f19a93 100644
+index 6d5b738e41d2d..f138746265944 100644
 --- a/chrome/renderer/chrome_content_renderer_client.cc
 +++ b/chrome/renderer/chrome_content_renderer_client.cc
-@@ -1602,11 +1602,11 @@ void ChromeContentRendererClient::
+@@ -1606,11 +1606,11 @@ void ChromeContentRendererClient::
    if (IsStandaloneContentExtensionProcess()) {
      // These Web API features are exposed in extensions.
      blink::WebRuntimeFeatures::EnableWebUSBOnServiceWorkers(true);

@@ -1,13 +1,40 @@
-# REWORK for Thorium M159 on Windows
+# REWORK for Thorium M160 on Windows
 
 This optional patch series adds legacy Windows compatibility code to Thorium
-on Chromium `159.0.8154.74` for x86 and x64. It uses the
-[REWORK patches for Chromium 159.0.8146.0](https://github.com/e3kskoy7wqk/Chromium-for-windows-7-REWORK/tree/a76fca71dd5dd7f33eb80e4dbbee9e58de124d93/chromium-159.0.8146.0).
+on Chromium `160.0.8195.84` for x86 and x64. It uses the
+[REWORK patches for Chromium 160.0.8166.0](https://github.com/e3kskoy7wqk/Chromium-for-windows-7-REWORK/tree/b3dc1a665ea79e73df0b353aec42e365849ca17e/chromium-160.0.8166.0).
 
-## Release presets for Windows XP through 8.1
+## M160 migration scope
 
-Choose one preset per architecture. Use the listed flags with `setup.py` and
-copy the matching GN file to the Chromium build directory as `args.gn`.
+The manifest records all 358 upstream entries. It preserves Thorium's local
+adaptations and the 26 repair layers. The following migration decisions are
+recorded by donor ID so they remain identifiable when the application order
+changes:
+
+- `ebd2c9e558c41fbf3ee45c19ef090f2ff7ae3050` (M159 #112, M160 #113) keeps
+  Chromium's key-memory encryption where the OS API exists. Where it is
+  missing, as on 32-bit XP, the key stays unencrypted in memory instead of
+  Chromium importing an unavailable function.
+- `2d493fb4a5c96d8e8976e3845343367bf31727d0` is covered by M160 WebRTC's
+  optional thread-DPI API lookup. Keep its worker-thread DXGI initialization
+  and retry backoff, which protect the later GDI capture fallback from driver
+  thread hooks.
+- `9f7e18437c43179a06fa9aa08a113522d45353dd` is adapted to remove
+  `EagerlyResolveCoreDllsImports` from the Windows `CongestionCombined`
+  experiment. M160 moved the feature there from its standalone trial; the
+  remaining features in the combined experiment are preserved.
+
+Exclusions and other covered entries retain their individual reasons in
+[series.tsv](series.tsv). Source replay and resource checks do not establish
+runtime support. No M160 browser compilation or old-Windows execution is part
+of this migration.
+
+## Legacy Windows build presets
+
+These presets describe the intended target profiles, subject to the migration
+scope above. Choose one preset per architecture. Use the listed flags with
+`setup.py` and copy the matching GN file to the Chromium build directory as
+`args.gn`.
 
 | Target Windows versions | GN preset | `setup.py` flags |
 | --- | --- | --- |
@@ -25,7 +52,7 @@ default `win_args.gn` selects AVX, and the AVX2 preset also requires FMA and F16
 
 ## WSL toolchain for x86 and x64 release builds
 
-Use the stock M159 depot_tools archive `8254f4cd2f.zip` and the Release
+Retain the stock depot_tools archive `8254f4cd2f.zip` and the Release
 static `/MT` builds of [winwrap `45c855e`](https://github.com/Alex313031/winwrap/tree/45c855ee3ad3c67ba14defc0d62ec60ecb429da0).
 Place `x86/winwrap.lib` and `x64/winwrap.lib` under
 `$CR_DIR/../win/winwrap/45c855e/8254f4cd2f/`, or set `THORIUM_WINWRAP_DIR`
@@ -34,6 +61,10 @@ run the toolchain's `Windows Kits\10\bin\SetEnv.cmd` with `/x86` or `/x64`,
 set `VSCMD_ARG_TGT_ARCH` to the matching `x86` or `x64`, and run
 `nmake static` in the winwrap checkout.
 [winwrap build instructions](https://github.com/Alex313031/winwrap/blob/45c855ee3ad3c67ba14defc0d62ec60ecb429da0/docs/BUILDING.md)
+
+Chromium M159 and this M160 pin both request toolchain hash `3bfcb536c8` and
+Windows SDK `10.0.28000.0`. This migration retains the existing REWORK archive
+override and matching winwrap pin; it does not certify new linked binaries.
 
 `setup.py --windows-legacy` stages both libraries under `third_party/winwrap`.
 GN selects the archive for each Windows target and links its redirects before
@@ -69,7 +100,8 @@ Setup applies Thorium's regular patches first, then REWORK, and includes the
 [Windows legacy translations](../../patch_scripts/grd_rebase/README.md).
 With Chromium's pinned Rust toolchain, setup prepares a private source tree
 under `third_party/thorium_legacy_rust/library` for the Windows x86 and x64
-`std` and `windows_link` targets. The packaged sources stay unchanged.
+`std` and `windows_link` targets. M160 uses Rust revision
+`b8794ab3b96cbe1cd0698ecec35b7ffcedc9e995-1`; the packaged sources stay unchanged.
 If an older REWORK build modified `third_party/rust-toolchain`, restore the
 pinned package before running setup. Host tools keep using the original sources.
 To return to a regular build, use a clean checkout of the pinned Chromium revision.
@@ -77,9 +109,10 @@ To return to a regular build, use a clean checkout of the pinned Chromium revisi
 The regular Thorium series supplies ANGLE's D3D9 backend and HLSL 3 support,
 including the fix that preserves staging pixels when recreating D3D9Ex
 textures without render-target storage. REWORK adds its overlay, video-texture
-and WGL integration on top. On an existing M159 tree, setup recognizes earlier
-patch outputs by their [recorded hashes](previous-outputs.tsv) and reapplies
-the current patches to the pinned sources.
+and WGL integration on top. Sync Chromium and its dependencies to the M160 pin
+before running setup. It recognizes recorded earlier patch outputs through
+[previous-outputs.tsv](previous-outputs.tsv), but recovers sources only from
+Git objects matching the current pinned input hashes.
 
 ## Verify
 
@@ -123,7 +156,7 @@ To compare the local patches with the pinned upstream release, run the audit
 against the directory containing `commit_hashes.txt` and the original `.diff` files.
 
 ```cmd
-py -3.11 patch_scripts\series\audit_rework.py D:\path\to\REWORK\chromium-159.0.8146.0
+py -3.11 patch_scripts\series\audit_rework.py D:\path\to\REWORK\chromium-160.0.8166.0
 ```
 
 Patch order, hashes and reasons for adaptations or exclusions are recorded in

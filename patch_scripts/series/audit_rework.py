@@ -75,7 +75,7 @@ def audit(upstream, thorium):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("upstream", type=Path, help="REWORK chromium-159.0.8146.0 directory")
+    parser.add_argument("upstream", type=Path, help="REWORK chromium-160.0.8166.0 directory")
     try:
         audit(parser.parse_args().upstream.resolve(), Path(__file__).resolve().parents[2])
     except (OSError, ValueError) as error:
