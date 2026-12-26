@@ -38,6 +38,8 @@ set `VSCMD_ARG_TGT_ARCH` to the matching `x86` or `x64`, and run
 `setup.py --windows-legacy` stages both libraries under `third_party/winwrap`.
 GN selects the archive for each Windows target and links its redirects before
 the system import libraries. The libraries are build inputs only.
+Keep the toolchain's CRT and UCRT libraries unchanged; winwrap supplies the
+legacy API redirects at link time.
 
 ### Activate the archive
 

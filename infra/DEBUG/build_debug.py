@@ -379,10 +379,12 @@ def build_targets(
 
 def required_payload(
     out_dir: Path,
-    debug_dir: Path,
+    thorium_root: Path,
     target_os: str,
     mode: str,
 ) -> tuple[list[tuple[Path, Path]], list[tuple[Path, Path]]]:
+    debug_dir = thorium_root / "infra" / "DEBUG"
+    icon_dir = thorium_root / "logos" / "NEW" / "thorium_debug_shell"
     directories: list[tuple[Path, Path]] = []
     files = [(out_dir / name, Path(name)) for name in COMMON_FILES]
     platform_files = LINUX_FILES if target_os == "linux" else WINDOWS_FILES
@@ -393,8 +395,7 @@ def required_payload(
         )
 
     files.extend(
-        (debug_dir / "icons" / name, Path("icons") / name)
-        for name in ICON_NAMES
+        (icon_dir / name, Path("icons") / name) for name in ICON_NAMES
     )
     files.append((debug_dir / "DEBUG_SHELL_README.md", Path("README.md")))
     if target_os == "linux":
@@ -412,7 +413,7 @@ def required_payload(
     else:
         files.append(
             (
-                debug_dir / "icons" / "thorium_debug_shell.ico",
+                icon_dir / "thorium_debug_shell.ico",
                 Path("thorium_debug_shell.ico"),
             )
         )
@@ -530,8 +531,7 @@ def package_debug_shell(
     target_os: str,
     mode: str,
 ) -> None:
-    debug_dir = thorium_root / "infra" / "DEBUG"
-    directories, files = required_payload(out_dir, debug_dir, target_os, mode)
+    directories, files = required_payload(out_dir, thorium_root, target_os, mode)
     validate_payload(directories, files)
     destination = out_dir / PACKAGE_NAME
     archive = out_dir / f"{PACKAGE_NAME}.zip"

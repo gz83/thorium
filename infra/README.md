@@ -134,4 +134,4 @@ and should not be treated as an enabled product component.
 - [Debugging infrastructure](DEBUG/README.md)
 - [Windows on ARM64 smoke testing](woa/README.md)
 
-<img src="https://github.com/Alex313031/thorium/blob/main/logos/NEW/thorium_infra_256.png" alt="Thorium infrastructure" width="200">
+<img src="https://github.com/Alex313031/thorium/blob/main/src/ui/webui/resources/images/infra.png" alt="Thorium infrastructure" width="200">

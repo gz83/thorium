@@ -77,7 +77,7 @@ python3 appimage.py extract out/Thorium_Browser_VERSION_SSE3.AppImage --force
 
 See [AppImage documentation](https://appimage.org/) for general information.
 
-## About <img src="https://github.com/Alex313031/thorium/blob/main/logos/NEW/thorium_infra_256.png" alt="Thorium infrastructure" width="32">
+## About <img src="https://github.com/Alex313031/thorium/blob/main/src/ui/webui/resources/images/infra.png" alt="Thorium infrastructure" width="32">
 
 This infrastructure vendors
 [`pkg2appimage`](https://github.com/AppImageCommunity/pkg2appimage/blob/19e30b276ffedf4d3b4b56bc6320f463625a74f8/pkg2appimage)

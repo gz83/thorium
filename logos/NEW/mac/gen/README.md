@@ -59,8 +59,6 @@ src/chrome/app/theme/chromium/mac/AppIcon.icon/
 src/chrome/app/theme/chromium/mac/Assets.xcassets/
 src/chrome/app/theme/chromium/product_logo_256.png
 infra/resource_aliases.json
-logos/NEW/product_logo_256.png
-logos/NEW/product_logo_512.png
 ```
 
 The 256px document badge shares the canonical `src/.../product_logo_256.png`
@@ -70,10 +68,17 @@ the catalog and layered icon in a temporary directory, expands the shared
 resource aliases, then runs `actool` on that complete input tree. Do not restore
 a duplicate 256px PNG in the overlay catalog.
 
-Both staged document badges must remain byte-for-byte identical to the two
-`logos/NEW/product_logo_*.png` exports listed above. The generator rejects a
-mismatch so Chromium artwork cannot be reintroduced silently. The CI workflow
-uses the same alias expansion when exporting `DocumentBadge.iconset`.
+Each badge has one canonical PNG under `src/`. The `DOCUMENT_BADGES` entries in
+[`build_app_icon.py`](build_app_icon.py) record the source path, staged catalog
+path, and fixed SHA-256 digest of each reviewed Thorium image. The generator
+checks both the source and the staged file against that digest. Replacing both
+with the same incorrect image still fails validation.
+
+For an intentional PNG change, review the canonical image and update its
+`DOCUMENT_BADGES` digest in the same change. The digest covers the complete PNG,
+including metadata. Regenerate and review `Assets.car` and `app.icns` using the
+workflow below. The CI workflow runs the same generator and uses the same alias
+expansion when exporting `DocumentBadge.iconset`.
 
 Generated build resources, which must be reviewed and committed together:
 
@@ -138,4 +143,4 @@ Before publishing the generated resources:
 The diagnostic files and extracted iconsets are review artifacts and are not
 Chromium build inputs.
 
-<img src="https://github.com/Alex313031/thorium/blob/main/logos/NEW/mac/apple.png" alt="Apple" width="200">
+<img src="https://github.com/Alex313031/thorium/blob/main/logos/STAGING/apple.png" alt="Apple" width="200">

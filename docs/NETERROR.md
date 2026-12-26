@@ -1,4 +1,4 @@
-# Thorium Neterror Overlay&nbsp;&nbsp;<img src="https://github.com/Alex313031/thorium/blob/main/logos/NEW/components/200/error_network_generic.png" width="48" alt="Network error icon">
+# Thorium Neterror Overlay&nbsp;&nbsp;<img src="https://github.com/Alex313031/thorium/blob/main/src/components/resources/default_200_percent/neterror/error_network_generic_thorium.png" width="48" alt="Network error icon">
 
 The [`src/components/neterror`](../src/components/neterror/) overlay carries
 Thorium-specific binary resources for Chromium's network

@@ -7,7 +7,7 @@
 import argparse
 from contextlib import contextmanager
 import errno
-import filecmp
+import hashlib
 import json
 import os
 import plistlib
@@ -27,6 +27,21 @@ from infra.resource_aliases import ResourceAliasError, copy_resource_tree
 MINIMUM_PYTHON = (3, 11)
 MINIMUM_ACTOOL_VERSION = (24127,)
 ICON_SIZES = (16, 32, 128, 256, 512)
+# Canonical source, staged catalog path, and reviewed artwork SHA-256.
+# Update a digest only after reviewing an intentional change to the PNG.
+DOCUMENT_BADGES = (
+    (
+        "src/chrome/app/theme/chromium/product_logo_256.png",
+        "Assets.xcassets/Icon.iconset/icon_256x256.png",
+        "043f6c28c145e02c4b1f0ee23037d9ce645fda8c47f95447afa040d51bd5f911",
+    ),
+    (
+        "src/chrome/app/theme/chromium/mac/Assets.xcassets/Icon.iconset/"
+        "icon_256x256@2x.png",
+        "Assets.xcassets/Icon.iconset/icon_256x256@2x.png",
+        "8378cfe81922692b1100754fcc2aa7919c070a96883bad0b9e2ce1ebc37cd147",
+    ),
+)
 VERSION_PATTERN = re.compile(r"^[0-9]+(?:\.[0-9]+)*$")
 TRANSACTION_FILE = ".thorium-mac-icon-transaction.json"
 LOCK_FILE = ".thorium-mac-icon.lock"
@@ -280,28 +295,23 @@ def validate_deployment_target(value: str) -> str:
 
 
 def validate_document_badges(repo_root: Path, source_dir: Path) -> None:
-    pairs = (
-        (
-            repo_root / "logos/NEW/product_logo_256.png",
-            source_dir / "Assets.xcassets/Icon.iconset/icon_256x256.png",
-        ),
-        (
-            repo_root / "logos/NEW/product_logo_512.png",
-            source_dir / "Assets.xcassets/Icon.iconset/icon_256x256@2x.png",
-        ),
-    )
-    missing = [str(path) for pair in pairs for path in pair if not path.is_file()]
+    inputs = [
+        (path, expected)
+        for source, catalog, expected in DOCUMENT_BADGES
+        for path in (repo_root / source, source_dir / catalog)
+    ]
+    missing = [str(path) for path, _ in inputs if not path.is_file()]
     if missing:
         raise IconBuildError(f"missing document badge input: {', '.join(missing)}")
     mismatched = [
-        str(catalog)
-        for source, catalog in pairs
-        if not filecmp.cmp(source, catalog, shallow=False)
+        str(path)
+        for path, expected in inputs
+        if hashlib.sha256(path.read_bytes()).hexdigest() != expected
     ]
     if mismatched:
         raise IconBuildError(
-            "document badge catalog inputs are not synchronized with "
-            f"Thorium product logos: {', '.join(mismatched)}"
+            "document badge artwork does not match the reviewed Thorium images: "
+            f"{', '.join(mismatched)}"
         )
 
 

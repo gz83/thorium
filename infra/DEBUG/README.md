@@ -4,6 +4,10 @@ This directory contains maintained GN configurations, the cross-platform debug
 build and packaging entry point, and resources for the Thorium UI Debug Shell.
 All Python entry points require Python 3.11 or newer.
 
+Debug Shell packaging reads the PNG and Windows ICO artwork directly from
+[`logos/NEW/thorium_debug_shell/`](../../logos/NEW/thorium_debug_shell/).
+Maintain the icons there; the packager copies them into the portable package.
+
 ## Documentation
 
 - [`ABOUT_GN_ARGS.md`](ABOUT_GN_ARGS.md) describes the maintained Debug,
@@ -43,4 +47,4 @@ Debug products are development artifacts, not supported release installers.
 Windows full mode still builds `setup` and `mini_installer` so those binaries
 can be debugged; this does not make the resulting installer distributable.
 
-<img src="https://github.com/Alex313031/thorium/blob/main/logos/NEW/thorium_infra_256.png" alt="Thorium infrastructure" width="200">
+<img src="https://github.com/Alex313031/thorium/blob/main/src/ui/webui/resources/images/infra.png" alt="Thorium infrastructure" width="200">

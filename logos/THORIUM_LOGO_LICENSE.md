@@ -12,14 +12,16 @@ provided in [`GPL-3.0.txt`](GPL-3.0.txt).
 
 This license applies to the Thorium logo artwork contained in:
 
-- `logos/NEW/product_logo.svg` and `logos/NEW/product_logo_*.png`;
-- `logos/NEW/thorium.svg`, `logos/NEW/thorium.png`, and
-  `logos/NEW/thorium_ver_*`;
+- `src/chrome/app/theme/chromium/product_logo.svg` and
+  `logos/NEW/product_logo_*.png`;
+- `logos/NEW/thorium.png` and `logos/NEW/thorium_ver_*`;
 - Thorium application-logo exports derived from that artwork under
-  `logos/NEW/android/res_chromium/`,
-  `logos/NEW/android/res_chromium_base/`, `logos/NEW/chromeos/`,
-  `logos/NEW/linux/`, `logos/NEW/mac/`, `logos/NEW/win/`, and
-  `logos/NEW/x2/`;
+  `src/chrome/app/theme/chromium/`,
+  `src/chrome/app/theme/default_100_percent/chromium/`,
+  `src/chrome/app/theme/default_200_percent/chromium/`,
+  `src/components/browser_ui/styles/android/java/res_chromium/`,
+  `src/chrome/android/java/res_chromium_base/`, `logos/NEW/chromeos/`,
+  `logos/NEW/linux/`, `logos/NEW/mac/`, and `logos/NEW/win/`;
 - the layered Thorium application-icon sources under
   `src/chrome/app/theme/chromium/mac/AppIcon.icon/`;
 - the monochrome Thorium roundel in Android's
