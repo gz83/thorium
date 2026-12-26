@@ -601,6 +601,7 @@ def validate_inputs(
         thorium_root / "patch_scripts" / "series" / "apply_series.py",
         thorium_root / "patch_scripts" / "grd_rebase" / "grit_messages.py",
         thorium_root / "patch_scripts" / "grd_rebase" / "resource_validation.py",
+        thorium_root / "patch_scripts" / "grd_rebase" / "update_config_from_patches.py",
         thorium_root / "patch_scripts" / "grd_rebase" / "sync_grd_strings.py",
         thorium_root / "patch_scripts" / "grd_rebase" / "merge_thorium_xtb.py",
     ):

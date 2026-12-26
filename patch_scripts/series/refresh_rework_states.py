@@ -112,8 +112,18 @@ def run_translations(tree, stage, paths, old_inputs):
         resources.update(n.decode() for n in names.split(b"\0") if n)
     copy_inputs(tree, stage, resources - paths, old_inputs)
     bundles = set()
-    for name in parents:
+    pending = list(parents)
+    visited = set()
+    while pending:
+        name = pending.pop()
+        if name in visited:
+            continue
+        visited.add(name)
         root = ET.parse(stage / name)
+        parts = set(resource_validation.grd_part_paths(name, root.getroot()))
+        copy_inputs(tree, stage, parts - paths - resources, old_inputs)
+        resources.update(parts)
+        pending.extend(parts - visited)
         bundles.update((Path(name).parent / node.attrib["path"]).as_posix()
                        for node in root.findall(".//translations//file"))
     for filename in ("xtb_additions.tsv", "windows_legacy_xtb_additions.tsv"):

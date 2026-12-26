@@ -14,11 +14,11 @@ import xml.etree.ElementTree as ET
 
 if __package__:
     from .resource_validation import (
-        check_inventory, check_legacy_profile, language_key, xtb_spans,
+        check_inventory, check_legacy_profile, language_key, validate_inventory_sources, xtb_spans,
     )
 else:
     from resource_validation import (
-        check_inventory, check_legacy_profile, language_key, xtb_spans,
+        check_inventory, check_legacy_profile, language_key, validate_inventory_sources, xtb_spans,
     )
 
 TRANSLATION_RE = re.compile(
@@ -172,6 +172,7 @@ class XtbAddition:
     block: str
     bundle: str = ""
     locale: str = ""
+    owner: str = ""
 
 
 @dataclass(frozen=True)
@@ -201,7 +202,7 @@ def readable_file(path: str) -> Path:
 def load_inventory(path: Path) -> list[dict[str, str]]:
     with path.open(encoding="utf-8", newline="") as input_file:
         reader = csv.DictReader(input_file, delimiter="\t")
-        required = {"target_path", "translation_id", "translation_block"}
+        required = {"owner", "target_path", "bundle", "locale", "translation_id", "translation_block"}
         missing = required - set(reader.fieldnames or ())
         if missing:
             raise ValueError(
@@ -254,6 +255,7 @@ def group_inventory(
                 block=block,
                 locale=locale,
                 bundle=bundle,
+                owner=row.get("owner", "").strip(),
             )
         )
     if not grouped:
@@ -379,6 +381,9 @@ def build_arg_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Include the Windows REWORK translations and require their GRD messages during --check.",
     )
+    for option in ("file-allowlist", "message-allowlist", "feature-message-ownership"):
+        parser.add_argument(f"--{option}", type=readable_file,
+                            help="Use the same reviewed config as sync_grd_strings.py.")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument(
         "--dry-run",
@@ -404,6 +409,17 @@ def main() -> int:
     )
     windows_legacy = args.windows_legacy or legacy_grd is not None
     inventory_groups = load_workflow_inventory(inventory, windows_legacy)
+    validate_inventory_sources(args.chromium_root, inventory_groups)
+    # Import after inventory definitions: sync uses this module's inventory loader.
+    if __package__:
+        from .sync_grd_strings import check_workflow_translations
+    else:
+        from sync_grd_strings import check_workflow_translations
+    check_workflow_translations(
+        args.chromium_root, windows_legacy,
+        inventory_groups if not args.check else None,
+        args.file_allowlist, args.message_allowlist, args.feature_message_ownership,
+    )
     if args.check:
         return check_inventory(args.chromium_root, inventory_groups, legacy_grd)
     additions_by_target = [

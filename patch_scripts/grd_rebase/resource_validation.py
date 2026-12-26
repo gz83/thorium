@@ -2,8 +2,9 @@
 """Check the GRD declarations, installer exports and XTB content used by Thorium."""
 
 import ast
-from collections import Counter
-from pathlib import Path
+from collections import defaultdict
+from pathlib import Path, PurePosixPath
+import posixpath
 import re
 import xml.etree.ElementTree as ET
 from xml.parsers import expat
@@ -54,6 +55,9 @@ FONT_DEFAULTS = {
     "IDS_WEB_FONT_FAMILY_XP": "Tahoma, sans-serif", "IDS_WEB_FONT_SIZE_XP": "75%",
 }
 BUNDLE_GRDS = {
+    "ash_strings": "ash/ash_strings.grd",
+    "ash_login_strings": "ash/login/resources/ash_login_strings.grd",
+    "ash_settings_strings": "chromeos/ash/experiences/settings_ui/resources/ash_settings_strings.grd",
     "chromium_strings": WINDOWS_LEGACY_GRD,
     "generated_resources": "chrome/app/generated_resources.grd",
     "components_strings": "components/components_strings.grd",
@@ -62,10 +66,107 @@ BUNDLE_GRDS = {
     "android_chrome_strings": "chrome/browser/ui/android/strings/android_chrome_strings.grd",
 }
 CLOSING_TRANSLATION = re.compile(r"</translation\s*>")
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def language_key(lang):
     return {"iw": "he", "nb": "no"}.get(lang, lang)
+
+
+def validate_owner(owner):
+    """Keep workflow identifiers separate from repository file ownership."""
+    if owner.startswith("grd_rebase:"):
+        return
+    relative = PurePosixPath(owner)
+    if (not owner or relative.is_absolute() or ".." in relative.parts
+            or not (REPO_ROOT / relative).is_file()):
+        raise ValueError(f"missing or invalid translation owner: {owner!r}")
+
+
+def grd_part_paths(path, root):
+    """Resolve GRDP includes relative to their declaring resource file."""
+    for node in root.iter("part"):
+        name = posixpath.normpath((PurePosixPath(path).parent / node.attrib["file"]).as_posix())
+        relative = PurePosixPath(name)
+        if relative.is_absolute() or ".." in relative.parts:
+            raise ValueError(f"{path}: invalid GRDP include {name}")
+        yield name
+
+
+def read_grd_graph(source, path, updated_contents=None):
+    """Read every platform branch in a shared translation bundle."""
+    updated_contents = updated_contents or {}
+    pending, seen = [path], set()
+    while pending:
+        name = pending.pop()
+        if name in seen:
+            continue
+        seen.add(name)
+        text = (updated_contents[name] if name in updated_contents
+                else (source / name).read_text(encoding="utf-8"))
+        root = ET.fromstring(text)
+        yield name, root
+        pending.extend(grd_part_paths(name, root))
+
+
+def message_placeholders(node):
+    """GRIT identifies placeholders by their unique, uppercase names."""
+    return frozenset(ph.attrib["name"].upper() for ph in node.iter("ph"))
+
+
+def validate_translation(node, expected_placeholders, context):
+    """Allow repeated placeholders, including language-specific ICU branches."""
+    placeholders = {ph.get("name") for ph in node}
+    if (node.tag != "translation"
+            or any(ph.tag != "ph" or len(ph) or (ph.text or "").strip() for ph in node)
+            or not (placeholders or (node.text or "").strip())
+            or placeholders != expected_placeholders):
+        raise ValueError(f"{context}: invalid text or placeholders")
+
+
+def validate_inventory_sources(source, groups, updated_contents=None):
+    """Reject stale IDs and owners before any GRD or XTB writes."""
+    declarations, registrations, owners = {}, {}, set()
+    for path, additions in groups.items():
+        first = additions[0]
+        grd_path = BUNDLE_GRDS.get(first.bundle)
+        if not grd_path:
+            raise ValueError(f"{path}: missing or unsupported inventory bundle {first.bundle!r}")
+        if grd_path not in declarations:
+            messages = defaultdict(list)
+            for name, root in read_grd_graph(source, grd_path, updated_contents):
+                if name == grd_path:
+                    registrations[grd_path] = registered_files(grd_path, root)
+                for node in root.iter("message"):
+                    if node.get("translateable") == "false":
+                        continue
+                    ident = message_block_to_id(ET.tostring(node, encoding="unicode"))
+                    placeholders = message_placeholders(node)
+                    messages[ident].append((node.attrib["name"], placeholders))
+            declarations[grd_path] = messages
+        registry = registrations[grd_path]
+        if path not in registry or not first.locale or registry[path] != first.locale:
+            raise ValueError(f"{grd_path}: missing or incorrect registration for {path}")
+        for row in additions:
+            if row.owner not in owners:
+                validate_owner(row.owner)
+                owners.add(row.owner)
+            matches = declarations[grd_path].get(row.translation_id)
+            if not matches:
+                raise ValueError(f"{path}: inventory ID {row.translation_id} ({row.owner}) "
+                                 f"is not referenced by {grd_path} or its GRDP files")
+            if row.owner.startswith("grd_rebase:branding:"):
+                message_name = row.owner.split(":", 2)[2]
+                matches = [(name, ph) for name, ph in matches if name == message_name]
+                if not matches:
+                    raise ValueError(f"{path}: inventory ID {row.translation_id} "
+                                     f"does not belong to {message_name}")
+            node = ET.fromstring(row.block)
+            # Messages with a shared GRIT ID have the same placeholder names.
+            for _, expected in matches:
+                validate_translation(node, expected,
+                                     f"{path}: inventory ID {row.translation_id} ({row.owner})")
+    return registrations
 
 
 def check_xtb_condition(tag, parent, attrs, path):
@@ -369,7 +470,7 @@ def normalized_block(node):
 def missing_windows_translations(source, requirements, planned=()):
     for grd_path, (messages, files) in requirements.items():
         ids = WINDOWS_MESSAGE_IDS[grd_path]
-        placeholders = {ids[name]: Counter(ph.attrib["name"] for ph in node.iter("ph"))
+        placeholders = {ids[name]: message_placeholders(node)
                         for name, node in messages.items()}
         for path, lang in files.items():
             expected = {ident for ident in placeholders if (path, ident) not in planned}
@@ -381,10 +482,7 @@ def missing_windows_translations(source, requirements, planned=()):
                 ident = node.attrib["id"]
                 if ident in present:
                     raise ValueError(f"{path}: duplicate Windows translation {ident}")
-                if not "".join(node.itertext()).strip():
-                    raise ValueError(f"{path}: empty Windows translation {ident}")
-                if Counter(ph.get("name") for ph in node.iter("ph")) != placeholders[ident]:
-                    raise ValueError(f"{path}: incorrect placeholders for Windows translation {ident}")
+                validate_translation(node, placeholders[ident], f"{path}: Windows translation {ident}")
                 present.add(ident)
             for name, ident in ids.items():
                 if ident in expected and ident not in present:
@@ -392,27 +490,20 @@ def missing_windows_translations(source, requirements, planned=()):
 
 
 def check_inventory(source, groups, legacy_grd):
+    registrations = validate_inventory_sources(source, groups)
     check_installer(source)
     requirements = {}
     if legacy_grd is not None:
         requirements = windows_resource_requirements(source, {WINDOWS_LEGACY_GRD: legacy_grd})
         check_xp_fonts(source)
 
-    registrations = {path: files for path, (_, files) in requirements.items()}
+    registrations.update({path: files for path, (_, files) in requirements.items()})
     missing_entries = set()
     differing_count = 0
     for path, additions in groups.items():
         first = additions[0]
-        grd_path = BUNDLE_GRDS.get(first.bundle)
-        if grd_path and grd_path not in registrations:
-            grd = ET.parse(source / grd_path).getroot()
-            registrations[grd_path] = registered_files(grd_path, grd)
-        lang = first.locale
-        if grd_path:
-            registry = registrations[grd_path]
-            if path not in registry or (lang and registry[path] != lang):
-                raise ValueError(f"{grd_path}: missing or incorrect registration for {path}")
-            lang = registry[path]
+        grd_path = BUNDLE_GRDS[first.bundle]
+        lang = registrations[grd_path][path]
         root = read_bundle(source, path, lang)
         # These inventories describe unconditional translations in shared bundles.
         reviewed = {row.translation_id for row in additions}

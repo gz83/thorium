@@ -30,14 +30,17 @@ The files in `config/` are reviewed inputs, not generated setup output:
 - `message_allowlist.csv`: reviewed message-level exceptions and special
   replacements. Automatic branding discovery covers the standard text-sync
   roles. Files with the `explicit_text_sync` role process only the named
-  messages. The list covers three Dino messages and eight browser references
-  in the Gemini provider change and Skills gallery notices.
+  messages. The list covers three Dino messages, eight browser references
+  in the Gemini provider change and Skills gallery notices, and 26 translatable
+  messages moved into Ash/ChromeOS resources in M160. These migrated messages
+  retain their previous branding scope; other messages in those Ash files are
+  not selected for automatic replacement.
 - `feature_patch_message_ownership.csv`: feature-patch and overlay-added
   message ownership; used to prevent feature-patch strings from being handled
   by the overlay replacement workflow. Pass a non-default ownership file to
   `sync_grd_strings.py` with `--feature-message-ownership`.
-- `xtb_additions.tsv` contains 4712 reviewed translations across 407 XTB files.
-  56 owner/bundle/ID groups provide all 81 translations. Another 62 groups
+- `xtb_additions.tsv` contains 4680 reviewed translations across 407 XTB files.
+  56 owner/bundle/ID groups provide all 81 translations. Another 50 groups
   supply individual locales where an upstream translation is missing or its
   wording needs correction. Other locales use normal ID migration. Chromium bundles
   may use different locale aliases for the same language, such as `he` or
@@ -53,9 +56,10 @@ The files in `config/` are reviewed inputs, not generated setup output:
   identifies translations recovered from Chromium-owned XTB data without
   binding them to a particular Chromium milestone. The following path and
   message or translation ID retain the concrete audit source. No runtime tool
-  parses this prefix or uses it to select translations. When using an alternate
-  inventory, pass the same `--inventory` to both sync and merge. The merge owns
-  the exact target XTB path and ID for each inventory row.
+  parses this prefix or uses it to select translations. Alternate inventories
+  must include `owner`, `target_path`, `bundle`, `locale`, `translation_id` and
+  `translation_block`; pass the same `--inventory` to both sync and merge.
+  The merge owns the exact target XTB path and ID for each inventory row.
 - `windows_legacy_xtb_additions.tsv` adds four REWORK messages to the 81
   `chromium_strings` locale bundles when `--windows-legacy` is enabled.
   The shortcut label uses Chromium 159 translations. The uninstall prompt
@@ -68,6 +72,23 @@ The files in `config/` are reviewed inputs, not generated setup output:
 `message_allowlist.csv` or `xtb_additions.tsv`; those remain reviewed
 inputs because they contain special text behavior or translation-data
 decisions.
+
+Sync checks the file scope and feature ownership against the current regular
+patch series before writing resources. Added or removed patch messages require
+a config refresh and review of their translation strategies. Configured files,
+message declarations and file owners must exist. `--dry-run` and `--check` on
+the config updater do not write the config files.
+The patch scanner handles multiline message tags and compares both sides of
+each hunk. If a hunk omits the message's opening tag, the updater can resolve it
+against a complete resource supplied through `--source-root /path/to/chromium/src`;
+sync and merge supply their source root automatically. The resource may be in
+the before-patch or after-patch state. Missing or ambiguous context is an error,
+not an empty ownership result. Refresh such a patch with more context if its
+resource no longer matches. Completely deleted messages do not acquire new
+translation ownership entries.
+New `english_source_fallback` rows are review placeholders: sync requires a
+translatable feature message to use `reuse_existing_upstream_id` or
+`xtb_additions_complete`, then verifies coverage in every mapped locale.
 
 ## Run Order
 
@@ -89,6 +110,32 @@ exports and translations in every registered installer locale. For Windows
 legacy it also checks the final GRIT IDs and placeholders of nine messages,
 the corresponding Windows language pack filenames, and XP font defaults and
 overrides.
+
+Before writing, sync and merge also walk each inventory bundle's GRD and GRDP
+includes, check that every reviewed ID still has a translatable declaration,
+and compare unique placeholder names using GRIT's uppercase convention.
+Repeated placeholder occurrences may differ across ICU plural branches in
+different languages; matching the total occurrence counts is not required.
+Sync validates against the planned branded messages, so the same checks work
+before the first setup and on repeated runs. File owners must resolve to
+existing repository files; `grd_rebase:` owners are workflow identifiers.
+Branding owners must name a message with the reviewed ID. These checks also
+run during dry runs and `merge_thorium_xtb.py --check`.
+
+Coverage and content checks also include managed translations outside the
+inventory: automatically branded messages, explicit message exceptions and
+feature-owned messages that reuse upstream translations. Already-branded
+messages remain in this validation scope on repeated runs. Missing IDs, empty
+translations and incorrect placeholders fail before writing. Sync validates
+the selected copied translations and reviewed additions as a combined plan;
+merge checks the synchronized source and final XTB content. `--check` requires
+the actual inventory entries to be present and equal to the reviewed text.
+Native Windows installer strings retain their stricter occurrence-order check
+because the RC generator substitutes arguments in that order.
+
+If using non-default configuration, pass the same `--file-allowlist`,
+`--message-allowlist`, `--feature-message-ownership` and `--inventory` to sync
+and merge, including `--check`. Merge requires sync to have completed first.
 
 This order keeps overlay-derived old/new ID syncing separate from reviewed
 Thorium-owned additions.
@@ -118,6 +165,12 @@ Dry-run low-risk config refresh:
 python3 patch_scripts/grd_rebase/update_config_from_patches.py --dry-run
 ```
 
+Fail if derived config no longer covers the current patches:
+
+```shell
+python3 patch_scripts/grd_rebase/update_config_from_patches.py --check
+```
+
 Dry-run the overlay string sync and write compact audit summaries:
 
 ```shell
@@ -145,7 +198,7 @@ The summary always reports the validated inventory size and then classifies
 each row according to the supplied Chromium worktree, for example:
 
 ```text
-validated 4712 Thorium translations across 407 XTB files: <inserted> inserted, <refreshed> refreshed, <already-present> already present, <changed-files> files changed
+validated 4680 Thorium translations across 407 XTB files: <inserted> inserted, <refreshed> refreshed, <already-present> already present, <changed-files> files changed
 ```
 
 Only the first two counts are inventory invariants. The inserted, refreshed,
@@ -197,6 +250,21 @@ python3 patch_scripts/grd_rebase/merge_thorium_xtb.py \
 
 All apply operations are designed to be idempotent.
 
+## M160 Maintenance Baseline
+
+Chromium `160.0.8195.84` is the current resource-audit baseline. Once the sync,
+merge and final checks pass for a prepared checkout, this workflow can remain
+unchanged for that baseline. Do not refresh inventories just to rewrite their
+provenance or replace still-valid translations.
+
+Reopen the resource audit when Chromium or REWORK is updated, a patch changes
+messages or resource conditions, a GRD/GRDP or XTB registration moves, or a
+translation correction is needed. In particular, compare message locations
+across milestones: checks against the current allowlist cannot discover a
+message that moved outside that list. Audit ordinary and Windows legacy
+resource snapshots, and check a second run for zero resource changes. These
+resource checks do not require compiling the browser.
+
 ## GRIT ID Notes
 
 Sync and release validation use `grit_messages.py` to calculate translation IDs
@@ -229,9 +297,10 @@ GRIT parser output before enabling them.
   marked for upstream reuse or complete additions. It includes the translations
   that sync will copy and the exact target rows in the reviewed merge inventory.
   Generate this report on the patched baseline before applying string sync.
-  In Windows legacy mode, sync checks all nine messages on every run.
-  If a translation is missing from a mapped locale after accounting for the
-  planned merge, sync reports the message and exits before writing resources.
+  Sync checks this coverage on every run, even without a report option.
+  Windows legacy mode additionally checks all nine legacy messages. If a
+  required translation is missing from a mapped locale after accounting for
+  the planned merge, sync reports the message and exits before writing resources.
 
 Current dry-runs may report converged XTB conflicts. Review the grouped conflict
 report before accepting the deterministically selected candidates. A reviewed
@@ -267,6 +336,14 @@ python3 -m py_compile \
   patch_scripts/grd_rebase/sync_grd_strings.py \
   patch_scripts/grd_rebase/merge_thorium_xtb.py
 ```
+
+On a Chromium milestone update, refresh derived config, then run sync and
+merge checks on both regular and Windows legacy patched sources. Review old
+inventory IDs against the new English text: remove entries whose messages
+were deleted, and review changed messages and placeholders before carrying
+translations to a new ID. If the new ID already has complete upstream
+translations, obsolete overrides can be removed. Update file owners after
+REWORK patch renumbering while retaining historical `source_path` provenance.
 
 Behavior validation should run the dry-run command and inspect the compact
 reports:
